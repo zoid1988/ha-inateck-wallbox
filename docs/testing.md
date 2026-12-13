@@ -49,6 +49,15 @@ original C++ expressions; private source files are not needed by this repository
 These are decision-logic checks, not tests of ESPHome scheduling, BLE delivery,
 actual timeout duration, automatic reconnection or physical charger behavior.
 
+## Reduced diagnostic reports
+
+`python -m pytest -q tests/test_support.py` checks the allowlisted report using
+synthetic encrypted inputs, malformed payloads and credential-shaped marker
+strings. Tests ensure unknown values, frame bytes and error text are omitted,
+limits do not consume additional inputs and separate reports share no mutable
+state. The sample script in `examples/diagnostics_demo.py` performs no I/O beyond
+printing its generated summary.
+
 ## Still requires a vehicle
 
 The new live HA start/stop path must be tested with actual power/status feedback.

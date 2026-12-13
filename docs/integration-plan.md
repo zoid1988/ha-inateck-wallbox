@@ -1,0 +1,76 @@
+# Future Home Assistant setup: design, not an installed integration
+
+This document defines the intended user flow. No Home Assistant component,
+Origin login client or transport is implemented by this repository yet. The
+supervised vehicle tests remain a prerequisite for implementing and offering
+the general integration's charge controls.
+
+## Intended setup
+
+1. Add the integration from Home Assistant's UI.
+2. Enter the Origin email and password in the UI. No shell command, local login
+   server, pasted token or manual credential-file editing should be required.
+3. Validate the session and the required account/device connection data before
+   committing setup. Keep a working old session until a replacement is valid.
+4. Let the user select an owned device. Use its stable identity to prevent
+   duplicate entries; reject unsupported product families explicitly.
+5. Establish read-only data first. Show charging controls only once that transport
+   and product's actual behavior have passed the required tests.
+
+The form labels, descriptions and errors should use HA's translated config-flow
+strings. This follows the official [config-flow model](https://contributors.home-assistant.io/core/integrations/config-flow/).
+
+## Errors and recovery
+
+| Condition | Intended behavior |
+| --- | --- |
+| Rejected credentials | Explain that sign-in failed; let the user correct them. |
+| Network or service failure | Explain that Origin is unavailable; preserve the current entry and distinguish this from invalid credentials. |
+| Incomplete account profile | Explain that Origin did not supply a usable device connection; retain a validated session where possible, without storing partial replacement credentials. |
+| No usable device | Explain the missing/unsupported device; do not create an apparently working charger. |
+| Expired or revoked session | Request sign-in again for the existing entry. |
+| Different account/device during reauthentication | Reject the mismatch instead of silently replacing the original charger. |
+| Device temporarily unavailable | Mark current data unavailable; do not convert stale readings into live measurements. |
+
+Reuse a valid session. Implement refresh only if a real, verified refresh mechanism
+exists; do not assume one or store the password merely to sign in again silently.
+The password and password-derived login hash must not be persisted or logged.
+Only necessary session/connection credentials belong in HA's private config entry,
+never entity attributes, source code, fixtures, Git or diagnostic output.
+
+The future implementation should use HA's existing-entry reauthentication flow,
+including the account/device identity check, rather than adding a second entry.
+The relevant HA behavior is documented in
+[reauthentication and reconfiguration](https://contributors.home-assistant.io/core/integrations/reauth-reconfigure/).
+
+## Transport decisions still to make
+
+Account sign-in and charger transport are separate responsibilities. The current
+private prototype uses an ESPHome BLE adapter; that custom installation is not an
+automatic, general HA Bluetooth integration. Cloud observation also does not by
+itself prove cloud command delivery or charging control.
+
+Before implementation, select and document the first supported adapter, its
+hardware requirements, key acquisition and reconnect behavior. Required keys must
+come through an explicit supported path; do not bundle extracted manufacturer
+tables. No startup, reconnect or reauthentication may re-send an old start/stop
+request or restore an earlier current limit automatically.
+
+## Diagnostics and tests that need no car
+
+The new bounded `build_diagnostic_report` is a reusable protocol-summary building
+block. A later HA diagnostics endpoint must also omit credentials and personal
+fields in its own entry/runtime data; the helper does not sanitize those objects.
+See [HA diagnostics requirements](https://contributors.home-assistant.io/core/quality-scale/diagnostics/).
+
+Before any real account or charger test, use synthetic service responses to test
+rejected login, network failure, malformed profile, device selection, duplicate
+setup, wrong-account reauthentication, cancellation and retention of an old valid
+session. Then verify bounded reconnect/backoff and cleanup without publishing
+commands. These transport/flow tests are still future work, not completed by the
+current protocol tests.
+
+The present read-only package and synthetic tests can continue to improve while
+the private ESP observation runs. Physical start/stop effect, power feedback and
+checkpoint durability with nonzero real energy still require the accompanied
+hardware tests described in the testing notes.

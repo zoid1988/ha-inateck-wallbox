@@ -49,7 +49,7 @@ after the send timestamp: charging (4) for start, paused (5) for stop. A missing
 ACK (represented by -1) is permitted only with that separate device feedback.
 The millisecond comparison supports a clock rollover within the short command
 window. These predicates do not provide transport, timeout scheduling or retries.
-In particular, `charge_wait_complete` also returns true for disconnection or a
+In particular, `charge_wait_complete` also returns true for disconnection or
 an error result; only `charge_confirmed` expresses the state confirmation.
 Neither predicate verifies physical power flow. That requires separate C302
 measurements and supervised vehicle tests.

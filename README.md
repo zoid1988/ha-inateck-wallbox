@@ -17,6 +17,8 @@ connect to a charger, cloud service or Home Assistant.
   state transitions.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
+- Bounded protocol diagnostic reports that omit frames, keys, identifiers and
+  measurement values; a synthetic example needs no hardware or account.
 
 Live research established telemetry and current adjustment under load. New
 Home Assistant start/stop commands still need a supervised vehicle test. Other
@@ -74,7 +76,8 @@ encryption construction. This package implements the examined format rather
 than recommending it for new protocol designs.
 
 See [protocol notes](docs/protocol.md), [testing](docs/testing.md),
-[roadmap](docs/roadmap.md) and [security](SECURITY.md).
+[reduced diagnostics](docs/diagnostics.md), [roadmap](docs/roadmap.md),
+[future integration plan](docs/integration-plan.md) and [security](SECURITY.md).
 
 ## Publication status
 
