@@ -1,0 +1,27 @@
+{
+  "provenance": "Generated with the previously verified codec using only integer-sequence synthetic keys. No real device capture or key table.",
+  "derived_key_id": 16,
+  "derived_nonce": 4660,
+  "derived_key_hex": "8d19925a2cb037443abdbaf0cb6ac592",
+  "derived_iv_hex": "26e0859563fc4f96fbe874e6ff6a214d",
+  "read_info_frames": [
+    {
+      "key_id": 0,
+      "nonce": 0,
+      "sequence": 27,
+      "packet_hex": "a517601b8cbe0000008c54f15f25d7f61c694d052acb1fdeb7"
+    },
+    {
+      "key_id": 16,
+      "nonce": 4660,
+      "sequence": 27,
+      "packet_hex": "a517601b8cbe123410b51cecfb29041855d804fd9aaa241006"
+    },
+    {
+      "key_id": 23,
+      "nonce": 65535,
+      "sequence": 31,
+      "packet_hex": "a517601f8cbeffff174279c6b60cb9eee904bc15d6d46e341b"
+    }
+  ]
+}

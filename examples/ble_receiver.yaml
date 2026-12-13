@@ -1,0 +1,51 @@
+esphome:
+  name: inateck-protocol-demo
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+
+ble_client:
+  - mac_address: !secret wallbox_mac
+    id: wallbox
+
+# Notification receiver only: no charge/current command or automatic action.
+text_sensor:
+  - platform: ble_client
+    ble_client_id: wallbox
+    name: "Wallbox FFE1 Hex"
+    service_uuid: "FFE0"
+    characteristic_uuid: "FFE1"
+    notify: true
+    update_interval: never
+    filters:
+      - lambda: |-
+          static const char digits[] = "0123456789ABCDEF";
+          std::string hex;
+          for (size_t i = 0; i < x.size(); ++i) {
+            if (i) hex.push_back(' ');
+            const uint8_t byte = static_cast<uint8_t>(x[i]);
+            hex.push_back(digits[byte >> 4]);
+            hex.push_back(digits[byte & 15]);
+          }
+          return hex;

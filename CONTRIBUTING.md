@@ -1,0 +1,13 @@
+# Development
+
+Keep tests transport-free and self-contained. Use generated synthetic keys and
+payloads, never a developer's real account or local configuration. Network or
+hardware access must not occur during imports or tests.
+
+Run the public-tree check, Python tests and native C++ tests before committing.
+Native tests must remain portable across Linux and macOS. Document unknown
+protocol fields instead of guessing their electrical meaning.
+
+Device operations and an eventual Home Assistant integration need separate
+review. Do not add a generic arbitrary-register writer or an automatic charge
+attempt to a startup, reconnection, test or CI path.

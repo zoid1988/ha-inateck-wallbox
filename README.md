@@ -1,0 +1,81 @@
+# Inateck Wallbox protocol prototype
+
+Experimental protocol research for the examined **Inateck VCS-Z4-22S** variant.
+This repository contains transport-free Python codecs, parsers and portable C++
+state logic. It is **not an installable Home Assistant integration** and does not
+connect to a charger, cloud service or Home Assistant.
+
+## Current scope
+
+- Encrypted, CRC-checked short application frames, including the observed
+  unpadded exact-block reply variant.
+- Explicitly injected key material; no manufacturer tables or real credentials.
+- Current requests for 6/8/10/13/16/20/24/32 A and the examined product's C20F
+  start/stop payloads. Encoders return bytes and never transmit them.
+- C302 14-/22-byte measurement parsing, diagnostic tags and tag descriptors.
+- Portable C++ command guards and persistent energy-counter state transitions.
+
+Live research established telemetry and current adjustment under load. New
+Home Assistant start/stop commands still need a supervised vehicle test. Other
+models, firmware variants and unspecified protocol fields are not claimed to
+work. The two additional words in the 22-byte measurement layout remain
+uninterpreted; they are not labelled as extra phase currents.
+
+## Run locally
+
+Requires Python 3.11+ and a C++17 compiler (`c++`, GCC or Clang).
+
+```sh
+python -m venv .venv
+# Activate the virtual environment for your shell.
+python -m pip install -r requirements-test.lock
+python -m pip install --no-build-isolation --no-deps -e .
+python tools/check_public_tree.py
+python -m pytest
+python -m build --no-isolation
+```
+
+The test suite needs **no device, network, account, environment credentials or
+private files**. Test keys are generated from simple integer sequences. Native
+tests use the standard C++ library and work without Apple-specific crypto APIs.
+CI is prepared for Linux/Python 3.11, 3.13, 3.14 and macOS/Python 3.14. A successful
+local run is not a claim that the GitHub-hosted jobs have already run.
+
+## Synthetic example
+
+```python
+from inateck_wallbox.codec import KeyMaterial, KeyRing, decode_packet, encode_packet
+
+# Deliberately synthetic test material. Never use these values on a real device.
+keys = KeyRing({16: KeyMaterial(bytes(range(16)), bytes(range(16, 32)))})
+frame = encode_packet(0x52, b'\xc3\x02', sequence=28, nonce=123, keys=keys)
+packet = decode_packet(frame, keys)
+assert packet.command == 0x52
+```
+
+The example ESPHome configuration subscribes to notifications only. It has no
+charge-control automation. Supply your own local `secrets.yaml`; the tracked
+example contains placeholders. Acquiring account/device keys and implementing
+the future Home Assistant sign-in flow are outside this first prototype.
+
+## Known limits
+
+Energy accumulation starts at the first observed baseline, with no historical
+backfill. It suppresses duplicates and handles the examined counter resets.
+Energy erased during a complete unobserved outage cannot be reconstructed, and
+a wholly missed session whose counters exceed the previous values is ambiguous.
+Flash checkpoints are buffered. None of these counters is a billing meter.
+
+The protocol's CRC is a compatibility checksum, not a modern authenticated
+encryption construction. This package implements the examined format rather
+than recommending it for new protocol designs.
+
+See [protocol notes](docs/protocol.md), [testing](docs/testing.md),
+[roadmap](docs/roadmap.md) and [security](SECURITY.md).
+
+## Publication status
+
+Prepared as a clean development repository. No release, PyPI publication or
+GitHub upload is implied. A license has not yet been selected; choose one before
+public distribution. No original-app binaries or decompiled app source are
+included. This project is independent and is not affiliated with Inateck.
