@@ -75,7 +75,17 @@ See [protocol notes](docs/protocol.md), [testing](docs/testing.md),
 
 ## Publication status
 
-Prepared as a clean development repository. No release, PyPI publication or
-GitHub upload is implied. A license has not yet been selected; choose one before
-public distribution. No original-app binaries or decompiled app source are
-included. This project is independent and is not affiliated with Inateck.
+Maintained in [zoid1988/ha-inateck-wallbox](https://github.com/zoid1988/ha-inateck-wallbox)
+as a development prototype. The initial GitHub Actions run passed on all four
+configured environments, including tests and source/wheel builds. This is not
+an end-user release or a PyPI publication. No original-app binaries or decompiled
+app source are included. This project is independent and is not affiliated with
+Inateck.
+
+## License
+
+Copyright 2026 zoid1988 and contributors.
+
+Licensed under the [Apache License 2.0](LICENSE). See the license for permissions,
+conditions and warranty limitations. Third-party dependencies retain their own
+licenses.

@@ -1,4 +1,4 @@
-include README.md SECURITY.md CONTRIBUTING.md requirements-test.lock
+include README.md LICENSE SECURITY.md CONTRIBUTING.md requirements-test.lock
 recursive-include docs *.md
 recursive-include include *.hpp
 recursive-include tests *.py *.cpp *.json
