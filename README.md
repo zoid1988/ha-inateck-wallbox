@@ -13,7 +13,8 @@ connect to a charger, cloud service or Home Assistant.
 - Current requests for 6/8/10/13/16/20/24/32 A and the examined product's C20F
   start/stop payloads. Encoders return bytes and never transmit them.
 - C302 14-/22-byte measurement parsing, diagnostic tags and tag descriptors.
-- Portable C++ command guards and persistent energy-counter state transitions.
+- Portable C++ command guards, feedback predicates and persistent energy-counter
+  state transitions.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 

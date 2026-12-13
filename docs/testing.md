@@ -35,6 +35,20 @@ retains an in-memory copy of a saved record. It does not test flash checkpoint
 timing or durability. Synthetic watt-hours are test inputs, not recorded charger
 consumption. This suite never opens HA/BLE/cloud connections or sends commands.
 
+## Command feedback
+
+`python -m pytest -q tests/test_charge_feedback.py` checks the SET-result parser
+and portable native confirmation predicates. Synthetic encrypted replies cover
+sequence matching, ACK-only feedback, missing ACK with fresh C300 feedback,
+explicit rejection, disconnect, missing/old/equal timestamps and clock rollover.
+Unknown SET-result details remain uninterpreted. A C20F value is not accepted as
+a SET acknowledgement or as proof of the actual work state.
+
+The predicates were also compared offline against the saved examined firmware's
+original C++ expressions; private source files are not needed by this repository.
+These are decision-logic checks, not tests of ESPHome scheduling, BLE delivery,
+actual timeout duration, automatic reconnection or physical charger behavior.
+
 ## Still requires a vehicle
 
 The new live HA start/stop path must be tested with actual power/status feedback.

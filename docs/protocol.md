@@ -31,3 +31,25 @@ three bytes here and QWORD has four; they are not C/C++ type sizes.
 Sequence ranges are BLE 0–31, RF 32–63, MQTT 64–223 and notifications/other
 224–255. The local BLE control encoder deliberately uses 4–27, leaving the
 other IDs for fixed diagnostic reads in the examined prototype.
+
+## SET acknowledgement versus device state
+
+`parse_set_acknowledgement` reads the result byte of a verified `51` reply and
+preserves unknown trailing bytes. It does not interpret a result as charging or
+paused. Empty replies and other commands are rejected.
+
+The portable predicates in `charge_feedback.hpp` match the examined firmware's
+confirmation conditions. A nonempty SET reply belongs to a pending command only
+when its sequence matches and the command has a nonzero send timestamp. An ACK
+with result zero alone cannot confirm the requested operation. A nonzero result
+prevents confirmation even if the target state is subsequently reported.
+
+Confirmation requires an available connection and C300 state received strictly
+after the send timestamp: charging (4) for start, paused (5) for stop. A missing
+ACK (represented by -1) is permitted only with that separate device feedback.
+The millisecond comparison supports a clock rollover within the short command
+window. These predicates do not provide transport, timeout scheduling or retries.
+In particular, `charge_wait_complete` also returns true for disconnection or a
+an error result; only `charge_confirmed` expresses the state confirmation.
+Neither predicate verifies physical power flow. That requires separate C302
+measurements and supervised vehicle tests.

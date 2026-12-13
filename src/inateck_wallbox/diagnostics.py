@@ -6,6 +6,19 @@ VARIABLE = {0xC302, 0xC310, 0xC30A, 0xC316}
 WORK_STATES = ("unplugged", "plugged", "fault", "waiting", "charging", "paused", "complete", "charge_error")
 
 
+def parse_set_acknowledgement(packet: DecodedPacket) -> dict:
+    """Read the SET result byte; it does not establish a charging state.
+
+    Unknown trailing bytes are retained. The caller must match the pending
+    request's sequence and obtain separate, fresh C300 status feedback.
+    """
+    if packet.command != 0x51:
+        raise ProtocolError("A SET acknowledgement is required")
+    if not packet.payload:
+        raise ProtocolError("Missing SET result")
+    return {"result_code": packet.payload[0], "unparsed_tail": packet.payload[1:]}
+
+
 def parse_diagnostics(packet: DecodedPacket) -> dict:
     if packet.command not in (0x53, 0x56):
         raise ProtocolError("A read-tags reply or notification is required")
