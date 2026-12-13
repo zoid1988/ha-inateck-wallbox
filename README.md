@@ -14,6 +14,8 @@ connect to a charger, cloud service or Home Assistant.
   start/stop payloads. Encoders return bytes and never transmit them.
 - C302 14-/22-byte measurement parsing, diagnostic tags and tag descriptors.
 - Portable C++ command guards and persistent energy-counter state transitions.
+- Offline session replay across encrypted frames, measurement parsing and the
+  native energy counter, using only synthetic inputs.
 
 Live research established telemetry and current adjustment under load. New
 Home Assistant start/stop commands still need a supervised vehicle test. Other

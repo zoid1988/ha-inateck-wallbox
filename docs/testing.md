@@ -15,6 +15,26 @@ CI builds source/wheel distributions and runs the same self-contained checks.
 It does not flash hardware, sign into an account or execute any device command.
 The isolated CI job needs no repository secrets.
 
+## Replay a complete synthetic session
+
+Run `python -m pytest -q tests/test_session_replay.py` for the cross-component
+checks. They feed generated encrypted notifications through the Python frame
+decoder, diagnostic parser and C302 parser into the actual exported C++ energy
+counter. Both examined C302 layouts run through the same scenarios:
+
+- Charging, duplicate readings, pause, a new session and a delayed old packet.
+- An observed wallbox counter reset and RAM reset with a retained checkpoint.
+- A nonzero reset that needs two consistent lower-counter observations.
+- SET acknowledgement, C20F, bad CRC and a measurement contradicting C300.
+- Starting observation mid-session without counting the unobserved energy.
+- Counter progress across the 32-bit millisecond clock rollover.
+
+The native adapter reproduces the installed caller's C300 status gate and
+new-session hint; it is not the complete ESPHome runtime. A simulated RAM reset
+retains an in-memory copy of a saved record. It does not test flash checkpoint
+timing or durability. Synthetic watt-hours are test inputs, not recorded charger
+consumption. This suite never opens HA/BLE/cloud connections or sends commands.
+
 ## Still requires a vehicle
 
 The new live HA start/stop path must be tested with actual power/status feedback.
