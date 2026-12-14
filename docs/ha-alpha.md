@@ -9,10 +9,17 @@ It is a private development alpha, not yet published to the Marketplace.
 - Suggestions for the examined prototype's source names; manual confirmation.
 - Separate wallbox device with status, power, current, current limit, reported
   voltage, temperature, session/recorded-total energy and optional BLE connection.
+- Optional energy-quality problem and recording-status entities. A known energy
+  warning stays visible during a BLE loss while numeric readings become
+  unavailable. Missing, invalid or restored binary states are never treated as
+  a healthy `off` indication.
 - Conversion of supported source units to W, A, V, Celsius and kWh.
 - Upstream unknown/unavailable and invalid numeric values stay unavailable.
   An optional BLE connection entity gates the measurement availability.
 - Changing the source mapping without changing the new entity identities.
+- Following source entity-ID renames through stable HA registry identities,
+  including renames made while the component was unloaded. Reusing the name of a
+  deleted source does not silently connect a different sensor.
 - Clean unloading and diagnostic output that omits source IDs, names and readings.
 
 Only selected existing values are observed. This alpha has no current selector,
@@ -36,7 +43,7 @@ evidence before deciding whether local data has failed.
 ## Build and manually try a private alpha
 
 `python tools/build_ha_alpha.py` creates
-`dist/inateck-wallbox-ha-0.1.0-alpha.1.zip`. All runtime files, translations and
+`dist/inateck-wallbox-ha-0.1.0-alpha.2.zip`. All runtime files, translations and
 the license are inside `custom_components/inateck_wallbox`; no source library,
 private credentials, recordings or compiler are needed by the installed folder.
 
@@ -47,7 +54,21 @@ copied component. Choose the ESPHome receiver, review the suggested status/power
 and optional readings, and finish setup. Use Reconfigure to adjust the entity
 mapping. Removal only removes this observation component.
 
-This guide does not deploy to or restart the existing private HA installation.
+Existing mappings without the two optional quality fields still load. To expose
+them after updating the receiver firmware, open Reconfigure and select the
+receiver's energy recording text and energy data-quality problem entities. They
+are read-only diagnostics: the component does not decide that a held total is
+complete, clear an upstream warning, repair statistics or calculate energy.
+A missing quality mapping means **not configured**, not a verified healthy meter.
+The warning can describe a historical gap even after new charging data resumes.
+
+The first successful setup of this version records each source's stable registry
+identity. Renames after that point are followed automatically; derived entity IDs
+remain unchanged. A source already missing before upgrading an old mapping still
+needs explicit Reconfigure. A deliberately replaced/deleted source also needs
+explicit remapping; its old name alone does not establish identity.
+
+Building this alpha does not deploy to or restart an existing HA installation.
 Its source entities and ESP stability observation remain independent.
 
 ## Target: local-first plus cloud-only

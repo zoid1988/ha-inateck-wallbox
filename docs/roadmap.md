@@ -3,6 +3,9 @@
 1. Keep the clean protocol/guard/counter core independently testable.
    Profile parsing, retry decisions, freshness generations and reduced diagnostic
    summaries are independently available; these helpers perform no I/O.
+   A conservative counter-jump guard is available. The read-only HA alpha now
+   mirrors upstream energy warnings and retains stable source bindings across
+   entity-ID renames; it does not calculate or repair energy totals.
 2. Observe ESP WLAN, memory, uptime and recovery over a longer interval in the
    private installation; those records do not belong in this repository.
 3. Perform the supervised vehicle tests for live HA start/stop and consumption.

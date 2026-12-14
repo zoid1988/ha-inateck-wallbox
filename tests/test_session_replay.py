@@ -4,9 +4,9 @@ Only the counter and documented C300 gate are exercised, not the ESPHome runtime
 BLE/cloud transport, flash durability, HA services or physical charging effects.
 """
 import os
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -54,6 +54,9 @@ def replay(binary, keys, events):
         if frame == "restore":
             commands.append("R")
             continue
+        if frame == "quality":
+            commands.append("Q")
+            continue
         try:
             packet = decode_packet(frame, keys)
             parsed = parse_diagnostics(packet)
@@ -77,8 +80,8 @@ def replay(binary, keys, events):
     rows = []
     for line in process.stdout.splitlines():
         action, code, total, raw, duration, epochs = line.split()
-        rows.append(dict(action=action, code=int(code), total=int(total), raw=int(raw),
-                         duration=int(duration), epochs=int(epochs)))
+        rows.append({"action": action, "code": int(code), "total": int(total), "raw": int(raw),
+                     "duration": int(duration), "epochs": int(epochs)})
     assert len(rows) == len(commands)
     return rows, ignored
 
@@ -154,3 +157,100 @@ def test_counter_survives_uint32_millisecond_rollover(native_replay, keys, frame
         (30000, m(30, 60)), (61000, m(45, 91)),
     ])
     assert [r["total"] for r in rows if r["action"] == "M"] == [0, 30, 45]
+
+
+def test_stopped_summary_jump_is_not_added_as_new_energy(native_replay, keys, frames):
+    """Generated phases, not a customer's recording or a vendor counter claim."""
+    _, work, m = frames
+    rows, _ = replay(native_replay, keys, [
+        (1000, work(0)), (1001, m(0, 0, state=0, power=0)),
+        (2000, work(4)), (1802000, m(1200, 1800)),
+        (1803000, work(5)), (1803001, m(1200, 1800, state=5, power=0)),
+        (1810000, work(4)), (1811000, m(0, 0)),
+        (2411000, m(400, 600)),
+        (2421000, m(2, 3)), (2425000, m(5, 7)),  # Unhinted lower phase.
+        (2568000, m(100, 150)),
+        (2571000, work(5)), (2571001, m(500, 153, state=5, power=0)),
+        (2591001, m(500, 153, state=5, power=0)),
+        (0, "quality"), (0, "restore"), (1000, "quality"),
+        (1001, m(500, 153, state=5, power=0)),
+        # Waiting does not make the same old jump valid.
+        (3601001, m(600, 1000)),
+        # A clearly observed new epoch resumes only measured progress.
+        (3602000, work(0)), (3602001, m(0, 0, state=0, power=0)),
+        (3603000, work(4)), (3623000, m(10, 20)), (0, "quality"),
+    ])
+    measurements = [r for r in rows if r["action"] == "M"]
+    assert measurements[8]["total"] == 1700
+    assert measurements[8]["code"] == 7
+    assert all(r["total"] == 1700 for r in measurements[8:12])
+    quality = [r for r in rows if r["action"] == "Q"]
+    assert [r["code"] for r in quality] == [7, 7, 4]
+    assert measurements[-1]["total"] == 1710
+
+
+@pytest.mark.parametrize("acknowledged_reset", [False, True])
+def test_implausible_jump_during_charge_stays_blocked(native_replay, keys, frames, acknowledged_reset):
+    _, work, m = frames
+    events = [
+        (1000, work(4)), (1001, m(0, 0)), (61000, m(40, 60)),
+        (62000, m(400, 61)), (0, "quality"),
+        (3601000, m(450, 3660)), (0, "quality"),
+    ]
+    if acknowledged_reset:
+        events += [(3602000, work(5)), (3603000, work(4)),
+                   (3604000, m(2, 3)), (3624000, m(15, 23))]
+    else:
+        events += [(3604000, m(2, 3)), (3608000, m(5, 7)), (3624000, m(15, 23))]
+    events.append((0, "quality"))
+    rows, _ = replay(native_replay, keys, events)
+    measurements = [r for r in rows if r["action"] == "M"]
+    assert [r["total"] for r in measurements[:4]] == [0, 40, 40, 40]
+    assert [r["code"] for r in rows if r["action"] == "Q"] == [7, 7, 4]
+    assert measurements[-1]["total"] == 55
+
+
+def test_plausible_stop_tail_is_counted(native_replay, keys, frames):
+    _, work, m = frames
+    rows, _ = replay(native_replay, keys, [
+        (1000, work(4)), (1001, m(0, 0)), (61000, m(40, 60)),
+        (65000, work(5)), (65001, m(43, 64, state=5, power=0)),
+        (85001, m(43, 64, state=5, power=0)), (0, "quality"),
+    ])
+    assert rows[-1]["code"] == 4
+    assert [r["total"] for r in rows if r["action"] == "M"] == [0, 40, 43, 43]
+
+
+@pytest.mark.parametrize("seconds,delta,blocked", [
+    (0, 1, False), (0, 20, False), (0, 21, True),
+    (1, 26, False), (1, 27, True), (3, 40, False), (3, 41, True),
+    (60, 400, False), (60, 436, False), (60, 437, True),
+])
+def test_progress_bound_uses_device_duration_not_arrival_clock(
+    native_replay, keys, frames, seconds, delta, blocked
+):
+    _, work, m = frames
+    rows, _ = replay(native_replay, keys, [
+        (1000, work(4)), (1001, m(0, 0)), (61000, m(40, 60)),
+        # A long receive delay cannot legitimize a jump in an unchanged duration.
+        (600000, m(40 + delta, 60 + seconds)), (0, "quality"),
+    ])
+    assert rows[-1]["code"] == (7 if blocked else 4)
+    assert rows[-1]["total"] == (40 if blocked else 40 + delta)
+
+
+@pytest.mark.parametrize("new_start_hint", [False, True])
+def test_jump_at_zero_baseline_can_recover_on_observed_new_epoch(
+    native_replay, keys, frames, new_start_hint
+):
+    _, work, m = frames
+    events = [(1000, work(4)), (1001, m(0, 0)), (2000, m(50, 1)),
+              (3000, m(0, 0)), (0, "quality")]
+    if new_start_hint:
+        events += [(4000, work(5)), (5000, work(4)), (5001, m(0, 1))]
+    else:
+        events += [(4000, work(0)), (4001, m(0, 0, state=0, power=0)), (5000, work(4))]
+    events += [(12000, m(5, 8)), (0, "quality")]
+    rows, _ = replay(native_replay, keys, events)
+    assert [r["code"] for r in rows if r["action"] == "Q"] == [7, 4]
+    assert rows[-1]["total"] == 5

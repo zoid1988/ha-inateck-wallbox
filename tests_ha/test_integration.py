@@ -13,7 +13,7 @@ from custom_components.inateck_wallbox.const import DOMAIN
 from custom_components.inateck_wallbox.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-from custom_components.inateck_wallbox.source import suggested_mapping
+from custom_components.inateck_wallbox.source import mapping_bindings, suggested_mapping
 
 
 async def setup_entry(hass, source):
@@ -32,7 +32,7 @@ async def setup_entry(hass, source):
 
 
 def bridge_id(entity_registry, entry, key):
-    field = "binary_sensor" if key == "connection" else "sensor"
+    field = "binary_sensor" if key in ("connection", "energy_problem") else "sensor"
     result = entity_registry.async_get_entity_id(
         field, DOMAIN, entry.entry_id + "_" + key
     )
@@ -57,6 +57,7 @@ async def test_ui_setup_with_suggested_sources(hass, source):
         "backend": "esphome",
         "source_device_id": device.id,
         "entities": mapping,
+        "entity_registry_ids": mapping_bindings(hass, mapping),
     }
     await hass.async_block_till_done()
 
@@ -280,3 +281,213 @@ async def test_optional_mapping_can_be_removed_without_removing_sources(
     assert entity_registry.async_get(derived_total) is None
     assert entity_registry.async_get(source_total) is not None
     assert hass.states.get(source_total).state == "1.234"
+
+
+async def test_energy_warning_remains_visible_without_ble(
+    hass, source, entity_registry
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    problem = bridge_id(entity_registry, entry, "energy_problem")
+    status = bridge_id(entity_registry, entry, "energy_status")
+    total = bridge_id(entity_registry, entry, "total_energy")
+    assert hass.states.get(problem).state == "on"
+    assert hass.states.get(problem).attributes["device_class"] == "problem"
+    assert hass.states.get(status).state == "Synthetic recorded energy warning"
+    # A reported energy error is not hidden by a BLE disconnection; current
+    # numeric readings still follow their original availability policy.
+    hass.states.async_set(mapping["connection"], "off")
+    await hass.async_block_till_done()
+    assert hass.states.get(problem).state == "on"
+    assert hass.states.get(status).state == "Synthetic recorded energy warning"
+    assert hass.states.get(total).state == "unavailable"
+    hass.states.async_set(mapping["energy_status"], "Synthetic hold: no invented tail")
+    await hass.async_block_till_done()
+    assert hass.states.get(status).state == "Synthetic hold: no invented tail"
+    output = await async_get_config_entry_diagnostics(hass, entry)
+    assert output["energy_quality"] == "reported_problem"
+    assert "Synthetic" not in json.dumps(output)
+
+
+@pytest.mark.parametrize(
+    "value", ["unknown", "unavailable", "invalid", "false", "", "0"]
+)
+@pytest.mark.parametrize("key", ["connection", "energy_problem"])
+async def test_invalid_binary_values_are_unknown_not_healthy(
+    hass, source, entity_registry, key, value
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    hass.states.async_set(mapping[key], value)
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, key)).state == "unavailable"
+    )
+    if key == "energy_problem":
+        output = await async_get_config_entry_diagnostics(hass, entry)
+        assert output["energy_quality"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "key", ["connection", "energy_problem", "energy_status", "total_energy"]
+)
+async def test_restored_upstream_states_are_not_treated_as_live(
+    hass, source, entity_registry, key
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    old = hass.states.get(mapping[key])
+    hass.states.async_set(mapping[key], old.state, {**old.attributes, "restored": True})
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, key)).state == "unavailable"
+    )
+    hass.states.async_set(mapping[key], old.state, dict(old.attributes))
+    await hass.async_block_till_done()
+    assert hass.states.get(bridge_id(entity_registry, entry, key)).state == old.state
+
+
+async def test_quality_updates_do_not_recalculate_energy(hass, source, entity_registry):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    total = bridge_id(entity_registry, entry, "total_energy")
+    for value, expected in [("off", "no_problem_reported"), ("on", "reported_problem")]:
+        hass.states.async_set(mapping["energy_problem"], value)
+        await hass.async_block_till_done()
+        assert hass.states.get(total).state == "1.234"
+        assert hass.states.get(mapping["total_energy"]).state == "1.234"
+        output = await async_get_config_entry_diagnostics(hass, entry)
+        assert output["energy_quality"] == expected
+        encoded = json.dumps(output)
+        for registry_id in entry.data["entity_registry_ids"].values():
+            assert registry_id not in encoded
+
+
+async def test_old_mapping_without_quality_fields_still_loads(
+    hass, source, entity_registry
+):
+    device, mapping = source
+    previous = {k: v for k, v in mapping.items() if not k.startswith("energy_")}
+    entry = await setup_entry(hass, (device, previous))
+    assert entry.data["entity_registry_ids"] == mapping_bindings(hass, previous)
+    assert "energy_problem" not in entry.runtime_data.source.fields
+    output = await async_get_config_entry_diagnostics(hass, entry)
+    assert output["energy_quality"] == "not_configured"
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, "total_energy")).state
+        == "1.234"
+    )
+
+
+@pytest.mark.parametrize("key", ["power", "connection", "energy_problem"])
+async def test_source_rename_updates_binding_and_keeps_derived_identity(
+    hass, source, entity_registry, key
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    derived = bridge_id(entity_registry, entry, key)
+    binding = entry.data["entity_registry_ids"][key]
+    old = hass.states.get(mapping[key])
+    new_id = old.domain + ".synthetic_renamed_" + key
+    entity_registry.async_update_entity(mapping[key], new_entity_id=new_id)
+    hass.states.async_remove(mapping[key])
+    hass.states.async_set(new_id, old.state, dict(old.attributes))
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.data["entities"][key] == new_id
+    assert entry.data["entity_registry_ids"][key] == binding
+    assert bridge_id(entity_registry, entry, key) == derived
+    assert hass.states.get(derived).state != "unavailable"
+    if key == "power":
+        hass.states.async_set(new_id, "2800", {"unit_of_measurement": "W"})
+        await hass.async_block_till_done()
+        assert float(hass.states.get(derived).state) == 2800
+
+
+async def test_source_rename_while_unloaded_is_resolved_on_setup(
+    hass, source, entity_registry
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    derived = bridge_id(entity_registry, entry, "power")
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    old = hass.states.get(mapping["power"])
+    new_id = "sensor.synthetic_unloaded_rename"
+    entity_registry.async_update_entity(mapping["power"], new_entity_id=new_id)
+    hass.states.async_set(new_id, old.state, dict(old.attributes))
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED  # No leaked reload listener.
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.data["entities"]["power"] == new_id
+    assert bridge_id(entity_registry, entry, "power") == derived
+    assert float(hass.states.get(derived).state) == 1500
+
+
+async def test_rapid_source_renames_keep_final_identity(hass, source, entity_registry):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    old = hass.states.get(mapping["power"])
+    derived = bridge_id(entity_registry, entry, "power")
+    entity_registry.async_update_entity(
+        mapping["power"], new_entity_id="sensor.synthetic_intermediate"
+    )
+    entity_registry.async_update_entity(
+        "sensor.synthetic_intermediate", new_entity_id="sensor.synthetic_final"
+    )
+    hass.states.async_set("sensor.synthetic_final", old.state, dict(old.attributes))
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.data["entities"]["power"] == "sensor.synthetic_final"
+    assert bridge_id(entity_registry, entry, "power") == derived
+    assert float(hass.states.get(derived).state) == 1500
+
+
+async def test_reusing_deleted_source_name_does_not_replace_bound_sensor(
+    hass, source, entity_registry
+):
+    entry = await setup_entry(hass, source)
+    device, mapping = source
+    binding = entry.data["entity_registry_ids"]["power"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    entity_registry.async_remove(mapping["power"])
+    hass.states.async_remove(mapping["power"])
+    replacement = entity_registry.async_get_or_create(
+        "sensor",
+        "esphome",
+        "fixture_different_power_sensor",
+        object_id_base="synthetic_replacement_power",
+        device_id=device.id,
+        config_entry=hass.config_entries.async_get_entry(device.config_entry_id),
+    )
+    replacement = entity_registry.async_update_entity(
+        replacement.entity_id, new_entity_id=mapping["power"]
+    )
+    assert replacement.id != binding
+    hass.states.async_set(replacement.entity_id, "9000", {"unit_of_measurement": "W"})
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.data["entity_registry_ids"]["power"] == binding
+
+
+async def test_live_reused_source_name_stays_unavailable(hass, source, entity_registry):
+    entry = await setup_entry(hass, source)
+    device, mapping = source
+    derived = bridge_id(entity_registry, entry, "power")
+    entity_registry.async_remove(mapping["power"])
+    hass.states.async_remove(mapping["power"])
+    replacement = entity_registry.async_get_or_create(
+        "sensor",
+        "esphome",
+        "fixture_different_live_sensor",
+        object_id_base="synthetic_live_replacement",
+        device_id=device.id,
+        config_entry=hass.config_entries.async_get_entry(device.config_entry_id),
+    )
+    replacement = entity_registry.async_update_entity(
+        replacement.entity_id, new_entity_id=mapping["power"]
+    )
+    hass.states.async_set(replacement.entity_id, "9000", {"unit_of_measurement": "W"})
+    await hass.async_block_till_done()
+    assert hass.states.get(derived).state == "unavailable"
+    assert hass.states.get(replacement.entity_id).state == "9000"

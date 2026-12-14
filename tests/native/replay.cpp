@@ -34,11 +34,14 @@ int main() {
       std::memset(clock, 0, sizeof(clock));
       work = 255;
       hint = 0;
+    } else if (action == 'Q') {
+      // Reserved metadata bit: a rejected counter jump needs a fresh epoch.
+      result = (record[4] >> 63) ? 7 : 4;
     } else {
       return 4;
     }
     std::cout << action << ' ' << result << ' ' << record[1] << ' '
-              << record[2] << ' ' << record[3] << ' ' << record[4] << '\n';
+              << record[2] << ' ' << record[3] << ' ' << (record[4] & (UINT64_MAX >> 1)) << '\n';
   }
   return std::cin.eof() ? 0 : 5;
 }

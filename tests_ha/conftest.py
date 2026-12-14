@@ -28,6 +28,8 @@ def source(hass, device_registry, entity_registry):
         "session_energy": ("30", "Wh"),
         "total_energy": ("1.234", "kWh"),
         "connection": ("on", None),
+        "energy_status": ("Synthetic recorded energy warning", None),
+        "energy_problem": ("on", None),
     }
     mapping = {}
     for field in FIELDS:

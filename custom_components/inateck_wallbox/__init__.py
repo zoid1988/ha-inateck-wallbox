@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import entity_registry as er
 
@@ -12,10 +12,17 @@ from .const import (
     BACKEND_ESPHOME,
     CONF_BACKEND,
     CONF_ENTITIES,
+    CONF_ENTITY_BINDINGS,
     CONF_SOURCE_DEVICE,
     DOMAIN,
 )
-from .source import LocalSource, WallboxSource, is_esphome_device, valid_mapping
+from .source import (
+    LocalSource,
+    WallboxSource,
+    is_esphome_device,
+    mapping_bindings,
+    resolve_mapping,
+)
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -32,15 +39,21 @@ type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
 async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
     if entry.data.get(CONF_BACKEND) != BACKEND_ESPHOME:
         raise ConfigEntryError("This alpha supports the ESPHome observation adapter")
-    device_id, mapping = entry.data[CONF_SOURCE_DEVICE], entry.data[CONF_ENTITIES]
-    if not is_esphome_device(hass, device_id) or not valid_mapping(
-        hass, device_id, mapping
-    ):
+    device_id = entry.data[CONF_SOURCE_DEVICE]
+    mapping = resolve_mapping(
+        hass, device_id, entry.data[CONF_ENTITIES], entry.data.get(CONF_ENTITY_BINDINGS)
+    )
+    if not is_esphome_device(hass, device_id) or mapping is None:
         raise ConfigEntryError(
             "Configured ESPHome source or required entities are missing"
         )
+    bindings = mapping_bindings(hass, mapping)
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, CONF_ENTITIES: mapping, CONF_ENTITY_BINDINGS: bindings},
+    )
     entry.runtime_data = WallboxRuntime(
-        LocalSource(hass, device_id, dict(mapping)), device_id
+        LocalSource(hass, device_id, dict(mapping), bindings), device_id
     )
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
@@ -49,6 +62,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         if entity.platform == DOMAIN and entity.unique_id not in active_ids:
             registry.async_remove(entity.entity_id)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    @callback
+    def renamed(event):
+        if event.data.get("action") != "update" or "old_entity_id" not in event.data:
+            return
+        entity = registry.async_get(event.data["entity_id"])
+        if entity is None or entity.id not in bindings.values():
+            return
+        current = resolve_mapping(hass, device_id, entry.data[CONF_ENTITIES], bindings)
+        if current is None or current == entry.data[CONF_ENTITIES]:
+            return
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_ENTITIES: current}
+        )
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    # Registry IDs also resolve a rename made while this listener was unloaded.
+    # Filter by stable identity, so rapid repeated renames cannot be missed.
+    entry.async_on_unload(
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, renamed)
+    )
     return True
 
 

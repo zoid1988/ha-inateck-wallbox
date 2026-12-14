@@ -15,7 +15,10 @@ python -m pytest -c pytest-ha.ini
 These tests load the real custom integration in isolated HA fixtures with
 synthetic ESPHome devices and states. They exercise UI setup, duplicate/invalid
 sources, required and optional mappings, reconfiguration, unit conversion,
-unavailability, diagnostics and unloading. The fixtures use temporary HA config
+unavailability, diagnostics and unloading. They also cover optional energy
+warnings across BLE loss, strict binary states, restored-state rejection,
+stable source bindings, live/offline/rapid renames and deletion/name reuse.
+Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
 The catalog action is deferred while the repository is private.
@@ -103,8 +106,18 @@ used. The test lock includes the optional aiohttp dependency for this suite.
 An independent private comparison decoded a saved real Origin device list and
 matched all eight existing network keys. A fresh live profile check received an
 authentication-required result, so fresh live account discovery still needs sign-in.
-See [client scope and bootstrap gap](origin-client.md). The HA runtime ZIP is
-unchanged and does not include this client yet.
+See [client scope and bootstrap gap](origin-client.md). The HA runtime ZIP does
+not include this client yet.
+
+## Counter quality after ambiguous summaries
+
+The session replay also checks the [counter-quality guard](energy-quality.md).
+Generated stopped-summary and active counter jumps must leave the trusted total
+unchanged and return quality result 7. The quality latch survives a saved-record
+RAM restart; waiting alone does not clear it. A newly observed reset resumes
+measured progress, while normal final increments still count. Boundary tests use
+device duration rather than packet-arrival delay. These are native logic tests,
+not verification of the vendor's complete summary semantics or flash timing.
 
 ## Still requires a vehicle
 

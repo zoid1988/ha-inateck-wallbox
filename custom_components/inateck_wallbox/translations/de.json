@@ -22,7 +22,9 @@
           "temperature": "Temperatur",
           "session_energy": "Ladeenergie Sitzung",
           "total_energy": "Erfasste Gesamtenergie",
-          "connection": "Bluetooth-Verbindung"
+          "connection": "Bluetooth-Verbindung",
+          "energy_status": "Energie-Erfassung",
+          "energy_problem": "Problem mit Energie-Datenqualität"
         }
       }
     },
@@ -62,11 +64,17 @@
       },
       "total_energy": {
         "name": "Erfasste Gesamtenergie"
+      },
+      "energy_status": {
+        "name": "Energie-Erfassung"
       }
     },
     "binary_sensor": {
       "connection": {
         "name": "Bluetooth-Verbindung"
+      },
+      "energy_problem": {
+        "name": "Problem mit Energie-Datenqualität"
       }
     }
   }

@@ -22,7 +22,9 @@
           "temperature": "Temperature",
           "session_energy": "Session energy",
           "total_energy": "Recorded total energy",
-          "connection": "Bluetooth connection"
+          "connection": "Bluetooth connection",
+          "energy_status": "Energy recording",
+          "energy_problem": "Energy data quality problem"
         }
       }
     },
@@ -62,11 +64,17 @@
       },
       "total_energy": {
         "name": "Recorded total energy"
+      },
+      "energy_status": {
+        "name": "Energy recording"
       }
     },
     "binary_sensor": {
       "connection": {
         "name": "Bluetooth connection"
+      },
+      "energy_problem": {
+        "name": "Energy data quality problem"
       }
     }
   }

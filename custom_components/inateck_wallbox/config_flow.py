@@ -12,11 +12,18 @@ from .const import (
     BACKEND_ESPHOME,
     CONF_BACKEND,
     CONF_ENTITIES,
+    CONF_ENTITY_BINDINGS,
     CONF_SOURCE_DEVICE,
     DOMAIN,
     FIELDS,
 )
-from .source import is_esphome_device, source_entities, suggested_mapping, valid_mapping
+from .source import (
+    is_esphome_device,
+    mapping_bindings,
+    source_entities,
+    suggested_mapping,
+    valid_mapping,
+)
 
 
 class WallboxConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -101,6 +108,7 @@ class WallboxConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_BACKEND: BACKEND_ESPHOME,
                     CONF_SOURCE_DEVICE: self._source_device,
                     CONF_ENTITIES: dict(user_input),
+                    CONF_ENTITY_BINDINGS: mapping_bindings(self.hass, user_input),
                 }
                 if self.source == "reconfigure":
                     return self.async_update_reload_and_abort(

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 DOMAIN = "inateck_wallbox"
 CONF_SOURCE_DEVICE = "source_device_id"
 CONF_ENTITIES = "entities"
+CONF_ENTITY_BINDINGS = "entity_registry_ids"
 CONF_BACKEND = "backend"
 BACKEND_ESPHOME = "esphome"
 
@@ -18,6 +19,7 @@ class SourceField:
     required: bool = False
     unit: str | None = None
     device_class: str | None = None
+    requires_connection: bool = True
 
 
 FIELDS = (
@@ -71,11 +73,26 @@ FIELDS = (
         device_class="energy",
     ),
     SourceField(
+        "energy_status",
+        "Inateck Wallbox Energie Erfassung",
+        "energie_erfassung",
+        requires_connection=False,
+    ),
+    SourceField(
+        "energy_problem",
+        "Inateck Wallbox Energie Datenqualitaet",
+        "energie_datenqualitaet",
+        domain="binary_sensor",
+        device_class="problem",
+        requires_connection=False,
+    ),
+    SourceField(
         "connection",
         "Inateck Wallbox BLE Verbindung",
         "ble_verbindung",
         domain="binary_sensor",
         device_class="connectivity",
+        requires_connection=False,
     ),
 )
 FIELDS_BY_KEY = {field.key: field for field in FIELDS}

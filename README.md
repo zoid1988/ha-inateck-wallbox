@@ -10,6 +10,8 @@ The self-contained component is in `custom_components/inateck_wallbox`. Its
 initial adapter lets users select an existing ESPHome receiver and its wallbox
 entities in the HA UI. It presents a separate wallbox device, normalizes units,
 follows upstream availability and supports remapping and clean unloading. It
+also mirrors optional energy-quality warnings and follows renamed sources by
+their stable HA registry identities, preserving derived entity IDs. It
 contains no controls and opens no Origin connection.
 
 This first alpha requires already-configured ESPHome wallbox entities; it does
@@ -38,6 +40,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   state transitions.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
+- A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy
+  jumps and flags incomplete totals rather than adding ambiguous summaries.
 - Bounded protocol diagnostic reports that omit frames, keys, identifiers and
   measurement values; a synthetic example needs no hardware or account.
 - Origin profile validation, bounded read/connection retry decisions and
