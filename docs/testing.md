@@ -90,6 +90,22 @@ and old-generation callbacks. They do not call Origin or implement HA setup.
 The packaged `examples/recovery_demo.py` exercises these helpers without waiting
 or performing any network or device operation.
 
+## Origin account transport
+
+`tests/test_origin.py` and `tests/test_origin_http.py` test the optional account
+client using synthetic encrypted responses and a replaced HTTP boundary. They
+cover account identity, profile/device decryption, returned network keys with the
+frame codec, expired sessions, malformed input, cancellation, payload cleanup,
+fixed endpoints, redirects, network errors, body limits and retry hints. No
+sockets, real passwords, MQTT sessions, private files or charger commands are
+used. The test lock includes the optional aiohttp dependency for this suite.
+
+An independent private comparison decoded a saved real Origin device list and
+matched all eight existing network keys. A fresh live profile check received an
+authentication-expired result, so fresh live account discovery still needs sign-in.
+See [client scope and bootstrap gap](origin-client.md). The HA runtime ZIP is
+unchanged and does not include this client yet.
+
 ## Still requires a vehicle
 
 The new live HA start/stop path must be tested with actual power/status feedback.

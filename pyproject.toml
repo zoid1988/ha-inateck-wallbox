@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inateck-wallbox-protocol"
-version = "0.1.0a1"
-description = "Experimental, transport-free Inateck Wallbox protocol research"
+version = "0.1.0a2"
+description = "Experimental Inateck Wallbox protocol and optional Origin account client"
 requires-python = ">=3.11"
 dependencies = ["cryptography>=48"]
 readme = "README.md"
@@ -13,7 +13,8 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 
 [project.optional-dependencies]
-test = ["pytest>=8.3", "build>=1.2"]
+test = ["pytest>=8.3", "build>=1.2", "aiohttp>=3.13,<4"]
+cloud = ["aiohttp>=3.13,<4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -78,9 +78,11 @@ change the charger's own vendor-network behavior.
 
 ## Still missing without a vehicle
 
-1. A self-contained Origin account/device client, including response-encryption
-   handling and an explicit distributable key-acquisition path without private
-   cache files or manufacturer key tables.
+1. Establish the response-key bootstrap for ordinary users. The independent
+   [Origin account/device HTTP client](origin-client.md) now exists and handles
+   encrypted responses with explicitly supplied material. It has no private-file
+   dependency or bundled manufacturer key tables; automatic key acquisition and
+   wiring the client into the HA runtime are still missing.
 2. The real cloud setup/re-authentication flow and device selection in HA.
 3. Cloud read subscriptions, bounded recovery and source liveness; then the
    local-preference/fallback policy with stable identities across both adapters.

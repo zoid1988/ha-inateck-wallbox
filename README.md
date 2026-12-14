@@ -1,8 +1,8 @@
 # Inateck Wallbox
 
 Experimental support for the examined **Inateck VCS-Z4-22S** variant. The repository
-contains a transport-free protocol library and the first read-only Home Assistant
-integration alpha.
+contains a transport-free protocol library, an optional Origin account client
+and the first read-only Home Assistant integration alpha.
 
 ## Home Assistant alpha
 
@@ -42,6 +42,12 @@ or hardware I/O and do not load credentials. They remain independently testable.
   measurement values; a synthetic example needs no hardware or account.
 - Origin profile validation, bounded read/connection retry decisions and
   connection-generation-aware freshness tracking, all without transport or I/O.
+
+The optional [Origin account client](docs/origin-client.md) adds explicit async
+login, profile and device-list HTTP operations with validated response decryption
+and network-key handoff. It requires caller-supplied response-decryption material;
+the normal-user key bootstrap and HA cloud setup are still pending. Importing the
+package performs no I/O. It has no MQTT connection or charging commands.
 
 Live research established telemetry and current adjustment under load. New
 Home Assistant start/stop commands still need a supervised vehicle test. Other

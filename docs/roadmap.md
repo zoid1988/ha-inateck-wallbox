@@ -9,6 +9,8 @@
 4. Extend the first read-only ESPHome HA alpha with an Origin cloud adapter,
    GUI sign-in/re-authentication and redacted diagnostics. The intended flow and
    dual-adapter behavior is in [the integration plan](integration-plan.md);
-   the bounded protocol-summary helper is already available independently.
+   the independent [Origin account HTTP client](origin-client.md) now supports
+   encrypted profile/device reads with supplied response material. Normal-user
+   response-key bootstrap, HA wiring and MQTT observation remain pending.
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

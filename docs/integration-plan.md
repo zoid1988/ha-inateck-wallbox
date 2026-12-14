@@ -2,7 +2,9 @@
 
 The first read-only ESPHome observation component now exists; see
 [the alpha scope](ha-alpha.md). This document defines the still-unimplemented
-Origin setup flow. The target supports both local-preferred and cloud-only use;
+Origin setup flow. Its independent [account HTTP client](origin-client.md) is
+implemented with explicit response-key injection; GUI setup and key bootstrap
+remain pending. The target supports both local-preferred and cloud-only use;
 cloud fallback is opt-in. The supervised vehicle tests remain a prerequisite
 for offering the general integration's charge controls.
 
@@ -68,8 +70,9 @@ Before any real account or charger test, use synthetic service responses to test
 rejected login, network failure, malformed profile, device selection, duplicate
 setup, wrong-account reauthentication, cancellation and retention of an old valid
 session. Then verify bounded reconnect/backoff and cleanup without publishing
-commands. These transport/flow tests are still future work, not completed by the
-current protocol tests. The initial pure profile/recovery/freshness helpers and
+commands. The account HTTP client now has synthetic workflow and transport
+boundary tests; actual HA cloud-flow tests remain future work.
+The initial pure profile/recovery/freshness helpers and
 their synthetic tests are now available independently; see
 [profile and recovery](profile-and-recovery.md). They do not implement transport,
 session storage or the HA flow itself.
