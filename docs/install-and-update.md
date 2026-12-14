@@ -1,7 +1,7 @@
 # Install and update the development package
 
-This installs the Python protocol library and its local examples. The Home
-Assistant integration and its UI installer are future work. Installing this
+This installs the Python protocol library and its local examples. The separate
+[HA alpha setup](ha-alpha.md) describes the read-only ESPHome component. Installing this
 package does not change an ESP, charger, HA configuration or charge setting.
 No account or vehicle is needed for these steps.
 

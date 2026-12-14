@@ -1,9 +1,10 @@
-# Future Home Assistant setup: design, not an installed integration
+# Home Assistant setup: local alpha and dual-adapter target
 
-This document defines the intended user flow. No Home Assistant component,
-Origin login client or transport is implemented by this repository yet. The
-supervised vehicle tests remain a prerequisite for implementing and offering
-the general integration's charge controls.
+The first read-only ESPHome observation component now exists; see
+[the alpha scope](ha-alpha.md). This document defines the still-unimplemented
+Origin setup flow. The target supports both local-preferred and cloud-only use;
+cloud fallback is opt-in. The supervised vehicle tests remain a prerequisite
+for offering the general integration's charge controls.
 
 ## Intended setup
 
@@ -73,7 +74,8 @@ their synthetic tests are now available independently; see
 [profile and recovery](profile-and-recovery.md). They do not implement transport,
 session storage or the HA flow itself.
 
-The present read-only package and synthetic tests can continue to improve while
-the private ESP observation runs. Physical start/stop effect, power feedback and
+The first component reuses existing ESPHome source entities and opens no Origin
+connection. Its shared read-only source interface leaves room for the cloud
+adapter. Physical start/stop effect, power feedback and
 checkpoint durability with nonzero real energy still require the accompanied
 hardware tests described in the testing notes.

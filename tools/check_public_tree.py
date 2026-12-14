@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-IGNORED = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "build", "dist"}
+IGNORED = {".git", ".venv", ".venv-ha", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", "build", "dist"}
 PROHIBITED_SUFFIXES = {".bin", ".elf", ".pcap", ".pcapng", ".jsonl", ".pem", ".key", ".p12"}
 PATTERNS = {
     "JWT-like credential": re.compile(r"eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{20,}"),

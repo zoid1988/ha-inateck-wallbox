@@ -1,0 +1,73 @@
+{
+  "title": "Inateck Wallbox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select ESPHome receiver",
+        "description": "This first alpha displays existing wallbox readings from a configured ESPHome receiver. Origin cloud is planned as another adapter.",
+        "data": {
+          "source_device_id": "ESPHome device",
+          "name": "Wallbox name"
+        }
+      },
+      "entities": {
+        "title": "Assign wallbox readings",
+        "description": "Select existing entities of this ESPHome device. The integration only observes values and sends no device commands.",
+        "data": {
+          "status": "Status",
+          "power": "Power",
+          "current": "Current",
+          "current_limit": "Current limit",
+          "voltage": "Reported voltage",
+          "temperature": "Temperature",
+          "session_energy": "Session energy",
+          "total_energy": "Recorded total energy",
+          "connection": "Bluetooth connection"
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "Select an existing ESPHome device.",
+      "invalid_entities": "Status and power are required. Selected entities must be distinct and belong to this device."
+    },
+    "abort": {
+      "already_configured": "This ESPHome receiver is already configured.",
+      "source_missing": "The configured ESPHome device was not found.",
+      "reconfigure_successful": "The source mapping was updated.",
+      "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "current_limit": {
+        "name": "Current limit"
+      },
+      "voltage": {
+        "name": "Reported voltage"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "total_energy": {
+        "name": "Recorded total energy"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Bluetooth connection"
+      }
+    }
+  }
+}

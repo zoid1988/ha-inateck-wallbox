@@ -1,9 +1,30 @@
-# Inateck Wallbox protocol prototype
+# Inateck Wallbox
 
-Experimental protocol research for the examined **Inateck VCS-Z4-22S** variant.
-This repository contains transport-free Python codecs, parsers and portable C++
-state logic. It is **not an installable Home Assistant integration** and does not
-connect to a charger, cloud service or Home Assistant.
+Experimental support for the examined **Inateck VCS-Z4-22S** variant. The repository
+contains a transport-free protocol library and the first read-only Home Assistant
+integration alpha.
+
+## Home Assistant alpha
+
+The self-contained component is in `custom_components/inateck_wallbox`. Its
+initial adapter lets users select an existing ESPHome receiver and its wallbox
+entities in the HA UI. It presents a separate wallbox device, normalizes units,
+follows upstream availability and supports remapping and clean unloading. It
+contains no controls and opens no Origin connection.
+
+This first alpha requires already-configured ESPHome wallbox entities; it does
+not flash a receiver or provide direct BLE setup. The **Origin cloud adapter is
+still to be implemented**. The intended product supports local-preferred,
+cloud-only and opt-in cloud fallback, with one shared entity interface. It is not
+yet a Marketplace release or a working cloud integration.
+
+See [alpha setup, scope and remaining work](docs/ha-alpha.md). A local review ZIP
+can be built with `python tools/build_ha_alpha.py`; it is not deployed or uploaded.
+
+## Protocol library
+
+The Python codecs, parsers and portable C++ state logic below perform no network
+or hardware I/O and do not load credentials. They remain independently testable.
 
 ## Current scope
 
@@ -29,6 +50,8 @@ work. The two additional words in the 22-byte measurement layout remain
 uninterpreted; they are not labelled as extra phase currents.
 
 ## Run locally
+
+<!-- ha-marketplace:exclude-start -->
 
 Requires Python 3.11+ and a C++17 compiler (`c++`, GCC or Clang).
 
@@ -59,6 +82,8 @@ frame = encode_packet(0x52, b'\xc3\x02', sequence=28, nonce=123, keys=keys)
 packet = decode_packet(frame, keys)
 assert packet.command == 0x52
 ```
+
+<!-- ha-marketplace:exclude-end -->
 
 The example ESPHome configuration subscribes to notifications only. It has no
 charge-control automation. Supply your own local `secrets.yaml`; the tracked

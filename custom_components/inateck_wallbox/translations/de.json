@@ -1,0 +1,73 @@
+{
+  "title": "Inateck Wallbox",
+  "config": {
+    "step": {
+      "user": {
+        "title": "ESPHome-Empfänger auswählen",
+        "description": "Diese erste Alpha zeigt vorhandene Wallbox-Werte eines eingerichteten ESPHome-Empfängers. Origin-Cloud folgt als weiterer Adapter.",
+        "data": {
+          "source_device_id": "ESPHome-Gerät",
+          "name": "Name der Wallbox"
+        }
+      },
+      "entities": {
+        "title": "Wallbox-Werte zuordnen",
+        "description": "Wähle die vorhandenen Entitäten dieses ESPHome-Geräts. Die Integration liest nur Werte und sendet keine Steuerbefehle.",
+        "data": {
+          "status": "Status",
+          "power": "Leistung",
+          "current": "Strom",
+          "current_limit": "Stromvorgabe",
+          "voltage": "Gemeldete Spannung",
+          "temperature": "Temperatur",
+          "session_energy": "Ladeenergie Sitzung",
+          "total_energy": "Erfasste Gesamtenergie",
+          "connection": "Bluetooth-Verbindung"
+        }
+      }
+    },
+    "error": {
+      "invalid_source": "Bitte ein vorhandenes ESPHome-Gerät auswählen.",
+      "invalid_entities": "Betriebsstatus und Leistung sind erforderlich. Alle ausgewählten Entitäten müssen eindeutig sein und zu diesem Gerät passen."
+    },
+    "abort": {
+      "already_configured": "Dieser ESPHome-Empfänger ist bereits eingerichtet.",
+      "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
+      "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
+      "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "current": {
+        "name": "Strom"
+      },
+      "current_limit": {
+        "name": "Stromvorgabe"
+      },
+      "voltage": {
+        "name": "Gemeldete Spannung"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "session_energy": {
+        "name": "Ladeenergie Sitzung"
+      },
+      "total_energy": {
+        "name": "Erfasste Gesamtenergie"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Bluetooth-Verbindung"
+      }
+    }
+  }
+}

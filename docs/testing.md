@@ -1,5 +1,27 @@
 # What is verified
 
+## HA component tests
+
+The protocol suite below stays independent of Home Assistant. For the new
+read-only component, use a separate Python 3.14.2+ environment:
+
+```sh
+python3.14 -m venv .venv-ha
+source .venv-ha/bin/activate
+python -m pip install -r requirements-ha-test.txt
+python -m pytest -c pytest-ha.ini
+```
+
+These tests load the real custom integration in isolated HA fixtures with
+synthetic ESPHome devices and states. They exercise UI setup, duplicate/invalid
+sources, required and optional mappings, reconfiguration, unit conversion,
+unavailability, diagnostics and unloading. The fixtures use temporary HA config
+directories. They do not connect to a real HA instance, ESP, Origin or charger.
+CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
+The catalog action is deferred while the repository is private.
+
+## Protocol-only checks
+
 All fixtures are synthetic and generated in the tests. The original installation
 is not required. Protocol tests cover malformed/truncated frames, unsupported
 flags, supplied-key selection, exact-block CRC ambiguity, compact commands,
