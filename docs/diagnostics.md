@@ -50,4 +50,6 @@ An empty sample does not establish that the charger is disconnected. For
 example, HA state events may suppress identical values; an initial cached frame
 is not evidence of a newly received packet. A caller must describe its capture
 method and freshness separately. This report does not implement connection
-monitoring, a UI download or the future Home Assistant diagnostics endpoint.
+monitoring or a UI download. The separate HA component implements its own
+entry diagnostics endpoint with fixed local-quality and cloud-status/counter
+fields; it omits source identities, measurements and credentials.

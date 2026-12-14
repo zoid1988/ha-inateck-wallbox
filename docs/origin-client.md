@@ -1,4 +1,4 @@
-# Origin account client: implemented transport, explicit bootstrap gap
+# Origin account client and pinned app-data bootstrap
 
 The protocol package now contains an independent asynchronous account client:
 `inateck_wallbox.origin` and the optional `inateck_wallbox.origin_http` transport.
@@ -19,7 +19,7 @@ The package has not been published to PyPI.
 - Read `device/list` and decode its encrypted communication-key fields. Return
   device identity, name, model information and only device-specific network keys
   (IDs 16–23). Ignore original/device manufacturer key tables and device MQTT
-  passwords. Use the account's own MQTT credentials for a future app connection.
+  passwords. The optional HA observer uses the account's own MQTT credentials.
 - Report MQTT-unsupported products separately. A device in this inventory is
   not a claim that its product or controls are supported. Origin's empty model
   label is preserved as unknown, while its optional numeric code is retained.
@@ -92,13 +92,16 @@ network-key handoff into the existing frame codec, wrong account/key handling,
 malformed responses, credential redaction, cancellation, HTTP failures, response
 limits and retry decisions. They make no sockets or real account requests.
 
-The separate private verification compared the saved real Origin device-list
-response with the previously decoded result: device identity and all eight
-network keys matched, including three temporary-key nonces each. One live
-`auth/profile` GET on 14 December 2026 returned `auth_required`; the stored
-session was rejected. Its unverified expiry claim is still in the future, so
-the reason for rejection is not established. This is not a successful fresh
-login or live inventory test.
-No password, MQTT connection, replacement credential file or charger command was
-used by that verification. A fresh authorized sign-in is still required for the
-next complete live account test.
+An early private verification compared a saved real Origin device list with its
+previously decoded result: device identity and all eight network keys matched.
+A previously saved session was subsequently rejected; its unverified expiry
+claim did not establish the reason for rejection.
+
+Later on 14 December 2026, a fresh native HA sign-in succeeded. New profile and
+inventory requests confirmed the selected account/device identity. The optional
+MQTT observer then received two correlated, CRC-valid device replies in a
+no-vehicle check and was explicitly disabled afterward. Local readings and the
+energy baseline remained unchanged. This establishes that account linking and
+read-only MQTT telemetry worked in that examined installation; it does not prove
+other models, cloud charge control or long-term session validity. See
+[cloud observation](cloud-observer.md) for the current boundaries.

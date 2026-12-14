@@ -1,4 +1,5 @@
 {
   "name": "Inateck Wallbox",
-  "homeassistant": "2026.12.0"
+  "homeassistant": "2026.12.0",
+  "render_readme": true
 }

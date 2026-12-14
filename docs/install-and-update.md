@@ -12,9 +12,10 @@ C++17 compiler available as `c++` (or selected with `CXX`). CI currently verifie
 Linux/Python 3.11, 3.13, 3.14 and macOS/Python 3.14. Windows instructions have not
 been verified.
 
-The repository is currently private; the cloning account needs repository access.
-Use an existing GitHub authentication setup or GitHub Desktop to obtain a clone.
-Do not place access tokens in command lines or files in the checkout.
+A public repository can be cloned without an account. If it is still private,
+the cloning account needs repository access; use your existing GitHub
+authentication or GitHub Desktop. Do not place access tokens in command lines or
+files in the checkout.
 
 From a new command-line clone, in bash or zsh:
 

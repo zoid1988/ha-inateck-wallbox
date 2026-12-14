@@ -4,27 +4,39 @@ Experimental support for the examined **Inateck VCS-Z4-22S** variant. The reposi
 contains a transport-free protocol library, an optional Origin account client
 and the first read-only Home Assistant integration alpha.
 
-## Home Assistant alpha
+## Home Assistant alpha — 0.1.0-alpha.4
 
-The self-contained component is in `custom_components/inateck_wallbox`. Its
-initial adapter lets users select an existing ESPHome receiver and its wallbox
-entities in the HA UI. It presents a separate wallbox device, normalizes units,
-follows upstream availability and supports remapping and clean unloading. It
-also mirrors optional energy-quality warnings and follows renamed sources by
-their stable HA registry identities, preserving derived entity IDs. It
-contains no controls. Optional Origin account linking is now available in Options;
-the optional [MQTT observer](docs/cloud-observer.md) adds separate live cloud
-diagnostics when explicitly enabled. Local readings remain independent and the
-observer is off by default.
+This is an experimental, read-only custom integration for Home Assistant
+**2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
+release and is not included in the HACS/Marketplace default catalog.
 
-This first alpha requires already-configured ESPHome wallbox entities; it does
-not flash a receiver or provide direct BLE setup. The **Origin cloud adapter is
-still to be implemented**. The intended product supports local-preferred,
-cloud-only and opt-in cloud fallback, with one shared entity interface. It is not
-yet a Marketplace release or a working cloud integration.
+| Feature | Available now |
+| --- | --- |
+| Existing ESPHome wallbox values | Yes, selected in the HA setup UI; local data stays primary. |
+| Origin login in HA | Yes, through integration Options; no shell login or phone backup. |
+| Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
+| Setup without an ESPHome receiver | Not yet. Even cloud diagnostics require an existing local entry. |
+| Automatic local/cloud fallback | Not yet. |
+| Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
+| Ready-to-flash, fully decoded ESPHome receiver firmware | Not included. The YAML example only displays notification bytes. |
 
-See [alpha setup, scope and remaining work](docs/ha-alpha.md). A local review ZIP
-can be built with `python tools/build_ha_alpha.py`; it is not deployed or uploaded.
+**Start with [the HA installation and setup guide](docs/ha-alpha.md).** Download
+this repository's source archive or clone it, copy
+`custom_components/inateck_wallbox` into HA's configuration directory, restart HA
+and add **Inateck Wallbox** under Devices & services. Python development tools and
+the protocol package are not needed on HA. A compatible ESPHome receiver must
+already expose wallbox status and power entities; the included raw-hex YAML is
+not enough to satisfy that requirement.
+
+Optional Origin linking validates the account and selected wallbox. On first
+use, HA asks permission to download about 52 MB of pinned Origin app data from
+the third-party APKPure mirror; no app code is executed. Passwords are not stored.
+Under **Options → Cloud live readings**, enable the independent, read-only
+[MQTT observer](docs/cloud-observer.md) if wanted. Disabling it closes this
+integration's cloud connection. It does not change the wallbox's own network use.
+
+A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
+No tagged release or downloadable release asset has been published yet.
 
 ## Protocol library
 
@@ -53,12 +65,15 @@ or hardware I/O and do not load credentials. They remain independently testable.
 The optional [Origin account client](docs/origin-client.md) adds explicit async
 login, profile and device-list HTTP operations with validated response decryption
 and network-key handoff. It requires caller-supplied response-decryption material;
-an explicit app-data bootstrap and HA account-linking UI are available. Optional MQTT diagnostics are implemented; cloud-only setup and automatic
-fallback remain pending. Importing the
-package performs no I/O. It has no MQTT connection or charging commands.
+an explicit app-data bootstrap and HA account-linking UI are available. Optional
+MQTT diagnostics live in the HA component; cloud-only setup and automatic
+fallback remain pending. Importing the protocol package performs no I/O, opens
+no MQTT connection and transmits no charging commands.
 
-Live research established telemetry and current adjustment under load. New
-Home Assistant start/stop commands still need a supervised vehicle test. Other
+Private hardware research observed telemetry, current adjustment and supervised
+ESP-based start/stop effects under load. Those controls are not exposed by this
+custom integration; newer firmware feedback and broad reliability still need
+additional vehicle testing. Other
 models, firmware variants and unspecified protocol fields are not claimed to
 work. The two additional words in the 22-byte measurement layout remain
 uninterpreted; they are not labelled as extra phase currents.
@@ -101,8 +116,10 @@ assert packet.command == 0x52
 
 The example ESPHome configuration subscribes to notifications only. It has no
 charge-control automation. Supply your own local `secrets.yaml`; the tracked
-example contains placeholders. Acquiring account/device keys and implementing
-the future Home Assistant sign-in flow are outside this first prototype.
+example contains placeholders. It is not a decoded receiver implementation and
+does not provision device keys. The separate HA Origin sign-in flow retrieves
+network material for its optional cloud observer; it does not flash or provision
+the example ESP.
 
 ## Known limits
 

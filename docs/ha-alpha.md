@@ -1,10 +1,11 @@
 # Home Assistant alpha: scope and setup
 
 The first custom integration exists in `custom_components/inateck_wallbox`.
-It is a private development alpha, not yet published to the Marketplace.
+It is a development alpha, not a finished end-user release or a Marketplace
+default-catalog integration.
 
-Alpha.3 added **Options → Origin sign-in** for an existing local wallbox. Account
-linking is separate from the still-unimplemented cloud telemetry adapter. See
+Alpha.3 added **Options → Origin sign-in** for an existing local wallbox.
+Alpha.4 adds optional, separate **Cloud live readings**, off by default. See
 [Origin client and bootstrap](origin-client.md) for the exact current scope.
 
 ## Implemented now
@@ -26,15 +27,18 @@ linking is separate from the still-unimplemented cloud telemetry adapter. See
   deleted source does not silently connect a different sensor.
 - Clean unloading and diagnostic output that omits source IDs, names and readings.
 
-Only selected existing values are observed. This alpha has no current selector,
+Primary local readings observe the selected existing entities. This alpha has no current selector,
 start/stop button, services or BLE client. Its optional Origin account linking
-uses setup-only HTTP requests, without a background cloud connection. It does not change
+does not open a background connection by itself. Explicitly enabling Cloud live
+readings adds a separate MQTT connection and read-only diagnostic entities.
+The component does not change
 firmware, source entities, automations, the energy dashboard or cumulative energy
 calculations. It does not estimate missing energy or infer extra phase currents.
 
 ## Requirements
 
-Home Assistant 2026.12.0 or later and an already-configured ESPHome receiver with
+Home Assistant 2026.12.0 or later (CI-tested with 2026.12.0 and 2026.12.2) and
+an already-configured ESPHome receiver with
 wallbox status and power entities. The examined source names are suggested, but
 the user confirms the actual mapping. No private device address or entity ID is
 hardcoded. The existing ESPHome integration owns receiver connectivity; this
@@ -53,19 +57,73 @@ packet's physical freshness from `last_changed`: unchanged values may be
 suppressed by HA/ESPHome. A future hybrid adapter needs its own validated liveness
 evidence before deciding whether local data has failed.
 
-## Build and manually try a private alpha
+## Install from source or a locally built ZIP
 
 `python tools/build_ha_alpha.py` creates
 `dist/inateck-wallbox-ha-0.1.0-alpha.4.zip`. All runtime files, translations and
 the license are inside `custom_components/inateck_wallbox`; no source library,
 private credentials, recordings or compiler are needed by the installed folder.
 
-On a test HA installation, copy that folder into the configuration's
-`custom_components/` directory, then add **Inateck Wallbox** under Devices &
-services. Restart the test instance if its loader needs to rediscover a manually
-copied component. Choose the ESPHome receiver, review the suggested status/power
-and optional readings, and finish setup. Use Reconfigure to adjust the entity
-mapping. Removal only removes this observation component.
+1. Back up HA and, when updating, keep a copy of the old
+   `custom_components/inateck_wallbox` folder. This is an experimental component.
+2. Obtain the source using GitHub's **Code → Download ZIP** or clone the
+   repository. Extract it locally. A source archive has an outer repository
+   folder; do not copy that outer folder into HA.
+3. Copy the complete `custom_components/inateck_wallbox` folder into your HA
+   configuration directory's `custom_components/`. The resulting file must be
+   `<HA configuration>/custom_components/inateck_wallbox/manifest.json`.
+   Do not copy the repository root or install the Python library on HA.
+4. Restart Home Assistant, then open **Settings → Devices & services → Add
+   integration → Inateck Wallbox**. Choose the existing ESPHome receiver, select
+   its required status and power entities, and map any optional measurements.
+5. Confirm that local readings match the existing ESPHome entities. With an
+   optional BLE connection mapping, a lost BLE link makes measurements unavailable.
+6. To use Origin, open the entry's **Options → Origin sign-in**, consent to the
+   one-time app-data download, sign in and confirm the same physical wallbox.
+   Then separately enable **Options → Cloud live readings** if wanted. Account
+   linking alone leaves cloud observation off.
+7. Under the wallbox device, find the `Cloud` diagnostic entities. Broker
+   connectivity alone does not establish current device data; check **Cloud ·
+   Readings current** and the cloud transport status. Names are translated by
+   HA's language setting. These readings do not replace the primary local entities.
+
+The repository's `examples/ble_receiver.yaml` only receives FFE1 bytes as hex.
+It does **not** create decoded status/power sensors, acquire keys or provide the
+full receiver firmware used during private development. An unconfigured ESP or
+that raw-hex example alone cannot complete this version's setup. Owners without
+an existing compatible receiver should wait for cloud-only setup.
+
+### Update, rollback and removal
+
+For an update, back up HA and the old component folder, review the new commit's
+notes, replace the complete component folder and restart HA. Do not mix files
+from different versions. Existing mappings and the saved Origin link remain in
+HA's private config entry. Record the source commit because no release is tagged.
+
+If the new alpha fails, restore the previous component folder and restart HA;
+retain the HA backup for restoring entry/storage state if needed. Do not delete
+HA's `.storage` files manually. **Reconfigure** adjusts entity mapping;
+**Options** manages the Origin link and cloud observation. Removing this
+integration removes its observation entry and derived entities, while the
+separate ESPHome source remains configured. Origin unlink removes the saved
+link from the entry; it does not revoke the session at the provider.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Integration is missing from Add integration | Folder layout above, HA restart and HA logs. |
+| No receiver or no valid mapping | The ESPHome device must already exist in HA and expose distinct status/power entities. |
+| Cloud entities are unavailable | Link Origin and explicitly enable cloud readings; disabled readings intentionally show unavailable. |
+| Broker connected, no fresh readings | Confirm the charger is powered and online in Origin; broker acknowledgement is not a device reply. |
+| App download rejected as changed | Update the integration after a reviewed bootstrap update; do not bypass the digest check. |
+| Origin sign-in requested again | Use HA's reauthentication flow for the same account/device. Local readings continue independently. |
+| Cloud retries exhausted | Resolve the connection issue, then explicitly retry through Cloud live readings in Options. |
+| Energy-quality warning | Read [energy-quality notes](energy-quality.md); this component cannot repair historical gaps. |
+
+When sharing an issue, include HA version, integration version/commit, model and
+a reduced integration diagnostic report. Review it before sharing. Keep raw logs,
+credentials, account responses and device frames private; see [security](../SECURITY.md).
 
 Existing mappings without the two optional quality fields still load. To expose
 them after updating the receiver firmware, open Reconfigure and select the
@@ -117,10 +175,13 @@ change the charger's own vendor-network behavior.
    observer now exists separately from local readings. GUI account
    linking and same-account/device reauthentication are implemented for the
    existing local adapter, without changing its local operation.
-3. Cloud read subscriptions, bounded recovery and source liveness; then the
-   local-preference/fallback policy with stable identities across both adapters.
-4. Brand assets, public documentation and a reviewed first release. The HACS
-   catalog check is deferred while this repository stays private.
+3. Implement local-preference/fallback and stable identities across both
+   adapters. The separate observer already has bounded reconnect/read recovery
+   and correlated reply freshness; that is not automatic source arbitration.
+4. Brand assets, HACS catalog validation and a reviewed first release. Public
+   source availability alone does not mean catalog inclusion. The CI catalog
+   action runs for public repositories; manual source installation is the
+   documented route until that validation and release work are complete.
 
 The Marketplace's [integration structure](https://contributors.home-assistant.io/marketplace/guides/integrations/)
 and [catalog process](https://contributors.home-assistant.io/marketplace/guides/catalog/)

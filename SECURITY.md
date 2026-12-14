@@ -7,6 +7,9 @@ their filenames look harmless.
 
 All protocol keys must be supplied by the caller. The protocol core performs no implicit credential discovery or device operations.
 The optional account transport makes only explicitly awaited account requests.
+The HA MQTT observer connects only when enabled in Options, subscribes to exact
+owned-device/account topics and publishes fixed read/heartbeat requests. It has
+no charge-control path; disabling it closes its connection.
 The explicit bootstrap reader accepts a digest-pinned public app file; the HA
 provider offers its one-time, consented download and private local cache. No app
 code or manufacturer key table is distributed or executed. No password is stored.
@@ -28,7 +31,8 @@ secrets inside arbitrary text. Raw frames, keys and exception text are omitted;
 its output is still a description of observed device behavior. The caller must
 review the summary before sharing and keep the original input private.
 
-Profile-validation results contain connection credentials for a future client.
+Profile-validation results contain connection credentials used by the optional
+MQTT client.
 Their repr hides the fields; explicit serialization still reveals them. Keep
 those objects out of logs/diagnostic output. The parser neither decrypts account
 data nor persists it. The retry helpers are intended only for connection/read
