@@ -80,7 +80,9 @@ The separate private verification compared the saved real Origin device-list
 response with the previously decoded result: device identity and all eight
 network keys matched, including three temporary-key nonces each. One live
 `auth/profile` GET on 14 December 2026 returned `auth_required`; the stored
-session has expired. This is not a successful fresh login or live inventory test.
+session was rejected. Its unverified expiry claim is still in the future, so
+the reason for rejection is not established. This is not a successful fresh
+login or live inventory test.
 No password, MQTT connection, replacement credential file or charger command was
 used by that verification. A fresh authorized sign-in is still required for the
 next complete live account test.

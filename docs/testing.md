@@ -102,7 +102,7 @@ used. The test lock includes the optional aiohttp dependency for this suite.
 
 An independent private comparison decoded a saved real Origin device list and
 matched all eight existing network keys. A fresh live profile check received an
-authentication-expired result, so fresh live account discovery still needs sign-in.
+authentication-required result, so fresh live account discovery still needs sign-in.
 See [client scope and bootstrap gap](origin-client.md). The HA runtime ZIP is
 unchanged and does not include this client yet.
 
