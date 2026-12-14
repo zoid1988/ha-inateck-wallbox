@@ -58,6 +58,16 @@ limits do not consume additional inputs and separate reports share no mutable
 state. The sample script in `examples/diagnostics_demo.py` performs no I/O beyond
 printing its generated summary.
 
+## Profiles, read recovery and freshness
+
+`tests/test_profile.py`, `tests/test_recovery.py` and `tests/test_freshness.py`
+use supplied synthetic mappings and clocks. They cover observed profile shapes,
+conflicting aliases, explicit decryption handoff, invalid URIs/ports, fixed error
+reasons, HTTP outcomes, bounded retry decisions, server waiting hints, stale data
+and old-generation callbacks. They do not call Origin or implement HA setup.
+The packaged `examples/recovery_demo.py` exercises these helpers without waiting
+or performing any network or device operation.
+
 ## Still requires a vehicle
 
 The new live HA start/stop path must be tested with actual power/status feedback.

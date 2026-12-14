@@ -68,7 +68,10 @@ rejected login, network failure, malformed profile, device selection, duplicate
 setup, wrong-account reauthentication, cancellation and retention of an old valid
 session. Then verify bounded reconnect/backoff and cleanup without publishing
 commands. These transport/flow tests are still future work, not completed by the
-current protocol tests.
+current protocol tests. The initial pure profile/recovery/freshness helpers and
+their synthetic tests are now available independently; see
+[profile and recovery](profile-and-recovery.md). They do not implement transport,
+session storage or the HA flow itself.
 
 The present read-only package and synthetic tests can continue to improve while
 the private ESP observation runs. Physical start/stop effect, power feedback and

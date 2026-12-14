@@ -1,6 +1,8 @@
 # Roadmap
 
 1. Keep the clean protocol/guard/counter core independently testable.
+   Profile parsing, retry decisions, freshness generations and reduced diagnostic
+   summaries are independently available; these helpers perform no I/O.
 2. Observe ESP WLAN, memory, uptime and recovery over a longer interval in the
    private installation; those records do not belong in this repository.
 3. Perform the supervised vehicle tests for live HA start/stop and consumption.

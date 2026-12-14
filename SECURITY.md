@@ -24,3 +24,9 @@ For a reduced protocol summary, see `build_diagnostic_report` and
 secrets inside arbitrary text. Raw frames, keys and exception text are omitted;
 its output is still a description of observed device behavior. The caller must
 review the summary before sharing and keep the original input private.
+
+Profile-validation results contain connection credentials for a future client.
+Their repr hides the fields; explicit serialization still reveals them. Keep
+those objects out of logs/diagnostic output. The parser neither decrypts account
+data nor persists it. The retry helpers are intended only for connection/read
+recovery; never use their decisions to replay a current/start/stop command.

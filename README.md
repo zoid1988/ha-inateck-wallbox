@@ -19,6 +19,8 @@ connect to a charger, cloud service or Home Assistant.
   native energy counter, using only synthetic inputs.
 - Bounded protocol diagnostic reports that omit frames, keys, identifiers and
   measurement values; a synthetic example needs no hardware or account.
+- Origin profile validation, bounded read/connection retry decisions and
+  connection-generation-aware freshness tracking, all without transport or I/O.
 
 Live research established telemetry and current adjustment under load. New
 Home Assistant start/stop commands still need a supervised vehicle test. Other
@@ -77,6 +79,8 @@ than recommending it for new protocol designs.
 
 See [protocol notes](docs/protocol.md), [testing](docs/testing.md),
 [reduced diagnostics](docs/diagnostics.md), [roadmap](docs/roadmap.md),
+[profile/recovery behavior](docs/profile-and-recovery.md),
+[installation and updates](docs/install-and-update.md),
 [future integration plan](docs/integration-plan.md) and [security](SECURITY.md).
 
 ## Publication status
