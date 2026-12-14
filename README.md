@@ -4,6 +4,11 @@ Experimental support for the examined **Inateck VCS-Z4-22S** variant. The reposi
 contains a transport-free protocol library, an optional Origin account client
 and the first read-only Home Assistant integration alpha.
 
+## Development approach
+
+All project code, including the Home Assistant integration, was created through
+**vibe coding with OpenAI Codex**.
+
 ## Home Assistant alpha — 0.1.0-alpha.4
 
 This is an experimental, read-only custom integration for Home Assistant
