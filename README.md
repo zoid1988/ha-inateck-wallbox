@@ -13,8 +13,9 @@ follows upstream availability and supports remapping and clean unloading. It
 also mirrors optional energy-quality warnings and follows renamed sources by
 their stable HA registry identities, preserving derived entity IDs. It
 contains no controls. Optional Origin account linking is now available in Options;
-network access occurs only during explicit sign-in/setup, with no background cloud
-connection.
+the optional [MQTT observer](docs/cloud-observer.md) adds separate live cloud
+diagnostics when explicitly enabled. Local readings remain independent and the
+observer is off by default.
 
 This first alpha requires already-configured ESPHome wallbox entities; it does
 not flash a receiver or provide direct BLE setup. The **Origin cloud adapter is
@@ -52,8 +53,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
 The optional [Origin account client](docs/origin-client.md) adds explicit async
 login, profile and device-list HTTP operations with validated response decryption
 and network-key handoff. It requires caller-supplied response-decryption material;
-an explicit app-data bootstrap and HA account-linking UI are available. Cloud
-telemetry and cloud-only setup are still pending. Importing the
+an explicit app-data bootstrap and HA account-linking UI are available. Optional MQTT diagnostics are implemented; cloud-only setup and automatic
+fallback remain pending. Importing the
 package performs no I/O. It has no MQTT connection or charging commands.
 
 Live research established telemetry and current adjustment under load. New

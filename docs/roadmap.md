@@ -9,13 +9,11 @@
 2. Observe ESP WLAN, memory, uptime and recovery over a longer interval in the
    private installation; those records do not belong in this repository.
 3. Perform the supervised vehicle tests for live HA start/stop and consumption.
-4. Extend the read-only ESPHome HA alpha with the Origin MQTT observation adapter.
+4. Extend the read-only local HA alpha toward both adapters.
    GUI account linking/re-authentication, a pinned app-data bootstrap and
-   redacted diagnostics are implemented; cloud telemetry and cloud-only setup
-   remain pending. The intended flow and
-   dual-adapter behavior is in [the integration plan](integration-plan.md);
-   the independent [Origin account HTTP client](origin-client.md) now supports
-   encrypted profile/device reads with supplied response material. The account setup is wired into HA Options; MQTT observation, general cloud-only
-   setup and the hybrid switching policy remain pending.
+   optional read-only MQTT diagnostics are implemented. The observer is off by
+   default and does not replace local readings. See [cloud observation](cloud-observer.md).
+   General cloud-only setup and local/cloud arbitration remain pending;
+   [the integration plan](integration-plan.md) describes that target.
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

@@ -73,11 +73,12 @@ stored in HA's private config entry. Account/device mismatch, cancellation or
 failure leaves the previous session and local entities intact. Explicit unlink
 removes this entry's saved session; it does not revoke it at Origin.
 
-This completes GUI **account linking**, not the cloud telemetry adapter. Existing
-local readings continue independently. Cloud-only setup, MQTT subscriptions,
-validated charger-data freshness, shared physical identity/migration and local-first
-switching/fallback remain future work. There are no cloud controls or automatic
-account polls/reconnects. Native HA reauthentication is available for the linked
+This completes GUI **account linking**. Alpha.4 also adds the optional
+[MQTT observer](cloud-observer.md), separate from local values. Existing
+local readings continue independently. Cloud-only setup, shared physical identity/migration and local-first
+switching/fallback remain future work. The separate observer uses bounded
+sequence/generation correlation and per-field expiry. There are no cloud controls. No runtime account polls or MQTT connection are
+opened while the optional observer is disabled. Native HA reauthentication is available for the linked
 entry when that path needs it; no guessed refresh endpoint is implemented.
 
 When a cloud session expires, request reauthentication only for the cloud path.

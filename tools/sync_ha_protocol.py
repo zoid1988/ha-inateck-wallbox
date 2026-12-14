@@ -6,7 +6,17 @@ Tests enforce byte-for-byte correspondence with the independent protocol source.
 
 from pathlib import Path
 
-MODULES = ("codec", "profile", "recovery", "origin", "origin_http", "bootstrap")
+MODULES = (
+    "codec",
+    "profile",
+    "recovery",
+    "origin",
+    "origin_http",
+    "bootstrap",
+    "diagnostics",
+    "measurements",
+    "cloud_read",
+)
 
 
 def main():

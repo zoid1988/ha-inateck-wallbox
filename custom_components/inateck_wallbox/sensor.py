@@ -1,11 +1,18 @@
 """Mirror selected, validated upstream values without calculating power or energy."""
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import WallboxConfigEntry
+from ._protocol.diagnostics import WORK_STATES
+from .cloud import CLOUD_STATUSES
+from .cloud_entity import CLOUD_FIELDS, CloudEntity
 from .const import FIELDS
 from .entity import WallboxEntity
 
@@ -20,6 +27,27 @@ async def async_setup_entry(
         for field in FIELDS
         if field.domain == "sensor" and field.key in entry.runtime_data.source.fields
     )
+    async_add_entities(
+        CloudSensor(entry, field) for field in CLOUD_FIELDS if field.domain == "sensor"
+    )
+
+
+class CloudSensor(CloudEntity, SensorEntity):
+    def __init__(self, entry, field):
+        super().__init__(entry, field)
+        self._attr_device_class = field.device_class
+        self._attr_native_unit_of_measurement = field.unit
+        if field.key in ("status", "transport_status"):
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = list(
+                WORK_STATES if field.key == "status" else CLOUD_STATUSES
+            )
+        if field.unit and field.device_class != "energy":
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self):
+        return self._source.value(self._field.key)
 
 
 class WallboxSensor(WallboxEntity, SensorEntity):

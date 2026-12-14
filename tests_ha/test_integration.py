@@ -225,6 +225,7 @@ async def test_optional_fields_and_unsupported_units(hass, source, entity_regist
                 e
                 for e in entity_registry.entities.values()
                 if e.config_entry_id == entry.entry_id
+                and not e.unique_id.startswith(entry.entry_id + "_cloud_")
             ]
         )
         == 2

@@ -115,6 +115,54 @@
       },
       "energy_status": {
         "name": "Energie-Erfassung"
+      },
+      "cloud_status": {
+        "name": "Cloud · Betriebsstatus",
+        "state": {
+          "unplugged": "Ladestecker nicht eingesteckt",
+          "plugged": "Angesteckt",
+          "fault": "Störung",
+          "waiting": "Wartet",
+          "charging": "Lädt",
+          "paused": "Pausiert",
+          "complete": "Beendet",
+          "charge_error": "Ladefehler"
+        }
+      },
+      "cloud_power": {
+        "name": "Cloud · Ladeleistung"
+      },
+      "cloud_current": {
+        "name": "Cloud · gemeldeter Strom"
+      },
+      "cloud_current_limit": {
+        "name": "Cloud · Stromvorgabe"
+      },
+      "cloud_voltage": {
+        "name": "Cloud · gemeldete Spannung"
+      },
+      "cloud_temperature": {
+        "name": "Cloud · Temperatur"
+      },
+      "cloud_session_energy": {
+        "name": "Cloud · Rohwert Ladeenergie"
+      },
+      "cloud_transport_status": {
+        "name": "Cloud · Verbindungsstatus",
+        "state": {
+          "disabled": "Ausgeschaltet",
+          "setup_required": "Einrichtung erforderlich",
+          "connecting": "Verbinden",
+          "waiting_for_device": "Warte auf Geräteantwort",
+          "receiving": "Geräteantwort empfangen",
+          "no_device_data": "Keine frische Geräteantwort",
+          "reconnecting": "Verbindung wird wiederhergestellt",
+          "reauth_required": "Origin-Anmeldung erforderlich",
+          "device_mismatch": "Gerätezuordnung stimmt nicht überein",
+          "account_error": "Kontodaten konnten nicht geprüft werden",
+          "retry_exhausted": "Wiederholungen beendet · manuell erneut starten",
+          "internal_error": "Cloud-Beobachtung beendet · Fehler"
+        }
       }
     },
     "binary_sensor": {
@@ -123,6 +171,12 @@
       },
       "energy_problem": {
         "name": "Problem mit Energie-Datenqualität"
+      },
+      "cloud_broker": {
+        "name": "Cloud · Broker-Verbindung"
+      },
+      "cloud_fresh": {
+        "name": "Cloud · Messwerte aktuell"
       }
     }
   },
@@ -130,10 +184,11 @@
     "step": {
       "init": {
         "title": "Origin-Konto vorbereiten",
-        "description": "Die lokalen ESP-Werte laufen unabhängig weiter. Diese Alpha verknüpft dein Origin-Konto; Cloud-Messwerte und Cloud-Steuerung sind noch nicht enthalten.",
+        "description": "Die lokalen ESP-Werte laufen unabhängig weiter. Cloud-Livedaten können zusätzlich ausdrücklich eingeschaltet werden; die lokalen Werte und ihre Energiesumme bleiben die Hauptquelle. Ladebefehle über die Cloud sind nicht enthalten.",
         "menu_options": {
           "origin_login": "Bei Origin anmelden / erneut anmelden",
-          "origin_remove": "Origin-Verknüpfung entfernen"
+          "origin_remove": "Origin-Verknüpfung entfernen",
+          "cloud_readings": "Cloud-Livedaten"
         }
       },
       "origin_prepare": {
@@ -165,6 +220,13 @@
         "data": {
           "confirm": "Verknüpfung entfernen"
         }
+      },
+      "cloud_readings": {
+        "title": "Cloud-Livedaten",
+        "description": "Zusätzliche Origin-Messwerte per MQTT lesen. Dabei bleibt eine Cloud-Verbindung offen und es werden regelmäßig feste Leseanfragen gesendet. Standardmäßig ist dies aus. Die Anzeigen sind getrennt von den lokalen Werten; die Gesamtsumme wird nicht aus Cloud-Rohzählern berechnet. Ausschalten beendet die Verbindung.",
+        "data": {
+          "cloud_readings": "Cloud-Livedaten einschalten"
+        }
       }
     },
     "error": {
@@ -184,6 +246,9 @@
     },
     "progress": {
       "download_app": "Origin-Appdaten werden geladen und geprüft …"
+    },
+    "abort": {
+      "origin_not_configured": "Bitte zuerst das Origin-Konto verknüpfen."
     }
   }
 }

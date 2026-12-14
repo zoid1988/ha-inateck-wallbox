@@ -9,6 +9,7 @@ from homeassistant.helpers import selector
 
 from ._protocol.bootstrap import BootstrapError
 from ._protocol.origin import OriginError, OriginProblem
+from .cloud import CLOUD_ENABLED
 from .origin_account import (
     async_cached_secret,
     async_prepare_secret,
@@ -173,7 +174,7 @@ class OriginSteps:
                 self._origin_account, self._origin_devices = None, ()
                 if isinstance(self, OptionsFlow):
                     self.hass.config_entries.async_update_entry(entry, data=data)
-                    return self.async_create_entry(title="", data={})
+                    return self.async_create_entry(title="", data=dict(entry.options))
                 return self.async_update_reload_and_abort(entry, data=data)
         options = [
             {
@@ -204,6 +205,7 @@ class OriginOptionsFlow(OriginSteps, OptionsFlow):
         choices = ["origin_login"]
         if self.config_entry.data.get(CONF_ORIGIN):
             choices.append("origin_remove")
+            choices.append("cloud_readings")
         return self.async_show_menu(step_id="init", menu_options=choices)
 
     async def async_step_origin_remove(self, user_input=None):
@@ -211,10 +213,39 @@ class OriginOptionsFlow(OriginSteps, OptionsFlow):
             entry = self.config_entry
             data = {k: v for k, v in entry.data.items() if k != CONF_ORIGIN}
             self.hass.config_entries.async_update_entry(entry, data=data)
-            return self.async_create_entry(title="", data={})
+            return self.async_create_entry(
+                title="", data={**entry.options, CLOUD_ENABLED: False}
+            )
         return self.async_show_form(
             step_id="origin_remove",
             data_schema=p.Schema(
                 {p.Required("confirm", default=False): selector.BooleanSelector()}
+            ),
+        )
+
+    async def async_step_cloud_readings(self, user_input=None):
+        entry = self.config_entry
+        if not entry.data.get(CONF_ORIGIN):
+            return self.async_abort(reason="origin_not_configured")
+        if user_input is not None:
+            enabled = user_input[CLOUD_ENABLED]
+            if (
+                enabled
+                and entry.options.get(CLOUD_ENABLED)
+                and hasattr(entry, "runtime_data")
+            ):
+                await entry.runtime_data.cloud.async_apply(force=True)
+            return self.async_create_entry(
+                title="", data={**entry.options, CLOUD_ENABLED: enabled}
+            )
+        return self.async_show_form(
+            step_id="cloud_readings",
+            data_schema=p.Schema(
+                {
+                    p.Required(
+                        CLOUD_ENABLED,
+                        default=bool(entry.options.get(CLOUD_ENABLED, False)),
+                    ): selector.BooleanSelector()
+                }
             ),
         )

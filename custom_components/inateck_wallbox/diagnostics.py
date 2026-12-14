@@ -15,13 +15,24 @@ async def async_get_config_entry_diagnostics(hass, entry):
                 else "no_problem_reported"
             )
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "adapter": BACKEND_ESPHOME,
         "read_only": True,
         "origin_account": {
             "configured": bool(entry.data.get("origin")),
-            "policy": "setup_only_on_demand",
-            "cloud_telemetry": "not_implemented",
+            "policy": "explicit_opt_in",
+            "cloud_telemetry": "separate_read_only_diagnostics",
+        },
+        "cloud": {
+            "enabled": bool(entry.options.get("cloud_readings", False)),
+            "status": entry.runtime_data.cloud.status,
+            "broker_connected": entry.runtime_data.cloud.broker_connected,
+            "validated_replies": entry.runtime_data.cloud.state.accepted,
+            "rejected_messages": entry.runtime_data.cloud.state.rejected,
+            "read_publishes": entry.runtime_data.cloud.read_publishes,
+            "server_publishes": entry.runtime_data.cloud.server_publishes,
+            "http_reads": entry.runtime_data.cloud.http_reads,
+            "connection_attempts": entry.runtime_data.cloud.connection_attempts,
         },
         "energy_quality": quality,
         "configured_fields": sorted(source.fields),

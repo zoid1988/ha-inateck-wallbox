@@ -115,6 +115,54 @@
       },
       "energy_status": {
         "name": "Energy recording"
+      },
+      "cloud_status": {
+        "name": "Cloud operating state",
+        "state": {
+          "unplugged": "Unplugged",
+          "plugged": "Plugged in",
+          "fault": "Fault",
+          "waiting": "Waiting",
+          "charging": "Charging",
+          "paused": "Paused",
+          "complete": "Complete",
+          "charge_error": "Charge error"
+        }
+      },
+      "cloud_power": {
+        "name": "Cloud power"
+      },
+      "cloud_current": {
+        "name": "Cloud reported current"
+      },
+      "cloud_current_limit": {
+        "name": "Cloud current limit"
+      },
+      "cloud_voltage": {
+        "name": "Cloud reported voltage"
+      },
+      "cloud_temperature": {
+        "name": "Cloud temperature"
+      },
+      "cloud_session_energy": {
+        "name": "Cloud raw charge energy"
+      },
+      "cloud_transport_status": {
+        "name": "Cloud transport status",
+        "state": {
+          "disabled": "Disabled",
+          "setup_required": "Setup required",
+          "connecting": "Connecting",
+          "waiting_for_device": "Waiting for device reply",
+          "receiving": "Device reply received",
+          "no_device_data": "No fresh device reply",
+          "reconnecting": "Reconnecting",
+          "reauth_required": "Origin sign-in required",
+          "device_mismatch": "Device identity mismatch",
+          "account_error": "Account validation failed",
+          "retry_exhausted": "Retry budget exhausted · restart manually",
+          "internal_error": "Cloud observer stopped · error"
+        }
       }
     },
     "binary_sensor": {
@@ -123,6 +171,12 @@
       },
       "energy_problem": {
         "name": "Energy data quality problem"
+      },
+      "cloud_broker": {
+        "name": "Cloud broker connection"
+      },
+      "cloud_fresh": {
+        "name": "Cloud readings current"
       }
     }
   },
@@ -130,10 +184,11 @@
     "step": {
       "init": {
         "title": "Prepare Origin account",
-        "description": "Local ESP readings remain independent. This alpha links your Origin account; cloud telemetry and controls are not included yet.",
+        "description": "Local ESP readings remain independent. Cloud live diagnostics can be explicitly enabled alongside them; local readings and their energy total remain the primary source. Cloud charge controls are not included.",
         "menu_options": {
           "origin_login": "Sign in / sign in again",
-          "origin_remove": "Remove Origin account link"
+          "origin_remove": "Remove Origin account link",
+          "cloud_readings": "Cloud live readings"
         }
       },
       "origin_prepare": {
@@ -165,6 +220,13 @@
         "data": {
           "confirm": "Remove account link"
         }
+      },
+      "cloud_readings": {
+        "title": "Cloud live readings",
+        "description": "Read additional Origin measurements over MQTT. This keeps a cloud connection open and sends fixed read queries periodically. It is off by default. These diagnostics are separate from local readings; no total is calculated from raw cloud counters. Disabling closes the connection.",
+        "data": {
+          "cloud_readings": "Enable cloud live readings"
+        }
       }
     },
     "error": {
@@ -184,6 +246,9 @@
     },
     "progress": {
       "download_app": "Downloading and verifying Origin app data …"
+    },
+    "abort": {
+      "origin_not_configured": "Link your Origin account first."
     }
   }
 }

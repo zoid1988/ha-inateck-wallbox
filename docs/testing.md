@@ -140,3 +140,13 @@ The new live HA start/stop path must be tested with actual power/status feedback
 The accumulated consumption must be compared across several real charge
 sections and a later controlled restart with a nonzero total. Synthetic tests
 do not establish those physical effects or meter accuracy.
+
+## Optional MQTT observer
+
+Synthetic protocol tests cover fixed read encoding, reply correlation, both C302
+layouts, retained/duplicate/old-generation/wrong-sequence rejection, contradictory
+status, expiry and measurement bounds. HA tests use a synthetic async broker to
+check default-off behavior, exact topic subscriptions, GET-only publications,
+stop/unload, concurrent updates, reauthentication isolation, bounded retries,
+retained messages and preservation of local energy. No synthetic test connects
+to a broker or transmits real account credentials.

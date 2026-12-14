@@ -3,11 +3,13 @@
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import entity_registry as er
 
+from .cloud import CloudSource
+from .cloud_entity import CLOUD_FIELDS
 from .const import (
     BACKEND_ESPHOME,
     CONF_BACKEND,
@@ -31,6 +33,7 @@ PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 class WallboxRuntime:
     source: WallboxSource
     via_device_id: str | None = None
+    cloud: CloudSource | None = None
 
 
 type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
@@ -53,11 +56,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         data={**entry.data, CONF_ENTITIES: mapping, CONF_ENTITY_BINDINGS: bindings},
     )
     entry.runtime_data = WallboxRuntime(
-        LocalSource(hass, device_id, dict(mapping), bindings), device_id
+        LocalSource(hass, device_id, dict(mapping), bindings),
+        device_id,
+        CloudSource(hass, entry),
     )
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
     active_ids = {f"{entry.entry_id}_{key}" for key in mapping}
+    active_ids.update(f"{entry.entry_id}_cloud_{field.key}" for field in CLOUD_FIELDS)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.platform == DOMAIN and entity.unique_id not in active_ids:
             registry.async_remove(entity.entity_id)
@@ -83,8 +89,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     entry.async_on_unload(
         hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, renamed)
     )
+
+    async def updated(hass, entry):
+        await entry.runtime_data.cloud.async_apply()
+
+    async def shutdown(event):
+        await entry.runtime_data.cloud.async_stop()
+
+    entry.async_on_unload(entry.add_update_listener(updated))
+    entry.async_on_unload(
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown)
+    )
+    await entry.runtime_data.cloud.async_apply()
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        await entry.runtime_data.cloud.async_stop()
+        return True
+    return False

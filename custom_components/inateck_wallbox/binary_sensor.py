@@ -3,6 +3,7 @@
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.helpers.entity import EntityCategory
 
+from .cloud_entity import CLOUD_FIELDS, CloudEntity
 from .const import FIELDS
 from .entity import WallboxEntity
 
@@ -14,6 +15,21 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if field.domain == "binary_sensor"
         and field.key in entry.runtime_data.source.fields
     )
+    async_add_entities(
+        CloudBinarySensor(entry, field)
+        for field in CLOUD_FIELDS
+        if field.domain == "binary_sensor"
+    )
+
+
+class CloudBinarySensor(CloudEntity, BinarySensorEntity):
+    def __init__(self, entry, field):
+        super().__init__(entry, field)
+        self._attr_device_class = field.device_class
+
+    @property
+    def is_on(self):
+        return self._source.value(self._field.key)
 
 
 class WallboxBinarySensor(WallboxEntity, BinarySensorEntity):

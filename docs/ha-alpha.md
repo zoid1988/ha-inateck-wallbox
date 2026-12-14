@@ -3,7 +3,7 @@
 The first custom integration exists in `custom_components/inateck_wallbox`.
 It is a private development alpha, not yet published to the Marketplace.
 
-Alpha.3 adds **Options → Origin sign-in** for an existing local wallbox. Account
+Alpha.3 added **Options → Origin sign-in** for an existing local wallbox. Account
 linking is separate from the still-unimplemented cloud telemetry adapter. See
 [Origin client and bootstrap](origin-client.md) for the exact current scope.
 
@@ -44,8 +44,9 @@ Open the integration’s Options to link Origin. First-time setup explains the
 one-time 52 MB app-data download from APKPure and asks for consent. Then enter
 email/password and select/confirm the matching wallbox. Rejected or different
 accounts cannot silently replace a saved link. To use a different account/device,
-unlink explicitly first. Passwords are not stored. Cloud telemetry is not enabled
-by linking an account.
+unlink explicitly first. Passwords are not stored. Linking an account does not enable cloud telemetry. Alpha.4 adds a separate
+**Options → Cloud live readings** switch, off by default. See the [observer
+scope and freshness policy](cloud-observer.md).
 
 The component follows upstream availability. It does not independently prove a
 packet's physical freshness from `last_changed`: unchanged values may be
@@ -55,7 +56,7 @@ evidence before deciding whether local data has failed.
 ## Build and manually try a private alpha
 
 `python tools/build_ha_alpha.py` creates
-`dist/inateck-wallbox-ha-0.1.0-alpha.3.zip`. All runtime files, translations and
+`dist/inateck-wallbox-ha-0.1.0-alpha.4.zip`. All runtime files, translations and
 the license are inside `custom_components/inateck_wallbox`; no source library,
 private credentials, recordings or compiler are needed by the installed folder.
 
@@ -94,8 +95,8 @@ The user-facing target has three deliberate policies:
 | Cloud fallback | Only when explicitly enabled, permit cloud reads after validated local failure; return to local when validated data recovers. |
 
 The source protocol shared by the entities has read-only value, availability and
-subscription methods. The first implementation observes ESPHome entities. Optional GUI account linking is implemented. Cloud subscriptions and the
-switching policy are **not implemented** yet. No fake cloud option is offered in this alpha's setup.
+subscription methods. The first implementation observes ESPHome entities. Optional GUI account linking is implemented. An optional separate MQTT observer is implemented. Automatic source switching
+is **not implemented** yet. No fake cloud option is offered in this alpha's setup.
 
 An expired optional cloud session must not disable working local entities. Ask
 for cloud reauthentication when that path is needed, while preserving local
@@ -112,7 +113,8 @@ change the charger's own vendor-network behavior.
 
 1. Review the pinned app-bootstrap distribution mechanism for release; a changed
    mirror archive intentionally fails instead of silently adopting new material.
-2. Add cloud-only setup after the read-only MQTT adapter exists. GUI account
+2. Add cloud-only setup and shared source arbitration. The optional MQTT
+   observer now exists separately from local readings. GUI account
    linking and same-account/device reauthentication are implemented for the
    existing local adapter, without changing its local operation.
 3. Cloud read subscriptions, bounded recovery and source liveness; then the

@@ -108,6 +108,9 @@ def test_ha_runtime_copy_matches_independent_sources():
         "origin",
         "origin_http",
         "bootstrap",
+        "diagnostics",
+        "measurements",
+        "cloud_read",
     ):
         assert (
             root / "custom_components/inateck_wallbox/_protocol" / f"{module}.py"
