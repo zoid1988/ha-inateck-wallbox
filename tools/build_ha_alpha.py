@@ -4,6 +4,8 @@ import json
 import zipfile
 from pathlib import Path
 
+from check_public_tree import brand_icon_error
+
 
 def main():
     root = Path(__file__).resolve().parents[1]
@@ -13,7 +15,14 @@ def main():
         p for p in component.rglob("*") if p.is_file() and "__pycache__" not in p.parts
     )
     if any(
-        p.is_symlink() or p.suffix not in (".py", ".json") and p.name != "LICENSE"
+        p.is_symlink()
+        or (
+            p.suffix not in (".py", ".json")
+            and p.name != "LICENSE"
+            and not (
+                p.suffix == ".png" and brand_icon_error(p, p.relative_to(root)) is None
+            )
+        )
         for p in files
     ):
         raise ValueError("Unexpected alpha source file; review before packaging")
@@ -23,7 +32,7 @@ def main():
         for path in files:
             archive.write(path, path.relative_to(root))
     print(
-        f"Built {target.name}: {len(files)} source/translation/license files. Not deployed or published."
+        f"Built {target.name}: {len(files)} component files. Not deployed or published."
     )
 
 

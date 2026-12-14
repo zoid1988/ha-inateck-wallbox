@@ -21,7 +21,9 @@ stable source bindings, live/offline/rapid renames and deletion/name reuse.
 Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
-The catalog action is deferred while the repository is private.
+The HACS validation job also runs for public repositories. It checks catalog
+metadata and the bundled `brand/icon.png`, separately from the HA runtime tests.
+Passing it does not mean the integration is listed in the default catalog.
 
 ## Origin setup without a vehicle
 
@@ -119,10 +121,23 @@ sockets, real passwords, MQTT sessions, private files or charger commands are
 used. The test lock includes the optional aiohttp dependency for this suite.
 
 An independent private comparison decoded a saved real Origin device list and
-matched all eight existing network keys. A fresh live profile check received an
-authentication-required result, so fresh live account discovery still needs sign-in.
-See [client scope and bootstrap gap](origin-client.md). The HA runtime ZIP does
-not include this client yet.
+matched all eight existing network keys. A later fresh HA sign-in and optional
+read-only MQTT check succeeded in the examined installation. These hardware
+checks are separate from CI; see [client scope](origin-client.md). The HA runtime
+ZIP includes the account client and its pinned bootstrap reader.
+
+## Brand images and packaging
+
+The component includes original project artwork in `brand/icon.png` (256 square)
+and `brand/icon@2x.png` (512 square), with transparent backgrounds. These are
+generic charger illustrations, not Inateck or Home Assistant trademarks.
+To regenerate them, install the optional developer tool Pillow and run
+`python tools/build_brand_icons.py`. Installation and CI need no image generator.
+
+The public-tree check permits only these specific PNG paths, validates their
+dimensions and chunk checksums, and rejects text metadata, unsupported chunks
+and trailing data. Other binary files remain rejected. Packaging tests confirm
+both images survive in the standalone HA ZIP; source archives include them too.
 
 ## Counter quality after ambiguous summaries
 

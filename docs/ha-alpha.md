@@ -178,7 +178,8 @@ change the charger's own vendor-network behavior.
 3. Implement local-preference/fallback and stable identities across both
    adapters. The separate observer already has bounded reconnect/read recovery
    and correlated reply freshness; that is not automatic source arbitration.
-4. Brand assets, HACS catalog validation and a reviewed first release. Public
+4. HACS catalog inclusion and a reviewed first release. The component now ships
+   original local brand icons; passing CI is not catalog inclusion. Public
    source availability alone does not mean catalog inclusion. The CI catalog
    action runs for public repositories; manual source installation is the
    documented route until that validation and release work are complete.
