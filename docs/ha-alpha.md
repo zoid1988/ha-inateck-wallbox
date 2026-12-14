@@ -3,6 +3,10 @@
 The first custom integration exists in `custom_components/inateck_wallbox`.
 It is a private development alpha, not yet published to the Marketplace.
 
+Alpha.3 adds **Options → Origin sign-in** for an existing local wallbox. Account
+linking is separate from the still-unimplemented cloud telemetry adapter. See
+[Origin client and bootstrap](origin-client.md) for the exact current scope.
+
 ## Implemented now
 
 - UI selection of an existing ESPHome receiver and its wallbox entities.
@@ -23,7 +27,8 @@ It is a private development alpha, not yet published to the Marketplace.
 - Clean unloading and diagnostic output that omits source IDs, names and readings.
 
 Only selected existing values are observed. This alpha has no current selector,
-start/stop button, services, BLE client or cloud connection. It does not change
+start/stop button, services or BLE client. Its optional Origin account linking
+uses setup-only HTTP requests, without a background cloud connection. It does not change
 firmware, source entities, automations, the energy dashboard or cumulative energy
 calculations. It does not estimate missing energy or infer extra phase currents.
 
@@ -35,6 +40,13 @@ the user confirms the actual mapping. No private device address or entity ID is
 hardcoded. The existing ESPHome integration owns receiver connectivity; this
 component listens to its HA state events.
 
+Open the integration’s Options to link Origin. First-time setup explains the
+one-time 52 MB app-data download from APKPure and asks for consent. Then enter
+email/password and select/confirm the matching wallbox. Rejected or different
+accounts cannot silently replace a saved link. To use a different account/device,
+unlink explicitly first. Passwords are not stored. Cloud telemetry is not enabled
+by linking an account.
+
 The component follows upstream availability. It does not independently prove a
 packet's physical freshness from `last_changed`: unchanged values may be
 suppressed by HA/ESPHome. A future hybrid adapter needs its own validated liveness
@@ -43,7 +55,7 @@ evidence before deciding whether local data has failed.
 ## Build and manually try a private alpha
 
 `python tools/build_ha_alpha.py` creates
-`dist/inateck-wallbox-ha-0.1.0-alpha.2.zip`. All runtime files, translations and
+`dist/inateck-wallbox-ha-0.1.0-alpha.3.zip`. All runtime files, translations and
 the license are inside `custom_components/inateck_wallbox`; no source library,
 private credentials, recordings or compiler are needed by the installed folder.
 
@@ -82,9 +94,8 @@ The user-facing target has three deliberate policies:
 | Cloud fallback | Only when explicitly enabled, permit cloud reads after validated local failure; return to local when validated data recovers. |
 
 The source protocol shared by the entities has read-only value, availability and
-subscription methods. The first implementation observes ESPHome entities. Cloud
-authentication, subscriptions and the switching policy are **not implemented**
-yet. No fake cloud option is offered in this alpha's setup.
+subscription methods. The first implementation observes ESPHome entities. Optional GUI account linking is implemented. Cloud subscriptions and the
+switching policy are **not implemented** yet. No fake cloud option is offered in this alpha's setup.
 
 An expired optional cloud session must not disable working local entities. Ask
 for cloud reauthentication when that path is needed, while preserving local
@@ -99,12 +110,11 @@ change the charger's own vendor-network behavior.
 
 ## Still missing without a vehicle
 
-1. Establish the response-key bootstrap for ordinary users. The independent
-   [Origin account/device HTTP client](origin-client.md) now exists and handles
-   encrypted responses with explicitly supplied material. It has no private-file
-   dependency or bundled manufacturer key tables; automatic key acquisition and
-   wiring the client into the HA runtime are still missing.
-2. The real cloud setup/re-authentication flow and device selection in HA.
+1. Review the pinned app-bootstrap distribution mechanism for release; a changed
+   mirror archive intentionally fails instead of silently adopting new material.
+2. Add cloud-only setup after the read-only MQTT adapter exists. GUI account
+   linking and same-account/device reauthentication are implemented for the
+   existing local adapter, without changing its local operation.
 3. Cloud read subscriptions, bounded recovery and source liveness; then the
    local-preference/fallback policy with stable identities across both adapters.
 4. Brand assets, public documentation and a reviewed first release. The HACS

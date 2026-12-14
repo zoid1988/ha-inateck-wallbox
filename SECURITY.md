@@ -5,8 +5,11 @@ profiles, device communication keys, personal identifiers, raw captures or
 compiled firmware. Firmware images can contain embedded credentials even when
 their filenames look harmless.
 
-All protocol keys must be supplied by the caller. The package performs no
-credential discovery, file reads, network access or automatic device operations.
+All protocol keys must be supplied by the caller. The protocol core performs no implicit credential discovery or device operations.
+The optional account transport makes only explicitly awaited account requests.
+The explicit bootstrap reader accepts a digest-pinned public app file; the HA
+provider offers its one-time, consented download and private local cache. No app
+code or manufacturer key table is distributed or executed. No password is stored.
 Synthetic fixtures are for tests only.
 
 Run `python tools/check_public_tree.py` before committing. Its heuristic checks

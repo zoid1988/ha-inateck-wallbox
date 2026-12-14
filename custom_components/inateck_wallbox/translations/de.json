@@ -26,17 +26,65 @@
           "energy_status": "Energie-Erfassung",
           "energy_problem": "Problem mit Energie-Datenqualität"
         }
+      },
+      "origin_prepare": {
+        "title": "Einmalige Vorbereitung",
+        "description": "Für die Anmeldung werden einmalig rund 52 MB Origin-Appdaten von APKPure heruntergeladen. Die Integration prüft die bekannte Dateiversion und liest nur die benötigten Verbindungsdaten. Es wird keine App ausgeführt. Anmeldedaten gehen ausschließlich an Origin.",
+        "data": {
+          "download_app": "Einmaligen Download von APKPure erlauben"
+        }
+      },
+      "origin_login": {
+        "title": "Bei Origin anmelden",
+        "description": "Verwende dein Origin-Konto. Das Passwort wird nur für die Anmeldung verwendet und nicht gespeichert. Erst nach Prüfung von Konto und Gerät wird die Sitzung in Home Assistant gespeichert.",
+        "data": {
+          "email": "Origin-E-Mail",
+          "password": "Origin-Passwort"
+        }
+      },
+      "origin_device": {
+        "title": "Wallbox bestätigen",
+        "description": "Wähle die Wallbox, deren lokale Werte unter „{local_name}“ angezeigt werden. Die Auswahl verknüpft beide Einträge; sie aktiviert keine Cloud-Steuerung.",
+        "data": {
+          "device_id": "Origin-Wallbox",
+          "confirm_local_device": "Das ist dieselbe Wallbox wie die lokale Quelle"
+        }
+      },
+      "origin_remove": {
+        "title": "Origin-Verknüpfung entfernen",
+        "description": "Die gespeicherte Origin-Sitzung wird aus diesem Eintrag entfernt. Lokale Daten bleiben eingerichtet. Die Sitzung wird nicht beim Anbieter widerrufen.",
+        "data": {
+          "confirm": "Verknüpfung entfernen"
+        }
       }
     },
     "error": {
       "invalid_source": "Bitte ein vorhandenes ESPHome-Gerät auswählen.",
-      "invalid_entities": "Betriebsstatus und Leistung sind erforderlich. Alle ausgewählten Entitäten müssen eindeutig sein und zu diesem Gerät passen."
+      "invalid_entities": "Betriebsstatus und Leistung sind erforderlich. Alle ausgewählten Entitäten müssen eindeutig sein und zu diesem Gerät passen.",
+      "download_consent": "Bitte den einmaligen Download bestätigen.",
+      "cannot_download": "Die Appdaten konnten nicht geladen werden. Bitte später erneut versuchen.",
+      "app_changed": "Die Appdatei entspricht nicht der geprüften Version. Bitte die Integration aktualisieren.",
+      "invalid_auth": "Origin hat die Anmeldung abgelehnt. Bitte E-Mail und Passwort prüfen.",
+      "account_mismatch": "Das ist ein anderes Konto. Bitte mit dem bisher verknüpften Konto anmelden.",
+      "device_mismatch": "Bitte die bisher verknüpfte Wallbox auswählen.",
+      "access_denied": "Origin erlaubt diesen Zugriff nicht.",
+      "rate_limited": "Origin begrenzt gerade die Anfragen. Bitte später erneut versuchen.",
+      "cannot_connect": "Origin ist derzeit nicht erreichbar. Deine bisherige Verknüpfung bleibt erhalten.",
+      "invalid_response": "Origin hat keine verwendbaren Konto- oder Gerätedaten geliefert.",
+      "no_devices": "In diesem Konto wurde keine unterstützte Wallbox gefunden.",
+      "invalid_device": "Bitte eine angebotene Wallbox auswählen.",
+      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist."
     },
     "abort": {
       "already_configured": "Dieser ESPHome-Empfänger ist bereits eingerichtet.",
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
-      "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung."
+      "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",
+      "origin_not_configured": "Es ist noch kein Origin-Konto verknüpft.",
+      "reauth_successful": "Die Origin-Anmeldung wurde erneuert."
+    },
+    "progress": {
+      "download_app": "Origin-Appdaten werden geladen und geprüft …"
     }
   },
   "entity": {
@@ -76,6 +124,66 @@
       "energy_problem": {
         "name": "Problem mit Energie-Datenqualität"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Origin-Konto vorbereiten",
+        "description": "Die lokalen ESP-Werte laufen unabhängig weiter. Diese Alpha verknüpft dein Origin-Konto; Cloud-Messwerte und Cloud-Steuerung sind noch nicht enthalten.",
+        "menu_options": {
+          "origin_login": "Bei Origin anmelden / erneut anmelden",
+          "origin_remove": "Origin-Verknüpfung entfernen"
+        }
+      },
+      "origin_prepare": {
+        "title": "Einmalige Vorbereitung",
+        "description": "Für die Anmeldung werden einmalig rund 52 MB Origin-Appdaten von APKPure heruntergeladen. Die Integration prüft die bekannte Dateiversion und liest nur die benötigten Verbindungsdaten. Es wird keine App ausgeführt. Anmeldedaten gehen ausschließlich an Origin.",
+        "data": {
+          "download_app": "Einmaligen Download von APKPure erlauben"
+        }
+      },
+      "origin_login": {
+        "title": "Bei Origin anmelden",
+        "description": "Verwende dein Origin-Konto. Das Passwort wird nur für die Anmeldung verwendet und nicht gespeichert. Erst nach Prüfung von Konto und Gerät wird die Sitzung in Home Assistant gespeichert.",
+        "data": {
+          "email": "Origin-E-Mail",
+          "password": "Origin-Passwort"
+        }
+      },
+      "origin_device": {
+        "title": "Wallbox bestätigen",
+        "description": "Wähle die Wallbox, deren lokale Werte unter „{local_name}“ angezeigt werden. Die Auswahl verknüpft beide Einträge; sie aktiviert keine Cloud-Steuerung.",
+        "data": {
+          "device_id": "Origin-Wallbox",
+          "confirm_local_device": "Das ist dieselbe Wallbox wie die lokale Quelle"
+        }
+      },
+      "origin_remove": {
+        "title": "Origin-Verknüpfung entfernen",
+        "description": "Die gespeicherte Origin-Sitzung wird aus diesem Eintrag entfernt. Lokale Daten bleiben eingerichtet. Die Sitzung wird nicht beim Anbieter widerrufen.",
+        "data": {
+          "confirm": "Verknüpfung entfernen"
+        }
+      }
+    },
+    "error": {
+      "download_consent": "Bitte den einmaligen Download bestätigen.",
+      "cannot_download": "Die Appdaten konnten nicht geladen werden. Bitte später erneut versuchen.",
+      "app_changed": "Die Appdatei entspricht nicht der geprüften Version. Bitte die Integration aktualisieren.",
+      "invalid_auth": "Origin hat die Anmeldung abgelehnt. Bitte E-Mail und Passwort prüfen.",
+      "account_mismatch": "Das ist ein anderes Konto. Bitte mit dem bisher verknüpften Konto anmelden.",
+      "device_mismatch": "Bitte die bisher verknüpfte Wallbox auswählen.",
+      "access_denied": "Origin erlaubt diesen Zugriff nicht.",
+      "rate_limited": "Origin begrenzt gerade die Anfragen. Bitte später erneut versuchen.",
+      "cannot_connect": "Origin ist derzeit nicht erreichbar. Deine bisherige Verknüpfung bleibt erhalten.",
+      "invalid_response": "Origin hat keine verwendbaren Konto- oder Gerätedaten geliefert.",
+      "no_devices": "In diesem Konto wurde keine unterstützte Wallbox gefunden.",
+      "invalid_device": "Bitte eine angebotene Wallbox auswählen.",
+      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist."
+    },
+    "progress": {
+      "download_app": "Origin-Appdaten werden geladen und geprüft …"
     }
   }
 }

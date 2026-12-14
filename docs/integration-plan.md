@@ -1,10 +1,10 @@
 # Home Assistant setup: local alpha and dual-adapter target
 
 The first read-only ESPHome observation component now exists; see
-[the alpha scope](ha-alpha.md). This document defines the still-unimplemented
-Origin setup flow. Its independent [account HTTP client](origin-client.md) is
-implemented with explicit response-key injection; GUI setup and key bootstrap
-remain pending. The target supports both local-preferred and cloud-only use;
+[the alpha scope](ha-alpha.md). Alpha.3 also implements optional Origin account linking and reauthentication
+for an existing local wallbox. Its bundled [account client and pinned app-data
+bootstrap](origin-client.md) make that flow self-contained. This document also
+defines the still-unimplemented cloud-only setup and dual-adapter runtime. The target supports both local-preferred and cloud-only use;
 cloud fallback is opt-in. The supervised vehicle tests remain a prerequisite
 for offering the general integration's charge controls.
 
@@ -71,14 +71,16 @@ rejected login, network failure, malformed profile, device selection, duplicate
 setup, wrong-account reauthentication, cancellation and retention of an old valid
 session. Then verify bounded reconnect/backoff and cleanup without publishing
 commands. The account HTTP client now has synthetic workflow and transport
-boundary tests; actual HA cloud-flow tests remain future work.
+boundary tests; the HA account-linking and native reauthentication flows now have synthetic
+fixture tests. Full cloud-only runtime tests remain future work.
 The initial pure profile/recovery/freshness helpers and
 their synthetic tests are now available independently; see
 [profile and recovery](profile-and-recovery.md). They do not implement transport,
 session storage or the HA flow itself.
 
-The first component reuses existing ESPHome source entities and opens no Origin
-connection. Its shared read-only source interface leaves room for the cloud
+The component reuses existing ESPHome source entities. Optional account linking
+performs only explicit setup-time Origin HTTP requests; it opens no MQTT
+connection or automatic background account polling. Its shared read-only source interface leaves room for the cloud
 adapter. Physical start/stop effect, power feedback and
 checkpoint durability with nonzero real energy still require the accompanied
 hardware tests described in the testing notes.

@@ -26,17 +26,65 @@
           "energy_status": "Energy recording",
           "energy_problem": "Energy data quality problem"
         }
+      },
+      "origin_prepare": {
+        "title": "One-time preparation",
+        "description": "Setup downloads about 52 MB of Origin app data from APKPure once. The known file version is verified and only the required connection material is read. No app is executed. Login credentials go only to Origin.",
+        "data": {
+          "download_app": "Allow one-time download from APKPure"
+        }
+      },
+      "origin_login": {
+        "title": "Sign in to Origin",
+        "description": "Use your Origin account. Your password is used only for sign-in and is not stored. The session is saved in Home Assistant only after account and device validation.",
+        "data": {
+          "email": "Origin email",
+          "password": "Origin password"
+        }
+      },
+      "origin_device": {
+        "title": "Confirm wallbox",
+        "description": "Select the wallbox whose local readings appear under “{local_name}”. This links the records; it does not enable cloud controls.",
+        "data": {
+          "device_id": "Origin-Wallbox",
+          "confirm_local_device": "This is the same wallbox as the local source"
+        }
+      },
+      "origin_remove": {
+        "title": "Remove Origin account link",
+        "description": "Remove the saved Origin session from this entry. Local data remains configured. This does not revoke the session at the provider.",
+        "data": {
+          "confirm": "Remove account link"
+        }
       }
     },
     "error": {
       "invalid_source": "Select an existing ESPHome device.",
-      "invalid_entities": "Status and power are required. Selected entities must be distinct and belong to this device."
+      "invalid_entities": "Status and power are required. Selected entities must be distinct and belong to this device.",
+      "download_consent": "Confirm the one-time download.",
+      "cannot_download": "Unable to download app data. Try again later.",
+      "app_changed": "The app file differs from the verified version. Update the integration.",
+      "invalid_auth": "Origin rejected sign-in. Check your email and password.",
+      "account_mismatch": "This is a different account. Sign in with the previously linked account.",
+      "device_mismatch": "Select the previously linked wallbox.",
+      "access_denied": "Origin denied this access.",
+      "rate_limited": "Origin is rate limiting requests. Try again later.",
+      "cannot_connect": "Origin is unavailable. Your previous account link is preserved.",
+      "invalid_response": "Origin did not supply usable account or device data.",
+      "no_devices": "No supported wallbox was found in this account.",
+      "invalid_device": "Select one of the listed wallboxes.",
+      "confirm_device": "Confirm that this is the same local wallbox."
     },
     "abort": {
       "already_configured": "This ESPHome receiver is already configured.",
       "source_missing": "The configured ESPHome device was not found.",
       "reconfigure_successful": "The source mapping was updated.",
-      "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development."
+      "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development.",
+      "origin_not_configured": "No Origin account is linked yet.",
+      "reauth_successful": "Origin sign-in was renewed."
+    },
+    "progress": {
+      "download_app": "Downloading and verifying Origin app data …"
     }
   },
   "entity": {
@@ -76,6 +124,66 @@
       "energy_problem": {
         "name": "Energy data quality problem"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Prepare Origin account",
+        "description": "Local ESP readings remain independent. This alpha links your Origin account; cloud telemetry and controls are not included yet.",
+        "menu_options": {
+          "origin_login": "Sign in / sign in again",
+          "origin_remove": "Remove Origin account link"
+        }
+      },
+      "origin_prepare": {
+        "title": "One-time preparation",
+        "description": "Setup downloads about 52 MB of Origin app data from APKPure once. The known file version is verified and only the required connection material is read. No app is executed. Login credentials go only to Origin.",
+        "data": {
+          "download_app": "Allow one-time download from APKPure"
+        }
+      },
+      "origin_login": {
+        "title": "Sign in to Origin",
+        "description": "Use your Origin account. Your password is used only for sign-in and is not stored. The session is saved in Home Assistant only after account and device validation.",
+        "data": {
+          "email": "Origin email",
+          "password": "Origin password"
+        }
+      },
+      "origin_device": {
+        "title": "Confirm wallbox",
+        "description": "Select the wallbox whose local readings appear under “{local_name}”. This links the records; it does not enable cloud controls.",
+        "data": {
+          "device_id": "Origin-Wallbox",
+          "confirm_local_device": "This is the same wallbox as the local source"
+        }
+      },
+      "origin_remove": {
+        "title": "Remove Origin account link",
+        "description": "Remove the saved Origin session from this entry. Local data remains configured. This does not revoke the session at the provider.",
+        "data": {
+          "confirm": "Remove account link"
+        }
+      }
+    },
+    "error": {
+      "download_consent": "Confirm the one-time download.",
+      "cannot_download": "Unable to download app data. Try again later.",
+      "app_changed": "The app file differs from the verified version. Update the integration.",
+      "invalid_auth": "Origin rejected sign-in. Check your email and password.",
+      "account_mismatch": "This is a different account. Sign in with the previously linked account.",
+      "device_mismatch": "Select the previously linked wallbox.",
+      "access_denied": "Origin denied this access.",
+      "rate_limited": "Origin is rate limiting requests. Try again later.",
+      "cannot_connect": "Origin is unavailable. Your previous account link is preserved.",
+      "invalid_response": "Origin did not supply usable account or device data.",
+      "no_devices": "No supported wallbox was found in this account.",
+      "invalid_device": "Select one of the listed wallboxes.",
+      "confirm_device": "Confirm that this is the same local wallbox."
+    },
+    "progress": {
+      "download_app": "Downloading and verifying Origin app data …"
     }
   }
 }

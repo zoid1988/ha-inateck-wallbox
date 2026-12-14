@@ -34,20 +34,25 @@ The package has not been published to PyPI.
 - Preserve the caller's existing immutable session on a failed replacement.
   The caller must commit a replacement only after profile/device validation.
 
-## Response-key bootstrap remains unresolved
+## Explicit response-key bootstrap
 
-`ResponseCipher` requires explicitly supplied response-decryption material. It
-has no built-in manufacturer constant, cache path, environment discovery or
-fallback to another account/device's credentials. An encrypted response without
-this material fails with `response_key_required`.
+The account client still accepts an explicitly supplied `ResponseCipher` and
+performs no implicit discovery. A separate `bootstrap` helper can read one
+examined public Android app archive as data. It requires the exact pinned archive,
+package/version, library digest and response-constant digest before returning
+only the response material. It never executes app code, extracts files to disk
+or imports manufacturer/device key tables. Public compatibility metadata is
+included; the response constant and app binaries are not distributed here.
 
-The examined app contains a fallback response constant. The private development
-installation already has it, but it is **not included** in the Python package or
-HA ZIP. A normal user's setup must not require finding/pasting this value or
-editing a private credential file. A supported, reviewed distribution or
-acquisition mechanism still needs to be established before exposing cloud login
-as a usable HA setup option. This client makes the decryption boundary explicit;
-it does not solve key bootstrap by pretending encrypted fields are absent.
+The HA setup provider offers a consented, one-time download of about 52 MB from
+APKPure, with redirects restricted to the examined HTTPS download hosts. This is
+a third-party distribution mirror, not a vendor-operated download service. The
+current URL selects its latest file, but only the examined 1.2.7 digest is
+accepted: a different release fails closed and needs an integration update.
+A reviewed stable distribution URL remains desirable before an end-user release.
+The extracted response material is cached in HA's private storage. Login
+credentials are never sent to the download mirror. Cancelling setup cancels the
+background task; network resources and temporary data are cleaned up.
 
 ## Connection ownership and next work
 
@@ -57,13 +62,23 @@ through the supplied transport. The optional aiohttp adapter borrows a session;
 the caller closes it. Supply a session without secret-bearing request tracing or
 default account credentials. HTTPS certificate verification must remain enabled.
 
-The current HA component remains the local ESPHome-only observation alpha. The
-new library is **not bundled into its runtime ZIP or wired into its config flow**.
-No cloud menu is offered until its whole path works. Missing pieces are response
-key bootstrap, GUI login/reauthentication/device selection, MQTT subscriptions,
-validated charger-data freshness, shared device identity/migration and local-first
-source selection with explicitly enabled fallback. No MQTT connection, charging
-command, persistent session store or automatic refresh is implemented here.
+HA alpha.3 now bundles a reviewed source-identical subset of this client and
+has an **Options → Origin sign-in** flow for an existing local wallbox. It checks
+login, profile and supported-device inventory, then requires explicit confirmation
+that the selected Origin device is the same local wallbox. Only a fully validated
+candidate replaces the saved session. Password, password digest, email, full
+profile, MQTT credentials and device network-key tables are not persisted by this
+account-linking stage. The necessary bearer session and selected identity are
+stored in HA's private config entry. Account/device mismatch, cancellation or
+failure leaves the previous session and local entities intact. Explicit unlink
+removes this entry's saved session; it does not revoke it at Origin.
+
+This completes GUI **account linking**, not the cloud telemetry adapter. Existing
+local readings continue independently. Cloud-only setup, MQTT subscriptions,
+validated charger-data freshness, shared physical identity/migration and local-first
+switching/fallback remain future work. There are no cloud controls or automatic
+account polls/reconnects. Native HA reauthentication is available for the linked
+entry when that path needs it; no guessed refresh endpoint is implemented.
 
 When a cloud session expires, request reauthentication only for the cloud path.
 Never disable a functioning local source, replay an old command or reconnect to

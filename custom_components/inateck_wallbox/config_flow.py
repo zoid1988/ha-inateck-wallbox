@@ -5,6 +5,7 @@ from typing import Any
 import probatio as p
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
+from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 
@@ -17,6 +18,7 @@ from .const import (
     DOMAIN,
     FIELDS,
 )
+from .origin_flow import OriginOptionsFlow, OriginSteps
 from .source import (
     is_esphome_device,
     mapping_bindings,
@@ -26,12 +28,22 @@ from .source import (
 )
 
 
-class WallboxConfigFlow(ConfigFlow, domain=DOMAIN):
+class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
         self._source_device = ""
         self._name = "Inateck Wallbox"
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return OriginOptionsFlow()
+
+    async def async_step_reauth(self, entry_data):
+        if not self._get_reauth_entry().data.get("origin"):
+            return self.async_abort(reason="origin_not_configured")
+        return await self.async_step_origin_login()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

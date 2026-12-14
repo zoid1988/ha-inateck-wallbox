@@ -18,6 +18,11 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "schema_version": 2,
         "adapter": BACKEND_ESPHOME,
         "read_only": True,
+        "origin_account": {
+            "configured": bool(entry.data.get("origin")),
+            "policy": "setup_only_on_demand",
+            "cloud_telemetry": "not_implemented",
+        },
         "energy_quality": quality,
         "configured_fields": sorted(source.fields),
         "available_fields": sorted(

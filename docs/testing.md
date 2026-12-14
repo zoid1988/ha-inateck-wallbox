@@ -23,6 +23,21 @@ directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
 The catalog action is deferred while the repository is private.
 
+## Origin setup without a vehicle
+
+HA fixture tests also exercise the account-linking Options flow, consented
+bootstrap progress, cancellation, immediate download failure without an automatic
+retry loop, sign-in/profile/inventory errors, supported-device selection,
+explicit local-device confirmation, wrong-account/device rejection, preservation
+of old sessions and local entities, native reauthentication and explicit unlink.
+The download boundary is tested with synthetic streams and redirects; it sends
+no account credentials to the app mirror and removes temporary data on failure.
+The pure app reader uses generated archives, bounded members and digest checks.
+The packaged HA runtime copy is checked against the independent source modules.
+
+These checks make no real account request. A fresh live GUI sign-in still requires
+the owner's password and is recorded separately from these synthetic tests.
+
 ## Protocol-only checks
 
 All fixtures are synthetic and generated in the tests. The original installation
