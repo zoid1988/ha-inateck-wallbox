@@ -3,11 +3,11 @@
   "config": {
     "step": {
       "user": {
-        "title": "ESPHome-Empfänger auswählen",
-        "description": "Diese erste Alpha zeigt vorhandene Wallbox-Werte eines eingerichteten ESPHome-Empfängers. Origin-Cloud folgt als weiterer Adapter.",
-        "data": {
-          "source_device_id": "ESPHome-Gerät",
-          "name": "Name der Wallbox"
+        "title": "Verbindung wählen",
+        "description": "Lokale Werte mit ESPHome oder Origin-Cloud ohne zusätzlichen Empfänger einrichten.",
+        "menu_options": {
+          "local": "Lokal bevorzugt · ESPHome",
+          "cloud": "Origin-Cloud · ohne ESP"
         }
       },
       "entities": {
@@ -44,7 +44,7 @@
       },
       "origin_device": {
         "title": "Wallbox bestätigen",
-        "description": "Wähle die Wallbox, deren lokale Werte unter „{local_name}“ angezeigt werden. Die Auswahl verknüpft beide Einträge; sie aktiviert keine Cloud-Steuerung.",
+        "description": "Wähle deine Wallbox aus dem Origin-Konto. Falls bereits eine lokale Quelle eingerichtet ist, bestätige, dass es dieselbe physische Wallbox ist. Ladebefehle sind nicht enthalten.",
         "data": {
           "device_id": "Origin-Wallbox",
           "confirm_local_device": "Das ist dieselbe Wallbox wie die lokale Quelle"
@@ -55,6 +55,14 @@
         "description": "Die gespeicherte Origin-Sitzung wird aus diesem Eintrag entfernt. Lokale Daten bleiben eingerichtet. Die Sitzung wird nicht beim Anbieter widerrufen.",
         "data": {
           "confirm": "Verknüpfung entfernen"
+        }
+      },
+      "local": {
+        "title": "ESPHome-Empfänger auswählen",
+        "description": "Wähle einen eingerichteten ESPHome-Empfänger mit Wallbox-Status und Leistung. Standardmäßig wird lokal bevorzugt; Cloud-Ausweichbetrieb ist zunächst aus.",
+        "data": {
+          "source_device_id": "ESPHome-Gerät",
+          "name": "Name der Wallbox"
         }
       }
     },
@@ -76,7 +84,7 @@
       "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist."
     },
     "abort": {
-      "already_configured": "Dieser ESPHome-Empfänger ist bereits eingerichtet.",
+      "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
       "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",
@@ -90,7 +98,17 @@
   "entity": {
     "sensor": {
       "status": {
-        "name": "Status"
+        "name": "Status",
+        "state": {
+          "unplugged": "Ladestecker nicht eingesteckt",
+          "plugged": "Angesteckt",
+          "fault": "Störung",
+          "waiting": "Wartet",
+          "charging": "Lädt",
+          "paused": "Pausiert",
+          "complete": "Beendet",
+          "charge_error": "Ladefehler"
+        }
       },
       "power": {
         "name": "Leistung"
@@ -163,6 +181,14 @@
           "retry_exhausted": "Wiederholungen beendet · manuell erneut starten",
           "internal_error": "Cloud-Beobachtung beendet · Fehler"
         }
+      },
+      "active_source": {
+        "name": "Aktive Datenquelle",
+        "state": {
+          "local": "Lokal",
+          "cloud": "Cloud",
+          "none": "Keine verfügbare Quelle"
+        }
       }
     },
     "binary_sensor": {
@@ -184,11 +210,12 @@
     "step": {
       "init": {
         "title": "Origin-Konto vorbereiten",
-        "description": "Die lokalen ESP-Werte laufen unabhängig weiter. Cloud-Livedaten können zusätzlich ausdrücklich eingeschaltet werden; die lokalen Werte und ihre Energiesumme bleiben die Hauptquelle. Ladebefehle über die Cloud sind nicht enthalten.",
+        "description": "Wähle lokale Werte, lokal bevorzugt oder Cloud. Lokal bevorzugt hält die Cloud-Verbindung im Normalbetrieb geschlossen; Ausweichbetrieb ist separat freizugeben. Es werden nur Daten gelesen.",
         "menu_options": {
           "origin_login": "Bei Origin anmelden / erneut anmelden",
           "origin_remove": "Origin-Verknüpfung entfernen",
-          "cloud_readings": "Cloud-Livedaten"
+          "cloud_readings": "Cloud-Livedaten",
+          "data_source": "Datenquelle auswählen"
         }
       },
       "origin_prepare": {
@@ -208,7 +235,7 @@
       },
       "origin_device": {
         "title": "Wallbox bestätigen",
-        "description": "Wähle die Wallbox, deren lokale Werte unter „{local_name}“ angezeigt werden. Die Auswahl verknüpft beide Einträge; sie aktiviert keine Cloud-Steuerung.",
+        "description": "Wähle deine Wallbox aus dem Origin-Konto. Falls bereits eine lokale Quelle eingerichtet ist, bestätige, dass es dieselbe physische Wallbox ist. Ladebefehle sind nicht enthalten.",
         "data": {
           "device_id": "Origin-Wallbox",
           "confirm_local_device": "Das ist dieselbe Wallbox wie die lokale Quelle"
@@ -216,7 +243,7 @@
       },
       "origin_remove": {
         "title": "Origin-Verknüpfung entfernen",
-        "description": "Die gespeicherte Origin-Sitzung wird aus diesem Eintrag entfernt. Lokale Daten bleiben eingerichtet. Die Sitzung wird nicht beim Anbieter widerrufen.",
+        "description": "Die gespeicherte Origin-Sitzung wird aus diesem Eintrag entfernt. Lokale Daten bleiben, soweit eingerichtet, erhalten; reine Cloud-Werte sind danach nicht verfügbar. Die Sitzung wird nicht beim Anbieter widerrufen.",
         "data": {
           "confirm": "Verknüpfung entfernen"
         }
@@ -226,6 +253,14 @@
         "description": "Zusätzliche Origin-Messwerte per MQTT lesen. Dabei bleibt eine Cloud-Verbindung offen und es werden regelmäßig feste Leseanfragen gesendet. Standardmäßig ist dies aus. Die Anzeigen sind getrennt von den lokalen Werten; die Gesamtsumme wird nicht aus Cloud-Rohzählern berechnet. Ausschalten beendet die Verbindung.",
         "data": {
           "cloud_readings": "Cloud-Livedaten einschalten"
+        }
+      },
+      "data_source": {
+        "title": "Datenquelle",
+        "description": "Lokal bevorzugt schließt die Cloud bei verfügbaren lokalen Werten. Optional startet sie nach 30 Sekunden lokalem Ausfall und schließt nach 10 Sekunden stabiler Rückkehr. Die Auswahl folgt der ESPHome-Verfügbarkeit, nicht dem Alter unveränderter Werte. Energiezähler werden nicht zwischen Quellen vermischt. Für Cloud oder Ausweichbetrieb zuerst Origin verknüpfen.",
+        "data": {
+          "data_mode": "Betriebsart",
+          "cloud_fallback": "Cloud bei lokalem Ausfall erlauben"
         }
       }
     },
@@ -242,13 +277,26 @@
       "invalid_response": "Origin hat keine verwendbaren Konto- oder Gerätedaten geliefert.",
       "no_devices": "In diesem Konto wurde keine unterstützte Wallbox gefunden.",
       "invalid_device": "Bitte eine angebotene Wallbox auswählen.",
-      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist."
+      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist.",
+      "origin_required": "Bitte zuerst das Origin-Konto verknüpfen.",
+      "invalid_mode": "Bitte eine angebotene Betriebsart auswählen."
     },
     "progress": {
       "download_app": "Origin-Appdaten werden geladen und geprüft …"
     },
     "abort": {
-      "origin_not_configured": "Bitte zuerst das Origin-Konto verknüpfen."
+      "origin_not_configured": "Bitte zuerst das Origin-Konto verknüpfen.",
+      "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
+      "source_missing": "Es ist kein lokaler ESPHome-Empfänger eingerichtet."
+    }
+  },
+  "selector": {
+    "data_mode": {
+      "options": {
+        "local_preferred": "Lokal bevorzugt",
+        "local": "Lokale Werte (optionale Cloud-Diagnose)",
+        "cloud": "Origin-Cloud"
+      }
     }
   }
 }

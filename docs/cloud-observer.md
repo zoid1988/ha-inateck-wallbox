@@ -1,9 +1,11 @@
 # Optional Origin MQTT live diagnostics
 
-Alpha.4 adds an explicitly enabled read-only MQTT observer alongside ESPHome.
-Open Options → Cloud live readings to enable/disable it. It is off by default,
-including after linking an account. Disabling/unloading closes the client and
-cancels its workers/timers. Local values and entity identities stay independent.
+Alpha.4 introduced the separate diagnostic observer. Alpha.5 also uses this
+read-only transport for cloud-only setup and optional local-preferred fallback.
+Cloud-only setup explicitly starts it; local preferred closes it while local
+readings work and permits fallback only after opt-in. The older local mode still
+offers Options → Cloud live readings for independent diagnostics, off by default.
+Disabling/unloading closes its workers/timers. See [mode setup](ha-alpha.md).
 
 ## Reads and identity
 
@@ -36,16 +38,19 @@ Separate diagnostic entities show cloud status, power, reported voltage/current,
 current limit, temperature and raw session energy. The energy raw value has no
 accumulating statistics class: it is not a lifetime total or a complete charge.
 The known ambiguous vendor counter semantics still apply. No cloud value changes
-existing energy baselines, statistics, automations or dashboard configuration.
+existing energy baselines or statistics. In cloud mode or opted-in fallback,
+non-energy primary measurements may come from cloud; local energy sensors become
+unavailable rather than switching to raw cloud counters.
 Diagnostics expose fixed status/counters, not hostnames, topics, identifiers,
 credentials, frames, raw exceptions or measurement values.
 
 ## Boundaries
 
-This version implements the optional observer, not automatic source fallback or
-cloud-only setup. Local-first arbitration, cross-transport energy baselines and
-cloud controls remain separate work. MQTT observation can be checked without a
-car; physical charging effects and meter accuracy still need vehicle tests.
+Cloud-only setup and local-preferred selection are now implemented. Fallback
+follows explicit upstream unavailability with debounce, not a guessed heartbeat
+from unchanged values. Cross-transport energy accumulation and cloud controls
+are not implemented. MQTT observation needs no car; physical charging effects
+and meter accuracy still need vehicle tests.
 
 ## Observed hardware check
 

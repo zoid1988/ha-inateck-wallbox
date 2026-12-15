@@ -32,7 +32,7 @@ class CloudEntity(Entity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Inateck",
-            model="ESPHome observation adapter",
+            model="VCS-Z4-22S",
             via_device_id=entry.runtime_data.via_device_id,
         )
 

@@ -8,6 +8,13 @@ CONF_ENTITIES = "entities"
 CONF_ENTITY_BINDINGS = "entity_registry_ids"
 CONF_BACKEND = "backend"
 BACKEND_ESPHOME = "esphome"
+BACKEND_ORIGIN = "origin"
+CONF_IDENTITY = "wallbox_identity"
+CONF_MODE = "data_mode"
+CONF_FALLBACK = "cloud_fallback"
+MODE_LOCAL = "local"
+MODE_LOCAL_PREFERRED = "local_preferred"
+MODE_CLOUD = "cloud"
 
 
 @dataclass(frozen=True)
@@ -96,3 +103,5 @@ FIELDS = (
     ),
 )
 FIELDS_BY_KEY = {field.key: field for field in FIELDS}
+
+ACTIVE_SOURCE_FIELD = SourceField("active_source", "", "")

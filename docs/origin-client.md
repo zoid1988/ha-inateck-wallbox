@@ -69,14 +69,16 @@ that the selected Origin device is the same local wallbox. Only a fully validate
 candidate replaces the saved session. Password, password digest, email, full
 profile, MQTT credentials and device network-key tables are not persisted by this
 account-linking stage. The necessary bearer session and selected identity are
-stored in HA's private config entry. Account/device mismatch, cancellation or
+stored in HA's private config entry. A hashed physical-device binding is retained
+after unlink to prevent silent replacement or duplicate entries. Account/device mismatch, cancellation or
 failure leaves the previous session and local entities intact. Explicit unlink
 removes this entry's saved session; it does not revoke it at Origin.
 
 This completes GUI **account linking**. Alpha.4 also adds the optional
 [MQTT observer](cloud-observer.md), separate from local values. Existing
-local readings continue independently. Cloud-only setup, shared physical identity/migration and local-first
-switching/fallback remain future work. The separate observer uses bounded
+local readings continue independently. Alpha.5 adds cloud-only setup and
+local-preferred/fallback with stable wallbox binding across modes and receiver
+attachment. The separate observer uses bounded
 sequence/generation correlation and per-field expiry. There are no cloud controls. No runtime account polls or MQTT connection are
 opened while the optional observer is disabled. Native HA reauthentication is available for the linked
 entry when that path needs it; no guessed refresh endpoint is implemented.

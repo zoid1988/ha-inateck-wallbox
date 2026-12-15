@@ -168,3 +168,13 @@ check default-off behavior, exact topic subscriptions, GET-only publications,
 stop/unload, concurrent updates, reauthentication isolation, bounded retries,
 retained messages and preservation of local energy. No synthetic test connects
 to a broker or transmits real account credentials.
+
+## Cloud-only and local-preferred modes
+
+The HA fixtures also cover setup with no ESP, cancelled/failed login, duplicate
+owned-device detection, receiver attachment to the same cloud entry, explicit
+mode selection, 30-second loss grace (including cold startup), 10-second recovery,
+cloud closure while local works, unavailable/deleted local sources, unlink and
+unload cleanup. Local energy identities/values are preserved; cloud raw session
+energy never becomes an accumulating total. These synthetic tests do not claim
+independent heartbeat proof for an arbitrary ESP receiver.

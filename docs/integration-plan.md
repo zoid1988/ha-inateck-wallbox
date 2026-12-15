@@ -1,15 +1,13 @@
-# Home Assistant setup: local alpha and dual-adapter target
+# Home Assistant setup: implemented modes and remaining boundaries
 
-The first read-only ESPHome observation component now exists; see
-[the alpha scope](ha-alpha.md). Alpha.3 implements optional Origin account linking and reauthentication
-for an existing local wallbox. Its bundled [account client and pinned app-data
-bootstrap](origin-client.md) make that flow self-contained. This document also
-defines the still-unimplemented cloud-only setup and source arbitration. Alpha.4
-adds an optional, separate [MQTT diagnostics observer](cloud-observer.md). The target supports both local-preferred and cloud-only use;
-cloud fallback is opt-in. The supervised vehicle tests remain a prerequisite
-for offering the general integration's charge controls.
+Alpha.5 implements local ESPHome setup, standalone Origin cloud setup and
+local-preferred source selection with separately enabled fallback. The account
+client/bootstrap and read-only MQTT transport are bundled. See the [current
+setup guide](ha-alpha.md) for executable instructions and supported modes.
+Primary measurements share stable entry identities. Cloud raw counters do not
+replace local energy statistics; general charging controls are still absent.
 
-## Intended setup
+## Setup principles
 
 1. Add the integration from Home Assistant's UI.
 2. Enter the Origin email and password in the UI. No shell command, local login
@@ -47,15 +45,15 @@ including the account/device identity check, rather than adding a second entry.
 The relevant HA behavior is documented in
 [reauthentication and reconfiguration](https://contributors.home-assistant.io/core/integrations/reauth-reconfigure/).
 
-## Transport decisions still to make
+## Transport boundaries
 
 Account sign-in and charger transport are separate responsibilities. The current
 private prototype uses an ESPHome BLE adapter; that custom installation is not an
 automatic, general HA Bluetooth integration. Cloud observation also does not by
 itself prove cloud command delivery or charging control.
 
-Before implementation, select and document the first supported adapter, its
-hardware requirements, key acquisition and reconnect behavior. Required keys must
+The supported paths and their prerequisites/recovery behavior are documented in
+the setup guide. Required keys must
 come through an explicit supported path; do not bundle extracted manufacturer
 tables. No startup, reconnect or reauthentication may re-send an old start/stop
 request or restore an earlier current limit automatically.
@@ -73,7 +71,8 @@ setup, wrong-account reauthentication, cancellation and retention of an old vali
 session. Bounded reconnect/backoff, read-only publications and cleanup are covered by
 MQTT runtime fixture tests. The account HTTP client now has synthetic workflow and transport
 boundary tests; the HA account-linking and native reauthentication flows now have synthetic
-fixture tests. Full cloud-only runtime tests remain future work.
+fixture tests. Cloud-only setup, duplicate prevention, fallback/recovery and energy isolation
+now have real HA-fixture coverage with synthetic transports.
 The initial pure profile/recovery/freshness helpers and
 their synthetic tests are now available independently; see
 [profile and recovery](profile-and-recovery.md). They do not implement transport,
@@ -84,6 +83,7 @@ performs only explicit setup-time Origin HTTP requests. It opens no MQTT
 connection by itself. A separate, explicitly enabled cloud observer fetches fresh
 connection material and performs bounded read-only MQTT polls. Its diagnostic
 entities remain independent of the primary ESPHome readings; disabling it closes
-the connection. Cloud-only setup and automatic source arbitration remain pending. Physical start/stop effect, power feedback and
+the connection. Cloud-only setup and availability-based selection are implemented; independent
+local packet-liveness verification and cross-transport energy baselines are not. Physical start/stop effect, power feedback and
 checkpoint durability with nonzero real energy still require the accompanied
 hardware tests described in the testing notes.

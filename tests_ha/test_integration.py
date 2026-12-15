@@ -46,7 +46,11 @@ async def test_ui_setup_with_suggested_sources(hass, source):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "local"}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "local"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"source_device_id": device.id, "name": "Synthetic Charger"}
     )
@@ -62,11 +66,11 @@ async def test_ui_setup_with_suggested_sources(hass, source):
     await hass.async_block_till_done()
 
 
-async def test_no_local_source_reports_alpha_requirement(hass):
+async def test_no_local_source_offers_cloud_setup(hass):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    assert result["type"] is FlowResultType.ABORT and result["reason"] == "no_sources"
+    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["cloud"]
 
 
 async def test_non_esphome_device_is_not_accepted(hass, device_registry):
@@ -161,7 +165,7 @@ async def test_diagnostics_omit_source_ids_names_and_measurements(hass, source):
     output = await async_get_config_entry_diagnostics(hass, entry)
     encoded = json.dumps(output)
     assert output["read_only"] and output["adapter"] == "esphome"
-    assert output["available_fields"] == sorted(mapping)
+    assert output["available_fields"] == sorted((*mapping, "active_source"))
     for private in [device.id, entry.entry_id, entry.title, *mapping.values()]:
         assert private not in encoded
     assert "1500" not in encoded and "394.7" not in encoded
@@ -228,7 +232,7 @@ async def test_optional_fields_and_unsupported_units(hass, source, entity_regist
                 and not e.unique_id.startswith(entry.entry_id + "_cloud_")
             ]
         )
-        == 2
+        == 3
     )
     power = bridge_id(entity_registry, entry, "power")
     hass.states.async_set(mapping["power"], "42", {"unit_of_measurement": "V"})

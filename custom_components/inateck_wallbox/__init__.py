@@ -12,12 +12,20 @@ from .cloud import CloudSource
 from .cloud_entity import CLOUD_FIELDS
 from .const import (
     BACKEND_ESPHOME,
+    BACKEND_ORIGIN,
     CONF_BACKEND,
     CONF_ENTITIES,
     CONF_ENTITY_BINDINGS,
+    CONF_FALLBACK,
+    CONF_IDENTITY,
     CONF_SOURCE_DEVICE,
     DOMAIN,
+    FIELDS_BY_KEY,
+    MODE_CLOUD,
+    MODE_LOCAL_PREFERRED,
 )
+from .identity import origin_identity
+from .policy import SelectedSource, data_mode
 from .source import (
     LocalSource,
     WallboxSource,
@@ -40,29 +48,74 @@ type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
-    if entry.data.get(CONF_BACKEND) != BACKEND_ESPHOME:
-        raise ConfigEntryError("This alpha supports the ESPHome observation adapter")
-    device_id = entry.data[CONF_SOURCE_DEVICE]
-    mapping = resolve_mapping(
-        hass, device_id, entry.data[CONF_ENTITIES], entry.data.get(CONF_ENTITY_BINDINGS)
-    )
-    if not is_esphome_device(hass, device_id) or mapping is None:
-        raise ConfigEntryError(
-            "Configured ESPHome source or required entities are missing"
+    backend = entry.data.get(CONF_BACKEND)
+    if backend not in (BACKEND_ESPHOME, BACKEND_ORIGIN):
+        raise ConfigEntryError("Unsupported wallbox adapter")
+    link = entry.data.get("origin", {})
+    if (
+        isinstance(link, dict)
+        and isinstance(link.get("auth_id"), str)
+        and link["auth_id"]
+    ):
+        identity = origin_identity(link["auth_id"])
+        if entry.data.get(CONF_IDENTITY) not in (None, identity):
+            raise ConfigEntryError("Stored wallbox identity mismatch")
+        if CONF_IDENTITY not in entry.data:
+            hass.config_entries.async_update_entry(
+                entry, data={**entry.data, CONF_IDENTITY: identity}
+            )
+    device_id = entry.data.get(CONF_SOURCE_DEVICE)
+    local = None
+    mapping, bindings = {}, {}
+    if device_id is not None:
+        mapping = resolve_mapping(
+            hass,
+            device_id,
+            entry.data.get(CONF_ENTITIES, {}),
+            entry.data.get(CONF_ENTITY_BINDINGS),
         )
-    bindings = mapping_bindings(hass, mapping)
-    hass.config_entries.async_update_entry(
-        entry,
-        data={**entry.data, CONF_ENTITIES: mapping, CONF_ENTITY_BINDINGS: bindings},
-    )
-    entry.runtime_data = WallboxRuntime(
-        LocalSource(hass, device_id, dict(mapping), bindings),
-        device_id,
-        CloudSource(hass, entry),
-    )
+        if not is_esphome_device(hass, device_id) or mapping is None:
+            saved = entry.data.get(CONF_ENTITIES, {})
+            bindings = entry.data.get(CONF_ENTITY_BINDINGS, {})
+            can_fallback = data_mode(entry) == MODE_CLOUD or (
+                data_mode(entry) == MODE_LOCAL_PREFERRED
+                and entry.options.get(CONF_FALLBACK, False)
+            )
+            if not (
+                can_fallback
+                and entry.data.get("origin")
+                and isinstance(saved, dict)
+                and isinstance(bindings, dict)
+                and set(saved) == set(bindings)
+                and set(saved) <= FIELDS_BY_KEY.keys()
+                and {"status", "power"} <= set(saved)
+                and all(
+                    isinstance(v, str) for v in (*saved.values(), *bindings.values())
+                )
+            ):
+                raise ConfigEntryError(
+                    "Configured ESPHome source or required entities are missing"
+                )
+            mapping = dict(saved)
+        else:
+            bindings = mapping_bindings(hass, mapping)
+            hass.config_entries.async_update_entry(
+                entry,
+                data={
+                    **entry.data,
+                    CONF_ENTITIES: mapping,
+                    CONF_ENTITY_BINDINGS: bindings,
+                },
+            )
+        local = LocalSource(hass, device_id, dict(mapping), bindings)
+    elif backend == BACKEND_ESPHOME:
+        raise ConfigEntryError("Configured ESPHome source is missing")
+    cloud = CloudSource(hass, entry)
+    source = SelectedSource(hass, entry, local, cloud)
+    entry.runtime_data = WallboxRuntime(source, device_id, cloud)
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
-    active_ids = {f"{entry.entry_id}_{key}" for key in mapping}
+    active_ids = {f"{entry.entry_id}_{key}" for key in source.fields}
     active_ids.update(f"{entry.entry_id}_cloud_{field.key}" for field in CLOUD_FIELDS)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.platform == DOMAIN and entity.unique_id not in active_ids:
@@ -91,21 +144,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     )
 
     async def updated(hass, entry):
-        await entry.runtime_data.cloud.async_apply()
+        await entry.runtime_data.source.async_refresh()
 
     async def shutdown(event):
-        await entry.runtime_data.cloud.async_stop()
+        await entry.runtime_data.source.async_stop()
 
     entry.async_on_unload(entry.add_update_listener(updated))
     entry.async_on_unload(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown)
     )
-    await entry.runtime_data.cloud.async_apply()
+    await entry.runtime_data.source.async_start()
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
     if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        await entry.runtime_data.cloud.async_stop()
+        await entry.runtime_data.source.async_stop()
         return True
     return False

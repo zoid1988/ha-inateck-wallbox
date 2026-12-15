@@ -164,6 +164,8 @@ class LocalSource:
         return async_track_state_change_event(self.hass, entities, changed)
 
     def state(self, key: str) -> State | None:
+        if not is_esphome_device(self.hass, self.device_id):
+            return None
         entity = er.async_get(self.hass).async_get(self.mapping[key])
         if (
             entity is None

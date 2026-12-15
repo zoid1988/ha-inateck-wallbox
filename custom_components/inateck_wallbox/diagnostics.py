@@ -1,6 +1,7 @@
 """Fixed diagnostic fields; no names, source IDs, config entries or values."""
 
-from .const import BACKEND_ESPHOME
+from .const import CONF_BACKEND, CONF_FALLBACK
+from .policy import data_mode
 
 
 async def async_get_config_entry_diagnostics(hass, entry):
@@ -15,16 +16,22 @@ async def async_get_config_entry_diagnostics(hass, entry):
                 else "no_problem_reported"
             )
     return {
-        "schema_version": 3,
-        "adapter": BACKEND_ESPHOME,
+        "schema_version": 4,
+        "adapter": entry.data[CONF_BACKEND],
+        "data_mode": data_mode(entry),
+        "active_source": source.active_source,
+        "cloud_fallback": bool(entry.options.get(CONF_FALLBACK, False)),
         "read_only": True,
         "origin_account": {
             "configured": bool(entry.data.get("origin")),
             "policy": "explicit_opt_in",
-            "cloud_telemetry": "separate_read_only_diagnostics",
+            "cloud_telemetry": "read_only",
         },
         "cloud": {
-            "enabled": bool(entry.options.get("cloud_readings", False)),
+            "enabled": bool(
+                entry.runtime_data.cloud._snapshot
+                and entry.runtime_data.cloud._snapshot[0]
+            ),
             "status": entry.runtime_data.cloud.status,
             "broker_connected": entry.runtime_data.cloud.broker_connected,
             "validated_replies": entry.runtime_data.cloud.state.accepted,

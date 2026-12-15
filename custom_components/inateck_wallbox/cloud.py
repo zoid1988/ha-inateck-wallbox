@@ -129,21 +129,23 @@ class CloudSource:
         for listener in tuple(self._listeners):
             listener()
 
-    def _configuration(self):
+    def _configuration(self, enabled=None):
         link = self.entry.data.get("origin")
         return (
-            bool(self.entry.options.get(CLOUD_ENABLED, False)),
+            bool(self.entry.options.get(CLOUD_ENABLED, False))
+            if enabled is None
+            else bool(enabled),
             dict(link) if isinstance(link, dict) else None,
         )
 
-    async def async_apply(self, *, force=False):
+    async def async_apply(self, *, enabled=None, force=False):
         async with self._lifecycle_lock:
-            await self._async_apply(force=force)
+            await self._async_apply(enabled=enabled, force=force)
 
-    async def _async_apply(self, *, force=False):
+    async def _async_apply(self, *, enabled=None, force=False):
         if self._closed:
             return
-        current = self._configuration()
+        current = self._configuration(enabled)
         if current == self._snapshot and not force:
             return
         await self._async_stop()

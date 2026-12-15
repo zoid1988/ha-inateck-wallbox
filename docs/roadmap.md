@@ -13,7 +13,8 @@
    GUI account linking/re-authentication, a pinned app-data bootstrap and
    optional read-only MQTT diagnostics are implemented. The observer is off by
    default and does not replace local readings. See [cloud observation](cloud-observer.md).
-   General cloud-only setup and local/cloud arbitration remain pending;
-   [the integration plan](integration-plan.md) describes that target.
+   Cloud-only GUI setup and local-preferred selection with explicit fallback
+   are implemented in alpha.5. Local energy counters stay independent of cloud
+   raw values; [the setup guide](ha-alpha.md) describes the availability policy.
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.
