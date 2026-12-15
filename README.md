@@ -67,6 +67,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   bounded timeouts and reconnect quarantine; no command queue or replay.
 - A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)
   retaining memory/radio observations before, during and after a connection gap.
+- A [confirmed HA–ESP probe](docs/esp-roundtrip.md) using nonce echo and confirmation,
+  with stale/duplicate handling and no charger command or network I/O in the helper.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy

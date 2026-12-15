@@ -68,6 +68,9 @@ WiFi reporting connected cannot rule out interference or a stuck IP stack.
 Likewise, a state-subscription flag is not an end-to-end HA heartbeat: an old
 socket can look subscribed until the stack notices its failure. The journal
 times observed subscription gaps, not every interruption of actual delivery.
+The newer private [round-trip adapter](esp-roundtrip.md) also requires confirmed
+message delivery after its first successful handshake. It supplies this stronger
+combined condition to the same journal; the raw subscription flag stays separate.
 
 The journal retains one completed event, the current event, an episode count and
 the longest observed duration in fixed-size RAM. Repeated recovery observations

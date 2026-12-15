@@ -109,6 +109,12 @@ zero timestamps, clock rollover and duration saturation. Ten thousand synthetic
 episodes verify that events remain independent. This is diagnostic logic, not
 an ESP, WiFi or HA transport test.
 
+`tests/test_roundtrip_probe.py` compiles the transport-free confirmed-liveness
+logic. It checks request/echo/confirmation separation, duplicate and expired
+responses, nonce/freshness boundaries, rollover and saturating ages across
+10,000 synthetic exchanges. Private live tests of the sender are separate from
+this self-contained suite; see [round-trip monitoring](esp-roundtrip.md).
+
 `python -m pytest -q tests/test_support.py` checks the allowlisted report using
 synthetic encrypted inputs, malformed payloads and credential-shaped marker
 strings. Tests ensure unknown values, frame bytes and error text are omitted,
