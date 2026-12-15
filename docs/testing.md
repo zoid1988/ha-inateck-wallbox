@@ -102,6 +102,13 @@ exported C++ header, including timeout/quarantine, competing writers, stale
 completion tickets and clock rollover. They do not operate an ESP or prove
 physical connection recovery.
 
+`tests/test_ha_link_journal.py` compiles the separate outage-evidence journal.
+It checks startup waits, before/during/after snapshots, short radio losses caught
+by callback counts, delayed subscriber state, duplicate recovery observations,
+zero timestamps, clock rollover and duration saturation. Ten thousand synthetic
+episodes verify that events remain independent. This is diagnostic logic, not
+an ESP, WiFi or HA transport test.
+
 `python -m pytest -q tests/test_support.py` checks the allowlisted report using
 synthetic encrypted inputs, malformed payloads and credential-shaped marker
 strings. Tests ensure unknown values, frame bytes and error text are omitted,

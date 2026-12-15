@@ -65,6 +65,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   state transitions.
 - A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
   bounded timeouts and reconnect quarantine; no command queue or replay.
+- A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)
+  retaining memory/radio observations before, during and after a connection gap.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy

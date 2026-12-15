@@ -50,6 +50,40 @@ the existing API reboot timeout; it adds no automatic full ESP reboot or charger
 command retry. These changes do not establish the root cause of an earlier API
 hang, nor do short successful checks establish long-term reliability.
 
+## Evidence after HA reconnects
+
+`include/inateck_wallbox/ha_link_journal.hpp` is a second, independent diagnostic
+building block. An adapter samples the actual HA state subscription and supplies
+WiFi/BLE connection flags, callback disconnect counts, validated-reply freshness
+and internal heap/block sizes in bytes. No packets, identifiers, access-point
+addresses, account data or charger measurements enter the journal.
+
+It ignores the initial boot wait for a first HA connection. After a working
+subscription disappears, it retains the last connected sample, samples memory
+minima while the gap remains open, and records the recovery sample and observed
+duration. Radio flags include the immediately preceding sample and recovery
+sample; callback counter changes also identify brief losses between polls.
+These are observed circumstances, not a diagnosis of the fault's cause.
+WiFi reporting connected cannot rule out interference or a stuck IP stack.
+Likewise, a state-subscription flag is not an end-to-end HA heartbeat: an old
+socket can look subscribed until the stack notices its failure. The journal
+times observed subscription gaps, not every interruption of actual delivery.
+
+The journal retains one completed event, the current event, an episode count and
+the longest observed duration in fixed-size RAM. Repeated recovery observations
+do not close an event twice. Per-poll unsigned clock deltas support rollover;
+duration/count addition saturates rather than overflowing. Sampling must occur
+more often than a full millisecond-clock cycle. With a one-second sampling
+interval, transition times are approximate. A blocked main loop cannot sample
+the failure while blocked. State resets on a full ESP reboot; this adds no NVS
+writes and does not replace a serial capture or HA history.
+
+The private adapter exposes the last duration, longest duration, completed count,
+heap before/minimum/after and minimum largest block, plus bounded context/status
+text. Before any completed event, the last-event numeric fields are unknown,
+not an invented zero-duration or zero-memory event. It adds no recovery action,
+reboot, charge/current command or additional API/log connection.
+
 ## Offline validation
 
 `python -m pytest -q tests/test_ble_write_gate.py` compiles the actual header with
