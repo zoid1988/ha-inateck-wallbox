@@ -68,6 +68,12 @@ this adapter cannot independently detect a stalled receiver that keeps reporting
 apparently available values. Cloud availability instead uses bounded matching
 read replies and per-field expiry; broker connectivity alone is not device data.
 
+Local status retains the receiver's text; cloud status uses protocol state keys
+such as `unplugged` and `charging` (translated for cloud-only enum sensors).
+Automations comparing status strings must account for the selected source;
+numeric units remain normalized across modes. Existing ESPHome source entities
+are unchanged by selecting another primary source.
+
 ## Energy and entity identity
 
 Local session/total energy is never filled or rebased from cloud counters. During

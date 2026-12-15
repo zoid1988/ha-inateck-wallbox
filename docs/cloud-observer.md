@@ -61,3 +61,11 @@ The observer was disabled afterward: its broker/freshness indicators went off
 and its measurements became unavailable. The local energy baseline and ESP
 write-attempt counter were unchanged. This check does not verify active charging,
 cloud commands, long-term reliability or metering accuracy.
+
+Alpha.5 was also checked in HA on 2026-12-15: explicit cloud selection received
+two correlated device replies; local energy sensors were unavailable during
+cloud selection, then returned with their original baseline after restoring
+local preferred. The cloud client closed and no new account HTTP reads occurred
+during the final local observation. No charging/current writes were issued.
+Automatic fallback timing is covered by HA fixtures; this live comparison was an
+explicit mode switch with no vehicle attached.
