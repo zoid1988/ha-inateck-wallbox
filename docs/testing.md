@@ -53,6 +53,9 @@ millisecond rollover. Counter cases exercise duplicate readings, session reset,
 wallbox power-cycle semantics, restored record progress, delayed packets,
 nonzero reset confirmation and overflow rejection.
 
+CI uses the standard `macos-15-intel` pool for macOS/Python 3.14, alongside
+Linux/Python 3.11, 3.13 and 3.14. Repeated ARM `macos-latest` jobs expired before
+acquiring a runner; the pinned Intel job remains required and runs the same suite.
 CI builds source/wheel distributions and runs the same self-contained checks.
 It does not flash hardware, sign into an account or execute any device command.
 The isolated CI job needs no repository secrets.
