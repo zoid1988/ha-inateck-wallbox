@@ -63,6 +63,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
 - C302 14-/22-byte measurement parsing, diagnostic tags and tag descriptors.
 - Portable C++ command guards, feedback predicates and persistent energy-counter
   state transitions.
+- A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
+  bounded timeouts and reconnect quarantine; no command queue or replay.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy

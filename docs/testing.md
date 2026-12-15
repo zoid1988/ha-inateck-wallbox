@@ -96,6 +96,12 @@ actual timeout duration, automatic reconnection or physical charger behavior.
 
 ## Reduced diagnostic reports
 
+The [ESP link stability notes](esp-link-stability.md) describe the separate native
+BLE write-arbitration checks in `tests/test_ble_write_gate.py`. They exercise the
+exported C++ header, including timeout/quarantine, competing writers, stale
+completion tickets and clock rollover. They do not operate an ESP or prove
+physical connection recovery.
+
 `python -m pytest -q tests/test_support.py` checks the allowlisted report using
 synthetic encrypted inputs, malformed payloads and credential-shaped marker
 strings. Tests ensure unknown values, frame bytes and error text are omitted,
