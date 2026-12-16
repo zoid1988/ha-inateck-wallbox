@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.5
+## Home Assistant alpha — 0.1.0-alpha.6
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -22,6 +22,7 @@ release and is not included in the HACS/Marketplace default catalog.
 | Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
 | Setup without an ESPHome receiver | Yes, sign in to Origin and select the charger in HA. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
+| Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
 | Ready-to-flash, fully decoded ESPHome receiver firmware | Not included. The YAML example only displays notification bytes. |
 

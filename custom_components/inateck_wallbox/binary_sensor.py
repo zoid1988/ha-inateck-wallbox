@@ -36,7 +36,7 @@ class WallboxBinarySensor(WallboxEntity, BinarySensorEntity):
     def __init__(self, entry, field):
         super().__init__(entry, field)
         self._attr_device_class = field.device_class
-        if field.key == "energy_problem":
+        if field.key in ("energy_problem", "receiver_connection", "receiver_confirmed"):
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
     @property

@@ -25,7 +25,14 @@ MEASUREMENT_KEYS = (
     "voltage",
     "temperature",
 )
-LOCAL_ONLY_KEYS = ("connection", "energy_status", "energy_problem")
+LOCAL_ONLY_KEYS = (
+    "connection",
+    "energy_status",
+    "energy_problem",
+    "reply_age",
+    "receiver_connection",
+    "receiver_confirmed",
+)
 LOCAL_LOSS_SECONDS = 30
 LOCAL_RECOVERY_SECONDS = 10
 
@@ -41,8 +48,8 @@ def data_mode(entry):
 class SelectedSource:
     """Never splice cloud raw counters into existing local energy statistics.
 
-    Local availability is supplied by ESPHome, including its own timeout policy.
-    We do not infer packet freshness from last_changed or unchanged measurements.
+    Optional ESP diagnostics bound reply freshness. Unchanged measurements do
+    not become stale merely because their last_changed is old.
     """
 
     def __init__(self, hass, entry, local, cloud):
@@ -64,6 +71,7 @@ class SelectedSource:
     def fields(self):
         return (
             *(self.local.fields if self.local else MEASUREMENT_KEYS),
+            *(("local_status",) if self.local else ()),
             "active_source",
         )
 
@@ -100,7 +108,7 @@ class SelectedSource:
         return None
 
     def available(self, key):
-        if key == "active_source":
+        if key in ("active_source", "local_status"):
             return True
         source = self._route(key)
         return bool(source and key in source.fields and source.available(key))
@@ -108,6 +116,8 @@ class SelectedSource:
     def value(self, key):
         if key == "active_source":
             return self.active_source
+        if key == "local_status":
+            return self.local.health if self.local else None
         source = self._route(key)
         return source.value(key) if source and key in source.fields else None
 

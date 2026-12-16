@@ -33,6 +33,8 @@ def source(hass, device_registry, entity_registry):
     }
     mapping = {}
     for field in FIELDS:
+        if field.key not in values:
+            continue
         entity = entity_registry.async_get_or_create(
             field.domain,
             "esphome",

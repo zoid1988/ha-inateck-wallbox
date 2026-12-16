@@ -153,6 +153,10 @@ async def test_connection_loss_marks_values_unavailable_without_zeroing(
     assert hass.states.get(power).state == "unavailable"
     hass.states.async_set(mapping["connection"], "on")
     await hass.async_block_till_done()
+    assert hass.states.get(power).state == "unavailable"
+    hass.states.async_set(mapping["power"], "1.5", {"unit_of_measurement": "kW"})
+    await entry.runtime_data.source.async_refresh()
+    await hass.async_block_till_done()
     assert float(hass.states.get(power).state) == 1500
     hass.states.async_set(mapping["power"], "unavailable")
     await hass.async_block_till_done()
@@ -165,7 +169,9 @@ async def test_diagnostics_omit_source_ids_names_and_measurements(hass, source):
     output = await async_get_config_entry_diagnostics(hass, entry)
     encoded = json.dumps(output)
     assert output["read_only"] and output["adapter"] == "esphome"
-    assert output["available_fields"] == sorted((*mapping, "active_source"))
+    assert output["available_fields"] == sorted(
+        (*mapping, "active_source", "local_status")
+    )
     for private in [device.id, entry.entry_id, entry.title, *mapping.values()]:
         assert private not in encoded
     assert "1500" not in encoded and "394.7" not in encoded
@@ -232,7 +238,7 @@ async def test_optional_fields_and_unsupported_units(hass, source, entity_regist
                 and not e.unique_id.startswith(entry.entry_id + "_cloud_")
             ]
         )
-        == 3
+        == 4
     )
     power = bridge_id(entity_registry, entry, "power")
     hass.states.async_set(mapping["power"], "42", {"unit_of_measurement": "V"})

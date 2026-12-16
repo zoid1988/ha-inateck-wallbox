@@ -24,7 +24,10 @@
           "total_energy": "Erfasste Gesamtenergie",
           "connection": "Bluetooth-Verbindung",
           "energy_status": "Energie-Erfassung",
-          "energy_problem": "Problem mit Energie-Datenqualität"
+          "energy_problem": "Problem mit Energie-Datenqualität",
+          "receiver_connection": "ESP · HA-Verbindung",
+          "receiver_confirmed": "ESP · bestätigte HA-Kommunikation",
+          "reply_age": "Alter der letzten gültigen Wallbox-Antwort"
         }
       },
       "origin_prepare": {
@@ -189,6 +192,24 @@
           "cloud": "Cloud",
           "none": "Keine verfügbare Quelle"
         }
+      },
+      "local_status": {
+        "name": "Lokaler Verbindungsstatus",
+        "state": {
+          "receiver_unavailable": "ESP-Verbindung nicht verfügbar",
+          "receiver_unconfirmed": "HA–ESP-Kommunikation nicht bestätigt",
+          "connection_unknown": "Bluetooth-Status unbekannt",
+          "wallbox_disconnected": "Keine Bluetooth-Verbindung zur Wallbox",
+          "freshness_unknown": "Aktualität der Antworten unbekannt",
+          "stale": "Wallbox-Antworten veraltet",
+          "waiting_for_data": "Warte auf neue Messwerte nach Wiederverbindung",
+          "source_unavailable": "Messwertquelle nicht verfügbar",
+          "freshness_unmonitored": "Aktualität nicht überwacht",
+          "receiving": "Lokale Antworten aktuell"
+        }
+      },
+      "reply_age": {
+        "name": "Alter der letzten gültigen Wallbox-Antwort"
       }
     },
     "binary_sensor": {
@@ -203,6 +224,12 @@
       },
       "cloud_fresh": {
         "name": "Cloud · Messwerte aktuell"
+      },
+      "receiver_connection": {
+        "name": "ESP · HA-Verbindung"
+      },
+      "receiver_confirmed": {
+        "name": "ESP · bestätigte HA-Kommunikation"
       }
     }
   },

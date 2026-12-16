@@ -13,7 +13,14 @@ from . import WallboxConfigEntry
 from ._protocol.diagnostics import WORK_STATES
 from .cloud import CLOUD_STATUSES
 from .cloud_entity import CLOUD_FIELDS, CloudEntity
-from .const import ACTIVE_SOURCE_FIELD, BACKEND_ORIGIN, CONF_BACKEND, FIELDS
+from .const import (
+    ACTIVE_SOURCE_FIELD,
+    BACKEND_ORIGIN,
+    CONF_BACKEND,
+    FIELDS,
+    LOCAL_STATUS_FIELD,
+    LOCAL_STATUSES,
+)
 from .entity import WallboxEntity
 
 
@@ -24,7 +31,7 @@ async def async_setup_entry(
 ) -> None:
     async_add_entities(
         WallboxSensor(entry, field)
-        for field in (*FIELDS, ACTIVE_SOURCE_FIELD)
+        for field in (*FIELDS, ACTIVE_SOURCE_FIELD, LOCAL_STATUS_FIELD)
         if field.domain == "sensor" and field.key in entry.runtime_data.source.fields
     )
     async_add_entities(
@@ -58,10 +65,13 @@ class WallboxSensor(WallboxEntity, SensorEntity):
         if field.key == "active_source":
             self._attr_device_class = SensorDeviceClass.ENUM
             self._attr_options = ["local", "cloud", "none"]
+        elif field.key == "local_status":
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = list(LOCAL_STATUSES)
         elif field.key == "status" and entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN:
             self._attr_device_class = SensorDeviceClass.ENUM
             self._attr_options = list(WORK_STATES)
-        if field.key in ("energy_status", "active_source"):
+        if field.key in ("energy_status", "active_source", "local_status", "reply_age"):
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
         if field.unit:
             self._attr_state_class = (

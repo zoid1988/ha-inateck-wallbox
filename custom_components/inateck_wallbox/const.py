@@ -101,7 +101,45 @@ FIELDS = (
         device_class="connectivity",
         requires_connection=False,
     ),
+    SourceField(
+        "receiver_connection",
+        "ESP HA Datenverbindung",
+        "esp_ha_datenverbindung",
+        domain="binary_sensor",
+        device_class="connectivity",
+        requires_connection=False,
+    ),
+    SourceField(
+        "receiver_confirmed",
+        "ESP HA Lebenszeichen bestätigt",
+        "esp_ha_lebenszeichen_bestaetigt",
+        domain="binary_sensor",
+        device_class="connectivity",
+        requires_connection=False,
+    ),
+    SourceField(
+        "reply_age",
+        "Inateck Wallbox Letzte gültige Antwort Alter",
+        "letzte_gueltige_antwort_alter",
+        unit="s",
+        device_class="duration",
+        requires_connection=False,
+    ),
 )
 FIELDS_BY_KEY = {field.key: field for field in FIELDS}
 
 ACTIVE_SOURCE_FIELD = SourceField("active_source", "", "")
+LOCAL_STATUS_FIELD = SourceField("local_status", "", "")
+LOCAL_MAX_REPLY_AGE_SECONDS = 60
+LOCAL_STATUSES = (
+    "receiver_unavailable",
+    "receiver_unconfirmed",
+    "connection_unknown",
+    "wallbox_disconnected",
+    "freshness_unknown",
+    "stale",
+    "waiting_for_data",
+    "source_unavailable",
+    "freshness_unmonitored",
+    "receiving",
+)

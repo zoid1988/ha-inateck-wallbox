@@ -35,6 +35,7 @@ from .source import (
 )
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+RECOVERY_CHECKPOINTS = f"{DOMAIN}_local_recovery"
 
 
 @dataclass
@@ -108,6 +109,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
                 },
             )
         local = LocalSource(hass, device_id, dict(mapping), bindings)
+        if checkpoint := hass.data.get(RECOVERY_CHECKPOINTS, {}).get(entry.entry_id):
+            local.restore_recovery(checkpoint)
     elif backend == BACKEND_ESPHOME:
         raise ConfigEntryError("Configured ESPHome source is missing")
     cloud = CloudSource(hass, entry)
@@ -154,11 +157,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown)
     )
     await entry.runtime_data.source.async_start()
+    _clear_checkpoint(hass, entry.entry_id)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
     if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        if local := entry.runtime_data.source.local:
+            hass.data.setdefault(RECOVERY_CHECKPOINTS, {})[entry.entry_id] = (
+                local.recovery_checkpoint()
+            )
         await entry.runtime_data.source.async_stop()
         return True
     return False
+
+
+@callback
+def _clear_checkpoint(hass, entry_id):
+    if saved := hass.data.get(RECOVERY_CHECKPOINTS):
+        saved.pop(entry_id, None)
+        if not saved:
+            hass.data.pop(RECOVERY_CHECKPOINTS, None)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> None:
+    _clear_checkpoint(hass, entry.entry_id)

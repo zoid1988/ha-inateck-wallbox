@@ -21,6 +21,13 @@ stable source bindings, live/offline/rapid renames and deletion/name reuse.
 Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
+
+`tests_ha/test_local_availability.py` exercises optional receiver/reply-age
+diagnostics, frozen age sources, unchanged reports, invalid and future ages,
+per-reading recovery, rapid disconnect/reconnect batches, reload preservation,
+and stale local data with and without explicit cloud-fallback permission. No
+failure may substitute zero, repair energy totals or enable cloud implicitly.
+See [local availability](local-availability.md) for the observation limits.
 The HACS validation job also runs for public repositories. It checks catalog
 metadata and the bundled `brand/icon.png`, separately from the HA runtime tests.
 Passing it does not mean the integration is listed in the default catalog.

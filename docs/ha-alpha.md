@@ -1,7 +1,7 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.5** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.6** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -39,7 +39,7 @@ Owners without a decoded receiver can use the Origin setup path instead.
 No shell login, pasted token, private developer files, compiler or phone backup
 is required. The HA folder contains its runtime, translations, license and brand
 icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.5.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.6.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 
@@ -136,6 +136,14 @@ a failed cloud path does not disable functioning local readings.
 Include HA version, integration version/commit, model and a reviewed reduced
 diagnostic report in an issue. Keep credentials, account responses and raw frames
 private; see [security](../SECURITY.md).
+
+## Local availability and recovery
+
+Alpha.6 adds a separate local connection-status diagnostic, optional confirmed
+receiver/reply-age checks, and per-reading recovery after a local outage. Old
+cached readings are not freed merely by reconnecting. Existing mappings remain
+valid; add optional diagnostics through Reconfigure. See [local availability and
+recovery](local-availability.md) for setup, timing, evidence limits and states.
 
 ## Remaining work
 

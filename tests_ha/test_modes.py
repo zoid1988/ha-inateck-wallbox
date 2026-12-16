@@ -247,6 +247,11 @@ async def test_debounced_fallback_and_recovery_preserve_entities_and_energy(
     assert hass.states.get(identities["energy_problem"]).state == "on"
     hass.states.async_set(source[1]["connection"], "on")
     await hass.async_block_till_done()
+    # A transport reconnect cannot make cached measurements current again.
+    for key in ("status", "power", "total_energy", "session_energy"):
+        state = hass.states.get(source[1][key])
+        hass.states.async_set(state.entity_id, state.state, dict(state.attributes))
+    await chosen.async_refresh()
     clock[0] = 139
     await chosen.async_refresh()
     assert broker.closed == 0

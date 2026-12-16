@@ -16,5 +16,7 @@
    Cloud-only GUI setup and local-preferred selection with explicit fallback
    are implemented in alpha.5. Local energy counters stay independent of cloud
    raw values; [the setup guide](ha-alpha.md) describes the availability policy.
+   Alpha.6 adds optional local receiver/reply freshness evidence and conservative
+   recovery of individual measurements; see [availability](local-availability.md).
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

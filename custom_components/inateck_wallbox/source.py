@@ -3,6 +3,8 @@
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from datetime import datetime
 from typing import Protocol
 
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -10,7 +12,9 @@ from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import (
+    DurationConverter,
     ElectricCurrentConverter,
     ElectricPotentialConverter,
     EnergyConverter,
@@ -18,7 +22,7 @@ from homeassistant.util.unit_conversion import (
     TemperatureConverter,
 )
 
-from .const import FIELDS, FIELDS_BY_KEY, SourceField
+from .const import FIELDS, FIELDS_BY_KEY, LOCAL_MAX_REPLY_AGE_SECONDS, SourceField
 
 UNAVAILABLE = {STATE_UNKNOWN, STATE_UNAVAILABLE}
 CONVERTERS = {
@@ -27,6 +31,7 @@ CONVERTERS = {
     "V": ElectricPotentialConverter,
     "°C": TemperatureConverter,
     "kWh": EnergyConverter,
+    "s": DurationConverter,
 }
 
 
@@ -60,6 +65,10 @@ def suggested_mapping(hass: HomeAssistant, device_id: str) -> dict[str, str]:
             and (
                 entity.original_name == field.original_name
                 or entity.entity_id.endswith("_inateck_wallbox_" + field.suffix)
+                or (
+                    field.key.startswith("receiver_")
+                    and entity.entity_id.endswith("_" + field.suffix)
+                )
             )
         ]
         if len(candidates) == 1:
@@ -132,6 +141,26 @@ class LocalSource:
     device_id: str
     mapping: dict[str, str]
     bindings: dict[str, str]
+    _gate_was_bad: bool = dataclass_field(default=False, init=False)
+    _recover_after: datetime | None = dataclass_field(default=None, init=False)
+
+    def recovery_checkpoint(self) -> tuple[str, bool, datetime | None, datetime]:
+        """Only a small in-memory marker; no subscriptions or entity objects."""
+        return self.device_id, self._gate_was_bad, self._recover_after, dt_util.utcnow()
+
+    def restore_recovery(
+        self, checkpoint: tuple[str, bool, datetime | None, datetime]
+    ) -> None:
+        """Reloading this integration is not a new charger measurement."""
+        if checkpoint[0] == self.device_id:
+            self._gate_was_bad, self._recover_after = checkpoint[1:3]
+            for key in ("connection", "receiver_connection", "receiver_confirmed"):
+                if key in self.mapping and (state := self.state(key)):
+                    if state.last_changed > checkpoint[3]:
+                        self._recover_after = max(
+                            self._recover_after or state.last_changed,
+                            state.last_changed,
+                        )
 
     @property
     def fields(self) -> tuple[str, ...]:
@@ -154,11 +183,32 @@ class LocalSource:
         self, key: str, listener: Callable[[], None]
     ) -> Callable[[], None]:
         entities = {self.mapping[key]}
-        if FIELDS_BY_KEY[key].requires_connection and "connection" in self.mapping:
-            entities.add(self.mapping["connection"])
+        if FIELDS_BY_KEY[key].requires_connection:
+            entities.update(
+                self.mapping[k]
+                for k in (
+                    "connection",
+                    "receiver_connection",
+                    "receiver_confirmed",
+                    "reply_age",
+                )
+                if k in self.mapping
+            )
 
         @callback
         def changed(event: Event) -> None:
+            state = event.data.get("new_state")
+            if event.data["entity_id"] in {
+                self.mapping.get(k)
+                for k in ("connection", "receiver_connection", "receiver_confirmed")
+            } and (
+                state is None
+                or state.state != STATE_ON
+                or state.attributes.get("restored")
+            ):
+                # Preserve even a rapid off/on sequence queued before callbacks.
+                self._gate_was_bad = True
+            self._sync_gate(state.last_updated if state else dt_util.utcnow())
             listener()
 
         return async_track_state_change_event(self.hass, entities, changed)
@@ -185,10 +235,15 @@ class LocalSource:
 
     def available(self, key: str) -> bool:
         field = FIELDS_BY_KEY[key]
-        if field.requires_connection and "connection" in self.mapping:
-            connection = self.state("connection")
-            if connection is None or connection.state != STATE_ON:
+        if field.requires_connection:
+            if self._sync_gate() is not None:
                 return False
+            if not self._reported_after_recovery(key):
+                return False
+        return self._value_available(key)
+
+    def _value_available(self, key: str) -> bool:
+        field = FIELDS_BY_KEY[key]
         if self.state(key) is None:
             return False
         if field.domain == "binary_sensor":
@@ -197,6 +252,89 @@ class LocalSource:
             FIELDS_BY_KEY[key].unit is None
             or self.numeric_value(FIELDS_BY_KEY[key]) is not None
         )
+
+    def reply_age(self) -> float | None:
+        """Age of a verified reply plus elapsed time since the ESP age report.
+
+        Measurement last_changed is deliberately irrelevant. Unchanged reports
+        refresh last_reported; a frozen age sensor must still become stale.
+        """
+        if "reply_age" not in self.mapping:
+            return None
+        state = self.state("reply_age")
+        age = self.numeric_value(FIELDS_BY_KEY["reply_age"])
+        if state is None or age is None or age < 0:
+            return None
+        elapsed = (dt_util.utcnow() - state.last_reported).total_seconds()
+        return age + elapsed if elapsed >= 0 else None
+
+    def _gate_problem(self) -> str | None:
+        if "receiver_connection" in self.mapping:
+            state = self.state("receiver_connection")
+            if state is None or state.state != STATE_ON:
+                return "receiver_unavailable"
+        if "receiver_confirmed" in self.mapping:
+            state = self.state("receiver_confirmed")
+            if state is None or state.state != STATE_ON:
+                return "receiver_unconfirmed"
+        if "connection" in self.mapping:
+            state = self.state("connection")
+            if state is None or state.state not in (STATE_ON, STATE_OFF):
+                return "connection_unknown"
+            if state.state == STATE_OFF:
+                return "wallbox_disconnected"
+        if "reply_age" in self.mapping:
+            age = self.reply_age()
+            if age is None:
+                return "freshness_unknown"
+            if age > LOCAL_MAX_REPLY_AGE_SECONDS:
+                return "stale"
+        return None
+
+    def _sync_gate(self, recovered_at: datetime | None = None) -> str | None:
+        problem = self._gate_problem()
+        if problem:
+            self._gate_was_bad = True
+        elif self._gate_was_bad:
+            anchors = [recovered_at or dt_util.utcnow()]
+            for key in (
+                "connection",
+                "receiver_connection",
+                "receiver_confirmed",
+                "reply_age",
+            ):
+                if key in self.mapping and (state := self.state(key)):
+                    anchors.append(
+                        state.last_reported
+                        if key == "reply_age"
+                        else state.last_changed
+                    )
+            self._recover_after = max(anchors)
+            self._gate_was_bad = False
+        return problem
+
+    def _reported_after_recovery(self, key: str) -> bool:
+        state = self.state(key)
+        return bool(
+            state
+            and (
+                self._recover_after is None
+                or state.last_reported >= self._recover_after
+            )
+        )
+
+    @property
+    def health(self) -> str:
+        """Describe observed evidence, without guessing charger power or cause."""
+        if not is_esphome_device(self.hass, self.device_id):
+            return "source_unavailable"
+        if problem := self._sync_gate():
+            return problem
+        if not all(self._value_available(k) for k in ("status", "power")):
+            return "source_unavailable"
+        if not all(self._reported_after_recovery(k) for k in ("status", "power")):
+            return "waiting_for_data"
+        return "receiving" if "reply_age" in self.mapping else "freshness_unmonitored"
 
     def numeric_value(self, field: SourceField) -> float | None:
         state = self.state(field.key)

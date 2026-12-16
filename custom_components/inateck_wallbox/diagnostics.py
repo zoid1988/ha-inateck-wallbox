@@ -16,10 +16,11 @@ async def async_get_config_entry_diagnostics(hass, entry):
                 else "no_problem_reported"
             )
     return {
-        "schema_version": 4,
+        "schema_version": 5,
         "adapter": entry.data[CONF_BACKEND],
         "data_mode": data_mode(entry),
         "active_source": source.active_source,
+        "local_status": source.local.health if source.local else "not_configured",
         "cloud_fallback": bool(entry.options.get(CONF_FALLBACK, False)),
         "read_only": True,
         "origin_account": {

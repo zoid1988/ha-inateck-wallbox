@@ -24,7 +24,10 @@
           "total_energy": "Recorded total energy",
           "connection": "Bluetooth connection",
           "energy_status": "Energy recording",
-          "energy_problem": "Energy data quality problem"
+          "energy_problem": "Energy data quality problem",
+          "receiver_connection": "ESP · HA connection",
+          "receiver_confirmed": "ESP · confirmed HA communication",
+          "reply_age": "Age of last valid charger reply"
         }
       },
       "origin_prepare": {
@@ -189,6 +192,24 @@
           "cloud": "Cloud",
           "none": "No available source"
         }
+      },
+      "local_status": {
+        "name": "Local connection status",
+        "state": {
+          "receiver_unavailable": "ESP connection unavailable",
+          "receiver_unconfirmed": "HA–ESP communication unconfirmed",
+          "connection_unknown": "Bluetooth state unknown",
+          "wallbox_disconnected": "No Bluetooth connection to charger",
+          "freshness_unknown": "Reply freshness unknown",
+          "stale": "Charger replies stale",
+          "waiting_for_data": "Waiting for new readings after reconnect",
+          "source_unavailable": "Measurement source unavailable",
+          "freshness_unmonitored": "Freshness not monitored",
+          "receiving": "Local replies fresh"
+        }
+      },
+      "reply_age": {
+        "name": "Age of last valid charger reply"
       }
     },
     "binary_sensor": {
@@ -203,6 +224,12 @@
       },
       "cloud_fresh": {
         "name": "Cloud readings current"
+      },
+      "receiver_connection": {
+        "name": "ESP · HA connection"
+      },
+      "receiver_confirmed": {
+        "name": "ESP · confirmed HA communication"
       }
     }
   },
