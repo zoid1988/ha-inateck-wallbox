@@ -72,6 +72,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   with stale/duplicate handling and no charger command or network I/O in the helper.
 - Notes on [receiver memory and transport limits](docs/esp-receiver-memory.md),
   separating resource budgets and diagnostic evidence from a proven reliability fix.
+- An [offline receiver health report](docs/receiver-health-report.md) that keeps
+  earlier outages visible across resets and rejects frozen flags as fresh proof.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy

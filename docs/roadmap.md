@@ -8,6 +8,9 @@
    entity-ID renames; it does not calculate or repair energy totals.
 2. Observe ESP WLAN, memory, uptime and recovery over a longer interval in the
    private installation; those records do not belong in this repository.
+   An [offline health report](receiver-health-report.md) now distinguishes
+   advancing confirmed exchanges, frozen flags, observation gaps and resets
+   without discarding earlier failures when device counters restart at zero.
 3. Perform the supervised vehicle tests for live HA start/stop and consumption.
 4. Extend the read-only local HA alpha toward both adapters.
    GUI account linking/re-authentication, a pinned app-data bootstrap and

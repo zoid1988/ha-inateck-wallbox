@@ -109,6 +109,13 @@ actual timeout duration, automatic reconnection or physical charger behavior.
 
 ## Reduced diagnostic reports
 
+`tests/test_receiver_health.py` exercises the offline receiver assessment with
+synthetic snapshots: frozen true flags and counters, proof expiry, collector
+gaps, unavailable states, reset evidence across gaps, endpoint changes, bounded
+detail/input limits and CLI error redaction. These tests do not operate HA or
+an ESP. The [report guide](receiver-health-report.md) describes the input and
+the limits of historical observations.
+
 The [ESP link stability notes](esp-link-stability.md) describe the separate native
 BLE write-arbitration checks in `tests/test_ble_write_gate.py`. They exercise the
 exported C++ header, including timeout/quarantine, competing writers, stale
