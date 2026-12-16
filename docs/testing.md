@@ -1,5 +1,11 @@
 # What is verified
 
+`tests/test_aes_cbc_probe.py` checks the public NIST CBC reference vector with an
+independent crypto library and compiles the actual C++ known-answer helper. Its
+synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
+a mutated IV. This verifies the check's contract, not ESP hardware; see
+[receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
+
 ## HA component tests
 
 The protocol suite below stays independent of Home Assistant. For the new
