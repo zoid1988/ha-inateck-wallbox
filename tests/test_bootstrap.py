@@ -27,7 +27,13 @@ def app(tmp_path, *, manifest=None, secret=SECRET, duplicate=False):
     with zipfile.ZipFile(path, "w") as z:
         z.writestr(
             "manifest.json",
-            json.dumps({"package_name": "com.inateck.synergy", "version_name": "1.2.7"})
+            json.dumps(
+                {
+                    "package_name": "com.inateck.synergy",
+                    "version_name": "1.2.7",
+                    "version_code": "28",
+                }
+            )
             if manifest is None
             else manifest,
         )
@@ -94,6 +100,20 @@ def test_archive_size_bound(tmp_path, monkeypatch):
     path, spec = app(tmp_path)
     monkeypatch.setattr("inateck_wallbox.bootstrap.MAX_APP_BYTES", 10)
     with pytest.raises(BootstrapError):
+        response_secret_from_app(path, spec)
+
+
+@pytest.mark.parametrize("code", ["29", 28, None, "latest"])
+def test_version_code_must_match_the_examined_build(tmp_path, code):
+    manifest = json.dumps(
+        {
+            "package_name": "com.inateck.synergy",
+            "version_name": "1.2.7",
+            "version_code": code,
+        }
+    )
+    path, spec = app(tmp_path, manifest=manifest)
+    with pytest.raises(BootstrapError, match="^app_changed$"):
         response_secret_from_app(path, spec)
 
 

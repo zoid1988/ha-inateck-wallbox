@@ -47,12 +47,24 @@ included; the response constant and app binaries are not distributed here.
 The HA setup provider offers a consented, one-time download of about 52 MB from
 APKPure, with redirects restricted to the examined HTTPS download hosts. This is
 a third-party distribution mirror, not a vendor-operated download service. The
-current URL selects its latest file, but only the examined 1.2.7 digest is
-accepted: a different release fails closed and needs an integration update.
-A reviewed stable distribution URL remains desirable before an end-user release.
+URL selects the examined **1.2.7 / Android version code 28**, rather than a
+moving `latest` download. The version-specific link was checked against the
+[mirror's version page](https://apkpure.net/inateck-origin/com.inateck.synergy/download/1.2.7)
+and the manifest of the previously verified archive. Archive, package/build,
+library and response-material pins must all match; another build fails closed.
+The provider can still refuse or remove this file. A development GET on
+2026-12-17 returned HTTP 403, so a fresh successful download of this exact route
+has **not** been established. A reliably accessible source remains a blocker
+for a clean end-user installation; the URL change is not a permanent mirror guarantee.
 The extracted response material is cached in HA's private storage. Login
 credentials are never sent to the download mirror. Cancelling setup cancels the
-background task; network resources and temporary data are cleaned up.
+background task. Already-running file creation/writes finish before cleanup,
+including when cancellation races an executor result. Concurrent setup attempts
+serialize and reuse a verified cache. Cancelling a waiting attempt does not
+cancel the current owner. An overall 180-second preparation deadline requests
+cancellation; disk work already in progress must finish before cleanup can
+complete. Invalid ports and missing redirect targets produce fixed download
+errors; they do not leak raw URL-parser errors or loop over an empty target.
 
 ## Connection ownership and next work
 

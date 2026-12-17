@@ -24,5 +24,8 @@
    Alpha.7 additionally guards changes made while unloaded and verifies complete
    cloud failure/recovery and repeated-reload sequences with synthetic transports;
    see [release notes](release-notes-alpha7.md).
+   Alpha.8 pins the Android bootstrap build and handles cancellation races and
+   bounded preparation, but a successful fresh public download remains blocked
+   by the observed mirror refusal; see [bootstrap notes](release-notes-alpha8.md).
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

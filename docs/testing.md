@@ -61,6 +61,15 @@ no account credentials to the app mirror and removes temporary data on failure.
 The pure app reader uses generated archives, bounded members and digest checks.
 The packaged HA runtime copy is checked against the independent source modules.
 
+Bootstrap tests also check the Android version code, a version-specific download
+URL, invalid redirect ports and missing targets. Actual executor threads with
+controlled barriers reproduce cancellation during file creation and repeated
+cancellation during a write; file/descriptor ownership and cleanup are checked.
+Other cases cover a stalled-download deadline, cancellation during streaming,
+three concurrent setups sharing one verified download and cancellation of a
+waiting setup without stopping its owner. These synthetic tests make no mirror
+request and do not establish that the public provider currently serves the file.
+
 These checks make no real account request. A fresh live GUI sign-in still requires
 the owner's password and is recorded separately from these synthetic tests.
 

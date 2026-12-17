@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.7
+## Home Assistant alpha — 0.1.0-alpha.8
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer

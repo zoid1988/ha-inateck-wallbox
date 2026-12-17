@@ -1,7 +1,7 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.7** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.8** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -39,7 +39,7 @@ Owners without a decoded receiver can use the Origin setup path instead.
 No shell login, pasted token, private developer files, compiler or phone backup
 is required. The HA folder contains its runtime, translations, license and brand
 icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.7.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.8.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 
@@ -148,6 +148,10 @@ recovery](local-availability.md) for setup, timing, evidence limits and states.
 Alpha.7 additionally preserves the recovery barrier when reply freshness or
 diagnostic attributes changed while the integration was unloaded. See
 [the alpha.7 notes](release-notes-alpha7.md) for the concrete trigger and tests.
+
+Alpha.8 pins the bootstrap download to the examined Android build and fixes
+temporary-file ownership when setup is cancelled. See [the alpha.8 notes](release-notes-alpha8.md)
+for the tested behavior and the remaining mirror-availability limitation.
 
 ## Remaining work
 

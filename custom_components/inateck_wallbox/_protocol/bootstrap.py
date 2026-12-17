@@ -36,6 +36,7 @@ class AppSpec:
     length: int
     package: str = "com.inateck.synergy"
     version: str = "1.2.7"
+    version_code: str = "28"
 
 
 # Compatibility metadata, not the response constant or manufacturer key tables.
@@ -92,6 +93,7 @@ def response_secret_from_app(path: Path, spec=EXAMINED_APP):
                 not isinstance(manifest, dict)
                 or manifest.get("package_name") != spec.package
                 or manifest.get("version_name") != spec.version
+                or manifest.get("version_code") != spec.version_code
             ):
                 raise BootstrapError()
             split = _member(archive, "config.armeabi_v7a.apk", MAX_SPLIT_BYTES)
