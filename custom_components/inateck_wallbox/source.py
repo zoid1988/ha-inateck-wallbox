@@ -154,12 +154,20 @@ class LocalSource:
         """Reloading this integration is not a new charger measurement."""
         if checkpoint[0] == self.device_id:
             self._gate_was_bad, self._recover_after = checkpoint[1:3]
-            for key in ("connection", "receiver_connection", "receiver_confirmed"):
+            for key in (
+                "connection",
+                "receiver_connection",
+                "receiver_confirmed",
+                "reply_age",
+            ):
                 if key in self.mapping and (state := self.state(key)):
-                    if state.last_changed > checkpoint[3]:
+                    # State OR attribute changes can hide a fault while no
+                    # listener was installed (e.g. restored=True or wrong unit).
+                    # Identical reports alone do not change last_updated.
+                    if state.last_updated > checkpoint[3]:
                         self._recover_after = max(
-                            self._recover_after or state.last_changed,
-                            state.last_changed,
+                            self._recover_after or state.last_updated,
+                            state.last_updated,
                         )
 
     @property

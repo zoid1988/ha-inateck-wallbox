@@ -34,6 +34,17 @@ per-reading recovery, rapid disconnect/reconnect batches, reload preservation,
 and stale local data with and without explicit cloud-fallback permission. No
 failure may substitute zero, repair energy totals or enable cloud implicitly.
 See [local availability](local-availability.md) for the observation limits.
+The unload/recovery cases include reply-age state changes, temporary wrong
+units and restored attributes without a value change, as well as unchanged
+diagnostic reports that must not invent a fault.
+
+`tests_ha/test_failure_sequences.py` follows full synthetic transport lifetimes:
+live cloud data, disconnect, an empty new connection, rejection of old/retained
+replies, and recovery on a new correlated reply. It also covers session expiry
+after a working connection, cancellation during a pending Origin request,
+bounded retries followed by explicit retry, service/account failures, and six
+reloads with stable entity identity and closed old workers/listeners/timers.
+No live HA, Origin account, broker, ESP or charger is used.
 The HACS validation job also runs for public repositories. It checks catalog
 metadata and the bundled `brand/icon.png`, separately from the HA runtime tests.
 Passing it does not mean the integration is listed in the default catalog.
@@ -72,6 +83,11 @@ acquiring a runner; the pinned Intel job remains required and runs the same suit
 CI builds source/wheel distributions and runs the same self-contained checks.
 It does not flash hardware, sign into an account or execute any device command.
 The isolated CI job needs no repository secrets.
+
+`tests/test_release_identity.py` checks the imported protocol version against
+installed distribution metadata, Python project metadata and the HA manifest.
+Use a freshly installed matching package when running this check; an old
+editable environment's stale metadata is correctly reported as a mismatch.
 
 ## Replay a complete synthetic session
 

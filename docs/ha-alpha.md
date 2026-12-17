@@ -1,7 +1,7 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.6** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.7** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -39,7 +39,7 @@ Owners without a decoded receiver can use the Origin setup path instead.
 No shell login, pasted token, private developer files, compiler or phone backup
 is required. The HA folder contains its runtime, translations, license and brand
 icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.6.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.7.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 
@@ -62,10 +62,10 @@ available source. No connection is opened merely because Origin is linked.
 Selecting a local mode does not change the charger's own vendor-network traffic.
 
 Local selection follows the ESPHome entities' availability, validated units,
-non-restored state and optional BLE connection. It does not use unchanged values'
-`last_changed` as a heartbeat. The receiver must expire stale device readings;
-this adapter cannot independently detect a stalled receiver that keeps reporting
-apparently available values. Cloud availability instead uses bounded matching
+non-restored state and optional receiver/BLE/reply-age diagnostics. It does not
+use unchanged measurements' `last_changed` as a heartbeat. Without appropriate
+freshness diagnostics, apparently available frozen readings cannot be detected
+independently. Cloud availability instead uses bounded matching
 read replies and per-field expiry; broker connectivity alone is not device data.
 
 Local status retains the receiver's text; cloud status uses protocol state keys
@@ -144,6 +144,10 @@ receiver/reply-age checks, and per-reading recovery after a local outage. Old
 cached readings are not freed merely by reconnecting. Existing mappings remain
 valid; add optional diagnostics through Reconfigure. See [local availability and
 recovery](local-availability.md) for setup, timing, evidence limits and states.
+
+Alpha.7 additionally preserves the recovery barrier when reply freshness or
+diagnostic attributes changed while the integration was unloaded. See
+[the alpha.7 notes](release-notes-alpha7.md) for the concrete trigger and tests.
 
 ## Remaining work
 

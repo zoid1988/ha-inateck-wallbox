@@ -21,5 +21,8 @@
    raw values; [the setup guide](ha-alpha.md) describes the availability policy.
    Alpha.6 adds optional local receiver/reply freshness evidence and conservative
    recovery of individual measurements; see [availability](local-availability.md).
+   Alpha.7 additionally guards changes made while unloaded and verifies complete
+   cloud failure/recovery and repeated-reload sequences with synthetic transports;
+   see [release notes](release-notes-alpha7.md).
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

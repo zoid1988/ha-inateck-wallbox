@@ -79,6 +79,12 @@ while the integration was unloaded also establishes a recovery barrier. Removal 
 It is not a persistent packet journal across complete HA restarts. Restored
 upstream HA states remain unavailable until their source reports live data.
 
+Alpha.7 also checks reply-age changes and link/freshness attribute changes made
+while unloaded. For example, an invalid unit or restored-state flag can appear
+and disappear while the value itself stays unchanged. After such an unobserved
+interval, readings wait for their own reports after the latest relevant change.
+Identical diagnostic reports alone do not introduce a new recovery barrier.
+
 If the receiver suppresses unchanged reports after reconnect, a reading can
 remain unavailable until it next reports. Configure the receiver to republish
 its measurements after recovery rather than marking an old cache as fresh.

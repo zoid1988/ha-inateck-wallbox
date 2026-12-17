@@ -385,3 +385,123 @@ async def test_stale_local_data_obeys_explicit_cloud_permission(
     if not fallback:
         factory.assert_not_called()
         client.async_profile.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("value", "attributes"),
+    [
+        ("61", {"unit_of_measurement": "s"}),
+        ("61000", {"unit_of_measurement": "ms"}),
+        ("unavailable", {"unit_of_measurement": "s"}),
+        ("unknown", {"unit_of_measurement": "s"}),
+        ("nan", {"unit_of_measurement": "s"}),
+        ("-1", {"unit_of_measurement": "s"}),
+        ("0", {"unit_of_measurement": "W"}),
+        ("0", {"unit_of_measurement": "s", "restored": True}),
+    ],
+)
+async def test_queued_freshness_fault_cannot_release_pre_recovery_measurements(
+    hass, health_source, entity_registry, freezer, value, attributes
+):
+    entry = await setup_entry(hass, health_source)
+    mapping = health_source[1]
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set(mapping["reply_age"], value, attributes)
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set(mapping["power"], "2.5", {"unit_of_measurement": "kW"})
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set(mapping["reply_age"], "0", {"unit_of_measurement": "s"})
+    # Submit the fault and recovery back-to-back, without awaiting HA tasks.
+    await hass.async_block_till_done()
+    status = bridge_id(entity_registry, entry, "local_status")
+    power = bridge_id(entity_registry, entry, "power")
+    assert hass.states.get(status).state == "waiting_for_data"
+    assert hass.states.get(power).state == "unavailable"
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, "energy_problem")).state
+        == "on"
+    )
+    await republish(hass, entry, mapping, ("status",))
+    assert hass.states.get(power).state == "unavailable"
+    await republish(hass, entry, mapping, ("power",))
+    assert hass.states.get(status).state == "receiving"
+    assert hass.states.get(power).state == "2500.0"
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, "total_energy")).state
+        == "unavailable"
+    )
+    await republish(hass, entry, mapping, ("total_energy",))
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, "total_energy")).state
+        == "1.234"
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "bad_value", "bad_attributes", "good_value", "good_attributes"),
+    [
+        (
+            "reply_age",
+            "61",
+            {"unit_of_measurement": "s"},
+            "0",
+            {"unit_of_measurement": "s"},
+        ),
+        (
+            "reply_age",
+            "0",
+            {"unit_of_measurement": "W"},
+            "0",
+            {"unit_of_measurement": "s"},
+        ),
+        (
+            "reply_age",
+            "0",
+            {"unit_of_measurement": "s", "restored": True},
+            "0",
+            {"unit_of_measurement": "s"},
+        ),
+        ("receiver_confirmed", "on", {"restored": True}, "on", {}),
+    ],
+)
+async def test_freshness_failure_and_recovery_while_unloaded_require_new_reports(
+    hass,
+    health_source,
+    entity_registry,
+    freezer,
+    key,
+    bad_value,
+    bad_attributes,
+    good_value,
+    good_attributes,
+):
+    entry = await setup_entry(hass, health_source)
+    mapping = health_source[1]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set(mapping[key], bad_value, bad_attributes)
+    freezer.tick(timedelta(seconds=1))
+    hass.states.async_set(mapping[key], good_value, good_attributes)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(bridge_id(entity_registry, entry, "power")).state
+        == "unavailable"
+    )
+    await republish(hass, entry, mapping)
+    assert hass.states.get(bridge_id(entity_registry, entry, "power")).state == "1500.0"
+
+
+async def test_unchanged_health_reports_while_unloaded_do_not_invent_a_fault(
+    hass, health_source, entity_registry, freezer
+):
+    entry = await setup_entry(hass, health_source)
+    mapping = health_source[1]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    freezer.tick(timedelta(seconds=1))
+    for key in ("connection", "receiver_connection", "receiver_confirmed", "reply_age"):
+        state = hass.states.get(mapping[key])
+        hass.states.async_set(mapping[key], state.state, dict(state.attributes))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(bridge_id(entity_registry, entry, "power")).state == "1500.0"
