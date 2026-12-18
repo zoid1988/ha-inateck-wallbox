@@ -1,0 +1,233 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <vector>
+
+#include "energy_step.h"
+
+namespace inateck_receiver {
+
+enum Field : uint8_t { STATUS, POWER, VOLTAGE, CURRENT, LIMIT, TEMPERATURE,
+                       SESSION_ENERGY, TOTAL_ENERGY, DURATION, FIELD_COUNT };
+enum class Result : uint8_t { ACCEPTED, INVALID, MISSING_KEY, UNEXPECTED, DISCONNECTED };
+struct Reading { double value{0}; uint32_t seen{0}; bool valid{false}; };
+struct Key { std::array<uint8_t, 16> key{}, iv{}; bool configured{false}; };
+struct EnergyRecord { uint64_t words[5]{}; uint32_t history_incomplete{0}, reserved{0}; };
+
+// Transport-free. All AES material is supplied by the owner; no embedded tables.
+class Receiver {
+ public:
+  static constexpr uint32_t FRESH_MS = 60000;
+  static constexpr uint32_t REPLY_MS = 12000;
+  EnergyRecord energy{};
+  uint32_t accepted{0}, rejected{0}, missing_keys{0};
+  bool dirty{false};
+
+  // Boot-time checkpoint restore never restores live measurements or certifies
+  // the interval while the receiver was off. Separate namespace from old firmware.
+  void restore(const EnergyRecord &checkpoint) {
+    energy = checkpoint.words[0] == 0x494E415445434B31ULL ? checkpoint : EnergyRecord{};
+    if (energy.words[0]) { energy.history_incomplete = 1; dirty = true; }
+  }
+
+  void set_key(uint8_t id, const uint8_t *key, const uint8_t *iv) {
+    if (id > 23) return;
+    std::memcpy(keys_[id].key.data(), key, 16);
+    std::memcpy(keys_[id].iv.data(), iv, 16);
+    keys_[id].configured = true;
+  }
+  bool has_key(uint8_t id) const { return id < 24 && keys_[id].configured; }
+  void connected(bool connected) {
+    connected_ = connected;
+    pending_ = false;
+    has_reply_ = false;
+    c300_valid_ = false;
+    hint_ = 0;
+    std::memset(clock_, 0, sizeof(clock_));
+    for (auto &value : readings_) value.valid = false;
+    if (!connected && observed_energy_) { energy.history_incomplete = 1; dirty = true; }
+    observed_energy_ = false;
+  }
+  bool available(Field field, uint32_t now) const {
+    return connected_ && readings_[field].valid && uint32_t(now - readings_[field].seen) <= FRESH_MS;
+  }
+  double value(Field field) const { return readings_[field].value; }
+  bool has_reply() const { return connected_ && has_reply_; }
+  uint32_t reply_age(uint32_t now) const { return uint32_t(now - last_reply_); }
+  bool energy_problem() const { return energy.history_incomplete || (energy.words[4] >> 63); }
+  bool energy_blocked() const { return (energy.words[4] >> 63) != 0; }
+
+  // AES callback: bool(encrypt, key, mutable_iv, input, length, output).
+  // Only a fixed READ_TAGS packet is constructible here. No SET encoder exists.
+  template<typename AES>
+  std::vector<uint8_t> request(uint8_t key_id, uint8_t sequence, uint16_t nonce,
+                               uint32_t now, AES aes) {
+    if (!connected_ || !has_key(key_id) || (pending_ && uint32_t(now - sent_) <= REPLY_MS)) return {};
+    const uint8_t plain[16] = {0x52, 0xC3, 0x00, 0xC3, 0x02, 0xC2, 0x0A, 0x2A,
+                              8, 8, 8, 8, 8, 8, 8, 8};
+    uint8_t key[16], iv[16], cipher[16];
+    derive_(keys_[key_id], nonce, key, iv);
+    if (!aes(true, key, iv, plain, sizeof(plain), cipher)) return {};
+    const uint16_t crc = crc_(plain, 8);
+    std::vector<uint8_t> frame{0xA5, 23, 0x60, sequence, uint8_t(crc >> 8), uint8_t(crc),
+                              uint8_t(nonce >> 8), uint8_t(nonce), key_id};
+    frame.insert(frame.end(), cipher, cipher + 16);
+    pending_ = true; sequence_ = sequence; sent_ = now;
+    return frame;
+  }
+
+  template<typename AES>
+  Result accept(const uint8_t *frame, size_t size, uint32_t now, AES aes) {
+    if (!connected_) return Result::DISCONNECTED;
+    if (size < 25 || size > 193 || frame[0] != 0xA5 || frame[1] >= 0xC0 ||
+        frame[1] != size - 2 || (frame[2] & 0x60) != 0x60 || (frame[2] & 0x93)) return fail_();
+    size_t offset = (frame[2] & 4) ? 10 : 9;
+    if (size <= offset || (size - offset) % 16) return fail_();
+    const uint8_t key_id = frame[8];
+    if (key_id > 23) return fail_();
+    if (!has_key(key_id)) { increment_(missing_keys); return Result::MISSING_KEY; }
+    uint8_t key[16], iv[16]; std::array<uint8_t, 192> plain{};
+    derive_(keys_[key_id], uint16_t(frame[6]) << 8 | frame[7], key, iv);
+    size_t length = size - offset;
+    if (!aes(false, key, iv, frame + offset, length, plain.data())) return fail_();
+    const uint16_t expected_crc = uint16_t(frame[4]) << 8 | frame[5];
+    const uint8_t pad = plain[length - 1];
+    bool padded = pad > 0 && pad <= 16 && pad <= length;
+    if (padded) for (size_t i = length - pad; i < length; ++i) padded &= plain[i] == pad;
+    if (padded && crc_(plain.data(), length - pad) == expected_crc) length -= pad;
+    else if (crc_(plain.data(), length) != expected_crc) return fail_();
+    if (!length) return fail_();
+    size_t pos = 1;
+    uint16_t command = plain[0];
+    if (command >= 0xC0) {
+      if (length < 2) return fail_();
+      command = uint16_t(command & 0x3F) << 8 | plain[pos++];
+    }
+    if (frame[2] & 8) { if (length - pos < 4) return fail_(); pos += 4; }
+    if (command != 0x53 && command != 0x56) return Result::UNEXPECTED;
+    if (command == 0x53) {
+      if (!pending_ || sequence_ != frame[3] || uint32_t(now - sent_) > REPLY_MS) return Result::UNEXPECTED;
+      if (pos >= length || plain[pos++] != 0) return fail_();
+    }
+    Update update{};
+    if (!parse_(plain.data() + pos, length - pos, update)) return fail_();
+    if (update.has_measurement &&
+        ((update.has_work && update.work != update.measurement_state) ||
+         (!update.has_work && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&
+          c300_state_ != update.measurement_state))) return fail_();
+    // Apply only after the complete packet has passed framing, CRC and tags.
+    if (update.has_work) {
+      if (update.work == 4 && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&
+          (c300_state_ == 0 || c300_state_ == 1 || c300_state_ == 5 || c300_state_ == 6)) hint_ = now;
+      c300_state_ = update.work; c300_seen_ = now; c300_valid_ = true;
+    }
+    for (uint8_t i = 0; i < FIELD_COUNT; ++i)
+      if (update.mask & (1U << i)) readings_[i] = {update.values[i], now, true};
+    if (update.has_measurement && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS) {
+      const auto before = energy;
+      const bool new_record = energy.words[0] != 0x494E415445434B31ULL;
+      const int result = inateck_wallbox::energy_step(energy.words, clock_, update.wh,
+          update.seconds, now, update.measurement_state, hint_);
+      if ((new_record && update.wh != 0) || result == 7) energy.history_incomplete = 1;
+      if (result == 3) hint_ = 0;
+      if (result == 1 || result == 2 || result == 3 || result == 4) {
+        readings_[SESSION_ENERGY] = {energy.words[2] / 1000.0, now, true};
+        readings_[TOTAL_ENERGY] = {energy.words[1] / 1000.0, now, true};
+        observed_energy_ = true;
+      } else {
+        readings_[SESSION_ENERGY].valid = readings_[TOTAL_ENERGY].valid = false;
+      }
+      dirty |= std::memcmp(&before, &energy, sizeof(energy)) != 0;
+    }
+    if (command == 0x53) pending_ = false;
+    last_reply_ = now; has_reply_ = true; increment_(accepted);
+    return Result::ACCEPTED;
+  }
+
+ private:
+  struct Update {
+    double values[FIELD_COUNT]{};
+    uint16_t mask{0};
+    bool has_work{false}, has_measurement{false};
+    uint8_t work{0}, measurement_state{0};
+    uint32_t wh{0}, seconds{0};
+    void set(Field field, double value) { values[field] = value; mask |= 1U << field; }
+  };
+  static uint32_t be_(const uint8_t *p, size_t n) {
+    uint32_t value = 0; for (size_t i = 0; i < n; ++i) value = value << 8 | p[i]; return value;
+  }
+  static bool parse_(const uint8_t *p, size_t length, Update &u) {
+    uint16_t seen = 0;
+    size_t pos = 0;
+    while (pos < length) {
+      uint16_t tag = p[pos++];
+      if (tag >= 0xC0) { if (pos == length) return false; tag = tag << 8 | p[pos++]; }
+      size_t n = 0; uint8_t bit = 0;
+      switch (tag) {
+        case 0xC300: n = 1; bit = 0; break;
+        case 0xC302: bit = 1; break;
+        case 0xC20A: n = 2; bit = 2; break;
+        case 0x2A: n = 1; bit = 3; break;
+        case 0xC310: bit = 4; break;
+        case 0xC30A: bit = 5; break;
+        case 0xC316: bit = 6; break;
+        case 0xC20F: n = 1; bit = 7; break;
+        default: return false;
+      }
+      if (seen & (1U << bit)) return false;
+      seen |= 1U << bit;
+      if (!n) { if (pos == length || p[pos] >= 0xC0) return false; n = p[pos++]; }
+      if (n > length - pos) return false;
+      const uint8_t *v = p + pos; pos += n;
+      if (tag == 0xC300) {
+        u.work = v[0] & 127; if (u.work > 7) return false;
+        u.has_work = true; u.set(STATUS, u.work);
+      } else if (tag == 0xC302) {
+        if ((n != 14 && n != 22) || bool(v[0] & 128) != (n == 22)) return false;
+        u.measurement_state = v[0] & 127; if (u.measurement_state > 7) return false;
+        u.seconds = be_(v + 1, 3); u.wh = be_(v + (n == 14 ? 10 : 18), 4);
+        const uint32_t power = be_(v + 4, 2);
+        uint32_t voltage = be_(v + 6, 2);
+        if (n == 22) { const auto b = be_(v + 8, 2), c = be_(v + 10, 2); if (b > voltage) voltage = b; if (c > voltage) voltage = c; }
+        const uint32_t current = be_(v + (n == 14 ? 8 : 12), 2);
+        if (power > 25000 || voltage > 5000 || current > 4000 ||
+            uint64_t(u.wh) > uint64_t(u.seconds) * 25000 / 3600 + 100) return false;
+        u.has_measurement = true;
+        if (!u.has_work) u.set(STATUS, u.measurement_state);
+        u.set(POWER, power); u.set(VOLTAGE, voltage / 10.0); u.set(CURRENT, current / 100.0); u.set(DURATION, u.seconds);
+      } else if (tag == 0xC20A) { const auto amps = be_(v, 2); if (amps > 4000) return false; u.set(LIMIT, amps / 100.0); }
+      else if (tag == 0x2A) u.set(TEMPERATURE, (v[0] & 128) ? -int(v[0] & 127) : int(v[0]));
+      else if (tag == 0xC310 && (!n || n != 1U + 2U * v[0])) return false;
+      else if (tag == 0xC30A && (!n || n != 1U + 5U * v[0])) return false;
+    }
+    return u.mask != 0;
+  }
+  static uint16_t crc_(const uint8_t *data, size_t n) {
+    uint16_t crc = 0xFFFF;
+    for (size_t i = 0; i < n; ++i) { crc ^= data[i]; for (uint8_t b = 0; b < 8; ++b) crc = (crc >> 1) ^ ((crc & 1) ? 0xA001 : 0); }
+    return crc;
+  }
+  static uint8_t rol_(uint8_t value, uint8_t count) {
+    count &= 7; return uint8_t((value << count) | (value >> ((8 - count) & 7)));
+  }
+  static void derive_(const Key &base, uint16_t nonce, uint8_t *key, uint8_t *iv) {
+    const uint8_t r[2] = {uint8_t(nonce >> 8), uint8_t(nonce)}; uint8_t mask[16];
+    for (uint8_t i = 0; i < 16; ++i) mask[i] = rol_(uint8_t(r[i & 1] ^ (i * 0x5A)), i & 3) ^ r[1 - (i & 1)];
+    for (uint8_t i = 0; i < 16; ++i) {
+      key[i] = rol_(base.key[i] ^ mask[i], (mask[i] + i) & 7) ^ mask[(i + 7) & 15];
+      iv[i] = rol_(base.iv[i] ^ mask[15 - i], (mask[15 - i] + i) & 7) ^ mask[(i + 11) & 15];
+    }
+  }
+  static void increment_(uint32_t &value) { if (value != UINT32_MAX) ++value; }
+  Result fail_() { increment_(rejected); return Result::INVALID; }
+  std::array<Key, 24> keys_{};
+  std::array<Reading, FIELD_COUNT> readings_{};
+  uint32_t clock_[7]{}, hint_{0}, c300_seen_{0}, last_reply_{0}, sent_{0};
+  uint8_t c300_state_{0}, sequence_{0};
+  bool connected_{false}, pending_{false}, has_reply_{false}, c300_valid_{false}, observed_energy_{false};
+};
+}  // namespace inateck_receiver

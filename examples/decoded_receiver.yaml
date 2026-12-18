@@ -1,0 +1,117 @@
+# Development receiver for an ESP32 using ESP-IDF. Never flash over an existing
+# energy installation without reviewing backup/identity/NVS migration first.
+esphome:
+  name: inateck-wallbox-receiver
+  compile_process_limit: 1
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [inateck_wallbox_receiver]
+
+logger:
+  level: INFO
+
+api:
+  # Missing HA/API clients must not cause the default unattended reboot cycle.
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_encryption_key
+  max_connections: 2
+  listen_backlog: 1
+  max_send_queue: 4
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  reboot_timeout: 0s
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+esp32_ble:
+  max_connections: 1
+  max_notifications: 1
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+
+ble_client:
+  - mac_address: !secret wallbox_mac
+    id: wallbox
+    auto_connect: true
+    on_connect:
+      - lambda: id(receiver).connected(true);
+    on_disconnect:
+      - lambda: id(receiver).connected(false);
+      - script.stop: read_wallbox
+
+inateck_wallbox_receiver:
+  id: receiver
+  # No bundled keys. Configure the key slot(s) legitimately available to you.
+  # Their acquisition and future HA-GUI provisioning are separate work.
+  # poll_key_slot: 0
+  # keys:
+  #   - slot: 0
+  #     key: !secret wallbox_read_key
+  #     iv: !secret wallbox_read_iv
+  keys: []
+
+# Raw bytes remain internal and are dropped after parsing, not sent to HA.
+text_sensor:
+  - platform: ble_client
+    ble_client_id: wallbox
+    id: wallbox_notifications
+    internal: true
+    service_uuid: FFE0
+    characteristic_uuid: FFE1
+    notify: true
+    update_interval: never
+    filters:
+      - lambda: |-
+          if (!x.empty())
+            id(receiver).receive(reinterpret_cast<const uint8_t *>(x.data()), x.size());
+          return {};
+
+script:
+  - id: read_wallbox
+    mode: single
+    parameters:
+      ticket: uint32_t
+    then:
+      - if:
+          condition:
+            lambda: return ticket != 0 && !id(receiver).poll_frame(ticket).empty();
+          then:
+            # Only fixed READ_TAGS, no charging/current/pairing/reset command.
+            - ble_client.ble_write:
+                id: wallbox
+                service_uuid: FFE0
+                characteristic_uuid: FFE1
+                value: !lambda return id(receiver).poll_frame(ticket);
+            - lambda: id(receiver).finish_poll(ticket);
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: return id(receiver).needs_recovery();
+          then:
+            - script.stop: read_wallbox
+            - ble_client.disconnect: wallbox
+      - if:
+          condition:
+            lambda: return id(receiver).can_poll();
+          then:
+            - script.execute:
+                id: read_wallbox
+                ticket: !lambda return id(receiver).start_poll();

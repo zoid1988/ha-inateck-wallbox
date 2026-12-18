@@ -15,7 +15,11 @@ wallbox status and power entities; other readings are optional.
 `examples/ble_receiver.yaml` only receives FFE1 bytes as hex. It does not create
 decoded status/power sensors, acquire keys or provide the complete receiver
 firmware used in private development. The integration does not flash an ESP.
-Owners without a decoded receiver can use the Origin setup path instead.
+The new [decoded receiver prototype](decoded-receiver.md) adds a separate public
+external component and example with these entities. It needs owner-supplied key
+slots; automatic provisioning from the HA Origin flow and physical BLE acceptance
+are still pending. Owners without usable keys/receiver can use the Origin setup
+path instead.
 
 ## Install
 
@@ -36,8 +40,9 @@ Owners without a decoded receiver can use the Origin setup path instead.
    local preferred and cloud fallback off. Use the entry's **Options** to link an
    Origin account to an existing local charger or choose its data mode.
 
-No shell login, pasted token, private developer files, compiler or phone backup
-is required. The HA folder contains its runtime, translations, license and brand
+Installing the HA integration requires no shell login, pasted token, private
+developer files, compiler or phone backup. Building the separate experimental
+ESP receiver does require ESPHome and owner-supplied keys. The HA folder contains its runtime, translations, license and brand
 icons. Developers can build the same folder as a local review archive with
 `python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.8.zip`.
 No tagged release asset is published yet. Public source visibility and passing

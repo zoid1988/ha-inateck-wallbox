@@ -1,0 +1,26 @@
+name: ESPHome decoded receiver
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: .github/workflows/receiver.yml
+      - name: Install pinned ESPHome
+        run: python -m pip install 'esphome==2026.12.0'
+      - name: Check public source tree
+        run: python tools/check_public_tree.py
+      - name: Validate schemas and compile with synthetic secrets
+        run: python tools/check_receiver_config.py --compile

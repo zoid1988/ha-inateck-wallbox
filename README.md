@@ -24,7 +24,7 @@ release and is not included in the HACS/Marketplace default catalog.
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
-| Ready-to-flash, fully decoded ESPHome receiver firmware | Not included. The YAML example only displays notification bytes. |
+| Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Owner-supplied keys required; GUI provisioning and live BLE acceptance remain open. |
 
 **Start with [the HA installation and setup guide](docs/ha-alpha.md).** Download
 this repository's source archive or clone it, copy
@@ -32,7 +32,9 @@ this repository's source archive or clone it, copy
 and add **Inateck Wallbox** under Devices & services. Choose local ESPHome or
 Origin cloud; no receiver is required for cloud setup. Python development tools
 and the protocol package are not needed on HA. Local setup requires an existing
-receiver with decoded status/power entities; the raw-hex YAML alone is insufficient.
+receiver with decoded status/power entities. The new [public receiver prototype](docs/decoded-receiver.md)
+supplies those entities once usable keys are configured; the raw-hex YAML alone
+is insufficient.
 
 Origin setup/linking validates the account and selected wallbox. On first
 use, HA asks permission to download about 52 MB of pinned Origin app data from
@@ -135,12 +137,14 @@ assert packet.command == 0x52
 
 <!-- ha-marketplace:exclude-end -->
 
-The example ESPHome configuration subscribes to notifications only. It has no
-charge-control automation. Supply your own local `secrets.yaml`; the tracked
-example contains placeholders. It is not a decoded receiver implementation and
-does not provision device keys. The separate HA Origin sign-in flow retrieves
-network material for its optional cloud observer; it does not flash or provision
-the example ESP.
+Two separate ESPHome examples are available. `examples/ble_receiver.yaml` only
+shows notification bytes as hex. The new `examples/decoded_receiver.yaml` uses
+the public external component to decode status, power, voltage, current,
+temperature and energy, with fixed read-only polls. It requires owner-supplied
+key slots in local secrets; no manufacturer tables are bundled. See the
+[receiver guide](docs/decoded-receiver.md) for setup, validation and limitations.
+The HA Origin sign-in flow does not yet provision this receiver. There is no
+ready-to-flash consumer firmware or charging-control automation in either example.
 
 ## Known limits
 

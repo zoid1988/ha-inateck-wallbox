@@ -246,3 +246,13 @@ cloud closure while local works, unavailable/deleted local sources, unlink and
 unload cleanup. Local energy identities/values are preserved; cloud raw session
 energy never becomes an accumulating total. These synthetic tests do not claim
 independent heartbeat proof for an arbitrary ESP receiver.
+
+## Public decoded receiver prototype
+
+The [receiver guide](decoded-receiver.md) describes the separate external
+component, native C++ receiver tests and `tools/check_receiver_config.py`.
+The latter uses ESPHome 2026.12.0 with temporary synthetic secrets for positive
+and negative schema cases, and can compile a classic ESP32 build with `--compile`.
+The new CI receiver job runs both checks without device access or upload.
+These checks do not prove BLE delivery, partition compatibility of an existing
+ESP, physical reconnection, real meter accuracy or flash checkpoint durability.

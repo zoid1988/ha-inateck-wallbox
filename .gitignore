@@ -35,6 +35,7 @@ htmlcov/
 build/
 dist/
 .DS_Store
+.esphome/
 
 # HA test runtime always belongs in temporary folders.
 tests_ha/testing_config/
