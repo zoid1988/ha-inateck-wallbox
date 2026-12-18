@@ -1,0 +1,75 @@
+# Rehearse installation, upgrade and rollback without hardware
+
+`tools/check_ha_upgrade.py` runs three independent Python/HA-fixture processes:
+baseline installation, candidate installation with its saved state, and the
+baseline again using the candidate's saved state. Each imports only its extracted
+component ZIP. It does not modify running HA, execute firmware, contact an
+account or require a receiver/charger.
+
+Use the existing [HA test environment](testing.md#ha-component-tests). Supply
+trusted project archives: their Python code is deliberately loaded. This is a
+compatibility check, not a sandbox for unknown code.
+
+```sh
+python tools/check_ha_upgrade.py \
+  --baseline previous-release.zip \
+  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.8.zip \
+  --report rehearsal.json
+```
+
+Archives must use this project's `custom_components/inateck_wallbox/` layout.
+Both are structurally checked before any stage starts. Outside paths, aliases,
+symlinks, duplicate files, unexpected file types and oversized archives are
+rejected. Installs and intermediate saved states are temporary. The optional
+report contains versions, hashes and fixed check results, not raw snapshots.
+
+## Saved state and scenarios
+
+Synthetic HA storage uses the real Store encoding. The next process loads config
+entries with HA's native deserializer and loads native device/entity registries
+from those envelopes. No registry objects survive in memory between processes.
+
+Two configurations run in each stage:
+
+- **Local preferred, linked account, fallback off:** preserve entry data, options,
+  source bindings, registry/entity/device identities, custom names, a renamed
+  derived entity and a disabled optional entity. Confirm power/session/total
+  values, measurement units/classes and the energy-quality warning. Restored
+  readings initially stay unavailable; fresh reports and the normal 10-second
+  recovery debounce are required. No account or broker client may start.
+- **Cloud-only without a bootstrap cache:** preserve the linked synthetic session,
+  mode, identities and custom name without an ESP source. Setup waits for
+  bootstrap material, missing power stays unavailable, and no local energy
+  total or accumulating statistics class is invented. No real login, download
+  or broker request occurs.
+
+Baseline identities must remain through candidate and rollback. A new diagnostic
+may disappear when the old component is restored; existing primary entities
+must keep their identities.
+
+## CI cold-process check
+
+With no archive arguments the tool reads the current manifest and uses its
+already-built ZIP for all three processes:
+
+```sh
+python tools/build_ha_alpha.py
+python tools/check_ha_upgrade.py
+```
+
+The report then says `version_change: false`. This verifies saved-state restart
+behavior, not compatibility with an older release. HA CI runs this mode after
+integration tests. Release review should also supply the actual previous ZIP.
+Separate runs against HA 2026.12.0 and 2026.12.2 keep the core version fixed
+within each baseline/candidate/rollback sequence.
+
+## Limits
+
+This exercises actual component archives and HA storage readers in isolated
+fixtures. It is not a full HA OS boot, backup restore, HACS update or browser GUI
+test. The cloud-only case deliberately lacks bootstrap material; live Origin
+telemetry and session validity are separate checks. Source readings are synthetic,
+so preserved energy numbers do not validate metering accuracy or NVS writes.
+Recorder/statistics database contents are not loaded or migrated by this test.
+Keep the documented full HA backup and component rollback procedure for real
+updates. Success does not resolve an ESP or BLE hardware fault.

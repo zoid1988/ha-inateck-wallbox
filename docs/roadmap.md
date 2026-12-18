@@ -29,3 +29,6 @@
    by the observed mirror refusal; see [bootstrap notes](release-notes-alpha8.md).
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.
+   A [cold-process upgrade/rollback rehearsal](upgrade-rehearsal.md) now checks
+   saved config entries, device/entity identities and local/cloud-only scenarios
+   using actual trusted archives, without hardware or a real account.

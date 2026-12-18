@@ -107,6 +107,9 @@ Back up HA and the old component folder, replace the complete component folder,
 then restart HA. Do not mix versions. Restore the old folder and restart to roll
 back; keep a full HA backup for restoring entry/storage state if needed. Do not
 edit `.storage` manually. No firmware or charger setting is changed by installation.
+For developer checks of actual ZIPs across isolated HA processes and saved
+synthetic registries, see [upgrade rehearsal](upgrade-rehearsal.md). It supplements
+the backup procedure; it does not restore or inspect a real Recorder database.
 
 Earlier local entries retain their mode, entity IDs, mappings, quality warnings,
 Origin session and explicitly chosen diagnostic observer setting. Nothing opts

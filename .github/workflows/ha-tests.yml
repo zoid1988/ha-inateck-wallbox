@@ -24,6 +24,10 @@ jobs:
         run: python -m pip install "pytest-homeassistant==${{ matrix.ha_version }}" "aiomqtt==2.5.0"
       - name: Check HA integration in isolation
         run: python -m pytest -c pytest-ha.ini
+      - name: Build the component archive
+        run: python tools/build_ha_alpha.py
+      - name: Rehearse cold processes with saved synthetic storage
+        run: python tools/check_ha_upgrade.py --report "${{ runner.temp }}/inateck-storage-rehearsal.json"
   hassfest:
     runs-on: ubuntu-latest
     steps:

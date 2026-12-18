@@ -27,6 +27,10 @@ stable source bindings, live/offline/rapid renames and deletion/name reuse.
 Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
+The CI job also builds the HA ZIP and exercises three cold processes with saved
+synthetic storage. [Upgrade rehearsal](upgrade-rehearsal.md) describes the two
+scenarios and how to test actual older/current archives. With one current ZIP
+the CI check establishes restart behavior, not an older-version rollback claim.
 
 `tests_ha/test_local_availability.py` exercises optional receiver/reply-age
 diagnostics, frozen age sources, unchanged reports, invalid and future ages,
