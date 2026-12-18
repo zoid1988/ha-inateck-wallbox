@@ -21,7 +21,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ha-test.txt
       - name: Install official HA test environment
-        run: python -m pip install "pytest-homeassistant==${{ matrix.ha_version }}" "aiomqtt==2.5.0"
+        run: python -m pip install "pytest-homeassistant==${{ matrix.ha_version }}" "aiomqtt==2.5.0" "aioesphomeapi==46.30.0"
       - name: Check HA integration in isolation
         run: python -m pytest -c pytest-ha.ini
       - name: Build the component archive

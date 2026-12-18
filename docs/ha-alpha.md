@@ -1,7 +1,7 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.8** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.9** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -17,8 +17,9 @@ decoded status/power sensors, acquire keys or provide the complete receiver
 firmware used in private development. The integration does not flash an ESP.
 The new [decoded receiver prototype](decoded-receiver.md) adds a separate public
 external component and example with these entities. It needs owner-supplied key
-slots; automatic provisioning from the HA Origin flow and physical BLE acceptance
-are still pending. Owners without usable keys/receiver can use the Origin setup
+slots; alpha.9 adds explicit GUI transfer of account network keys to compatible
+firmware. Physical BLE acceptance and whether these slots alone suffice for
+first setup remain pending. See [receiver provisioning](receiver-provisioning.md). Owners without usable keys/receiver can use the Origin setup
 path instead.
 
 ## Install
@@ -42,9 +43,10 @@ path instead.
 
 Installing the HA integration requires no shell login, pasted token, private
 developer files, compiler or phone backup. Building the separate experimental
-ESP receiver does require ESPHome and owner-supplied keys. The HA folder contains its runtime, translations, license and brand
-icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.8.zip`.
+ESP receiver does require ESPHome; compatible firmware can receive account
+network keys through the explicit GUI step. The HA folder contains its runtime,
+translations, license and brand icons. Developers can build the same folder as a local review archive with
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.9.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 
@@ -161,9 +163,14 @@ Alpha.8 pins the bootstrap download to the examined Android build and fixes
 temporary-file ownership when setup is cancelled. See [the alpha.8 notes](release-notes-alpha8.md)
 for the tested behavior and the remaining mirror-availability limitation.
 
+Alpha.9 adds explicit GUI transfer/erase of Origin network keys to the public
+receiver via the existing encrypted ESPHome connection. It does not enable
+charging controls, opt into cloud fallback or migrate firmware energy records.
+See [receiver setup and limits](receiver-provisioning.md).
+
 ## Remaining work
 
-A complete decoded ESP receiver provisioning path, stable vendor-bootstrap
+Live acceptance of the receiver/provisioning path, stable vendor-bootstrap
 distribution, longer reliability observation and a reviewed release remain open.
 The general integration exposes no current selector, charge start/stop buttons
 or write services. Firmware command feedback and energy behavior still need the

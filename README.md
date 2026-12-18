@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.8
+## Home Assistant alpha — 0.1.0-alpha.9
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -18,13 +18,14 @@ release and is not included in the HACS/Marketplace default catalog.
 | Feature | Available now |
 | --- | --- |
 | Existing ESPHome wallbox values | Yes, selected in the HA setup UI; local data stays primary. |
+| ESP key setup in HA | Explicit transfer/erase of Origin network slots to a compatible encrypted receiver; [guide](docs/receiver-provisioning.md). |
 | Origin login in HA | Yes, through integration Options; no shell login or phone backup. |
 | Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
 | Setup without an ESPHome receiver | Yes, sign in to Origin and select the charger in HA. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
-| Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Owner-supplied keys required; GUI provisioning and live BLE acceptance remain open. |
+| Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
 **Start with [the HA installation and setup guide](docs/ha-alpha.md).** Download
 this repository's source archive or clone it, copy
@@ -143,7 +144,9 @@ the public external component to decode status, power, voltage, current,
 temperature and energy, with fixed read-only polls. It requires owner-supplied
 key slots in local secrets; no manufacturer tables are bundled. See the
 [receiver guide](docs/decoded-receiver.md) for setup, validation and limitations.
-The HA Origin sign-in flow does not yet provision this receiver. There is no
+After Origin linking, the separate [receiver setup action](docs/receiver-provisioning.md)
+can transfer account network keys to compatible firmware. No manual YAML key entry
+is required for that path. Manufacturer slots are not supplied. There is no
 ready-to-flash consumer firmware or charging-control automation in either example.
 
 ## Known limits

@@ -4,7 +4,8 @@ import re
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import binary_sensor, sensor, text_sensor
+import esphome.final_validate as fv
+from esphome.components import binary_sensor, ble_client, sensor, text_sensor
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["esp32"]
@@ -58,6 +59,8 @@ NUMBERS = {
     "duration": (8, "Inateck Wallbox Sitzungsdauer", "s", "duration", "measurement"),
 }
 schema = {
+    cv.Required("mac_address"): cv.mac_address,
+    cv.Required("ble_client_id"): cv.use_id(ble_client.BLEClient),
     cv.GenerateID(): cv.declare_id(ReceiverComponent),
     cv.Optional("keys", default=[]): cv.ensure_list(
         {
@@ -106,9 +109,23 @@ CONFIG_SCHEMA = cv.All(
 )
 
 
+def final_validate(config):
+    api = fv.full_config.get().get("api", {})
+    if not api.get("encryption", {}).get("key"):
+        raise cv.Invalid("Receiver provisioning requires encrypted native API")
+    client = fv.get_declaring_config(config["ble_client_id"])
+    if str(client["mac_address"]) != str(config["mac_address"]):
+        raise cv.Invalid("Provisioning target must match the bound BLE client MAC")
+    return config
+
+
+FINAL_VALIDATE_SCHEMA = final_validate
+
+
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
+    cg.add(var.set_target_mac(str(config["mac_address"]).replace(":", "").lower()))
     cg.add(var.set_poll_key_slot(config["poll_key_slot"]))
     for row in config["keys"]:
         cg.add(var.add_key(row["slot"], row["key"], row["iv"]))

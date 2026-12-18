@@ -252,6 +252,11 @@ async def test_saved_installation_survives_package_transition(
                 "backend": "esphome",
                 "source_device_id": device.id,
                 "entities": mapping,
+                "receiver_binding": {
+                    "source_device": device.id,
+                    "wallbox_mac": "000000000001",
+                    "schema": 1,
+                },
                 "origin": {
                     "token": "synthetic-transition-session",
                     "user_id": "synthetic-user",
@@ -315,6 +320,11 @@ async def test_saved_installation_survives_package_transition(
             "cloud_fallback": False,
         }
         assert entry.data["origin"]["token"] == "synthetic-transition-session"
+        assert entry.data["receiver_binding"] == {
+            "source_device": entry.data["source_device_id"],
+            "wallbox_mac": "000000000001",
+            "schema": 1,
+        }
         expected = saved["expected"] if saved else fields
         metadata = {
             key: {
@@ -346,6 +356,7 @@ async def test_saved_installation_survives_package_transition(
                 "measurement_metadata_preserved": True,
                 "customization_preserved": True,
                 "cloud_not_opened": True,
+                "receiver_binding_preserved": True,
                 "restored_values_rejected": bool(saved),
             },
             scenario,

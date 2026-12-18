@@ -35,15 +35,15 @@ for each key and IV. Configure only material legitimately available to you.
 `poll_key_slot` must select a configured slot if the list is not empty. Incoming
 packets select their own slot; receiving another slot needs its material too.
 
-With `keys: []`, the firmware compiles, exposes diagnostics and reports
-`keys_required`; it sends no protocol polls. This is not a successful live
+Before GUI provisioning, with `keys: []` and no saved NVS slots, the firmware
+compiles, exposes diagnostics and reports `keys_required`; it sends no polls. This is not a successful live
 measurement setup. The synthetic keys used by tests cannot operate a charger.
 
-The HA Origin account flow currently provisions its own cloud client only. It
-**does not transfer keys to this ESP**. Whether account-derived slots alone are
-sufficient for a fresh local BLE setup still needs a real-device test. The next
-project step is a reviewed GUI provisioning path, not asking ordinary users to
-extract app tables or paste credentials into source code.
+The HA Origin login retains the session for its cloud client. Alpha.9 adds a
+separate **Options → ESP · transfer Origin keys** action, which transfers fresh
+account network slots to a compatible receiver over its encrypted native API.
+See [receiver setup](receiver-provisioning.md). It does not obtain manufacturer
+slots or prove that account slots alone suffice for first BLE setup.
 
 ## Local development setup
 
@@ -55,7 +55,9 @@ extract app tables or paste credentials into source code.
 3. Create an untracked `examples/secrets.yaml` with your own WiFi SSID/password,
    API encryption key, OTA password and wallbox MAC, using the secret names in
    the example. If usable key/IV slots are available, replace `keys: []` with the
-   commented `!secret` configuration and set the matching `poll_key_slot`.
+   commented `!secret` configuration and set the matching `poll_key_slot`. For
+   GUI provisioning, keep `keys: []`. The same wallbox MAC must be used for the
+   component and its declared `ble_client_id`; validation checks that binding.
 4. In an isolated ESPHome 2026.12.0 environment, run:
 
    ```sh
@@ -142,7 +144,7 @@ python tools/check_receiver_config.py --compile
 ```
 
 The tool creates temporary synthetic secrets only, accepts valid/no-key configs,
-rejects bad/duplicate/missing slots and the wrong framework, and optionally
+rejects bad/duplicate/missing slots the wrong framework, a mismatched BLE target and an unencrypted API, and optionally
 compiles. It never uploads, opens device logs or accesses an account. Compilation
 may download the ESPHome platform/toolchain; it is not an offline dependency
 installation. CI includes the same synthetic schema/build job; local success does
@@ -150,7 +152,8 @@ not imply a GitHub-hosted run has completed.
 
 ## Still pending
 
-GUI key provisioning, first BLE subscriptions/read replies on hardware, radio and
+GUI provisioning is implemented and synthetically tested in alpha.9, with live
+acceptance still pending. First BLE subscriptions/read replies on hardware, radio and
 HA reconnect behavior, long-duration resource observation, persisted energy under
 real power loss and any migration from old firmware. A later supervised vehicle
 test must confirm measurements/energy under load. This prototype introduces no

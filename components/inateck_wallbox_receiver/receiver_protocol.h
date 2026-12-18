@@ -40,6 +40,7 @@ class Receiver {
     std::memcpy(keys_[id].iv.data(), iv, 16);
     keys_[id].configured = true;
   }
+  void clear_network_keys() { for (uint8_t id = 16; id < 24; ++id) keys_[id] = {}; }
   bool has_key(uint8_t id) const { return id < 24 && keys_[id].configured; }
   void connected(bool connected) {
     connected_ = connected;

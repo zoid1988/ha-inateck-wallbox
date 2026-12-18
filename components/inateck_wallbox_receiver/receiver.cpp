@@ -5,6 +5,7 @@
 #include "aes/esp_aes.h"
 #include "aes_cbc_probe.h"
 #include <cmath>
+#include "nvs.h"
 
 namespace esphome::inateck_wallbox_receiver {
 static const char *const TAG = "inateck_receiver";
@@ -30,7 +31,56 @@ void ReceiverComponent::setup() {
         return aes_(encrypt, key, iv, input, 16, output);
       });
   if (!aes_ok_) mark_failed();
+  if (!inateck_receiver::decode_hex(target_mac_, target_bytes_, 6)) {
+    mark_failed();
+    aes_ok_ = false;
+  }
+  nvs_handle_t handle;
+  const auto opened = nvs_open("inateck_keys", NVS_READONLY, &handle);
+  if (opened == ESP_OK) {
+    inateck_receiver::Credentials stored{};
+    size_t size = sizeof(stored);
+    const auto loaded = nvs_get_blob(handle, "v1", &stored, &size);
+    nvs_close(handle);
+    if (loaded == ESP_OK && size == sizeof(stored) &&
+        inateck_receiver::valid_credentials(stored, target_bytes_)) {
+      credentials_ = stored;
+      apply_credentials_();
+    } else if (loaded != ESP_ERR_NVS_NOT_FOUND) credentials_storage_error_ = true;
+  } else if (opened != ESP_ERR_NVS_NOT_FOUND) credentials_storage_error_ = true;
   publish_();
+}
+
+void ReceiverComponent::apply_credentials_() {
+  receiver_.clear_network_keys();
+  for (uint8_t i = 0; i < 8; ++i)
+    if (credentials_.mask & (1U << i))
+      receiver_.set_key(16+i, credentials_.material[i], credentials_.material[i]+16);
+  poll_key_ = credentials_.mask ? credentials_.poll : configured_poll_key_;
+}
+bool ReceiverComponent::persist_credentials_(const inateck_receiver::Credentials &record) {
+  nvs_handle_t handle;
+  if (nvs_open("inateck_keys", NVS_READWRITE, &handle) != ESP_OK) return false;
+  auto result = nvs_set_blob(handle, "v1", &record, sizeof(record));
+  if (result == ESP_OK) result = nvs_commit(handle);
+  nvs_close(handle);
+  return result == ESP_OK;
+}
+const char *ReceiverComponent::provision(const std::string &operation, const std::string &transaction,
+                                       const std::string &target, const std::string &material) {
+  const auto result = inateck_receiver::provision(credentials_, target_bytes_, operation,
+      transaction, target, material, gate_.busy(),
+      [this](const inateck_receiver::Credentials &record) { return persist_credentials_(record); });
+  if (!std::strcmp(result, "stored") || !std::strcmp(result, "erased")) {
+    apply_credentials_();
+    credentials_storage_error_ = false;
+    receiver_.connected(false); connected_ = false; gate_.disconnected();
+    pending_frame_.clear(); ticket_ = 0; missing_material_ = false;
+    credentials_changed_ = true;
+    publish_();
+  } else if (!std::strcmp(result, "storage_error")) credentials_storage_error_ = true;
+  if (!std::strcmp(result, "inspected") && credentials_storage_error_) return "storage_error";
+  return result;
 }
 
 void ReceiverComponent::dump_config() {
@@ -60,7 +110,7 @@ void ReceiverComponent::connected(bool value) {
 
 bool ReceiverComponent::can_poll() const {
   const uint32_t now = millis();
-  return aes_ok_ && connected_ && receiver_.has_key(poll_key_) &&
+  return aes_ok_ && !credentials_storage_error_ && connected_ && receiver_.has_key(poll_key_) &&
          !gate_.busy() && !gate_.quarantined() && uint32_t(now - connected_at_) >= 3000 &&
          (!polled_ || uint32_t(now - last_poll_) >= 20000);
 }
@@ -85,12 +135,14 @@ void ReceiverComponent::finish_poll(uint32_t ticket) {
 }
 bool ReceiverComponent::needs_recovery() {
   gate_.expire(millis());
-  const bool needed = gate_.take_recovery_request();
-  if (needed) { receiver_.connected(false); pending_frame_.clear(); publish_(); }
+  const bool timed_out = gate_.take_recovery_request();
+  const bool needed = timed_out || credentials_changed_;
+  credentials_changed_ = false;
+  if (needed) { connected_ = false; receiver_.connected(false); pending_frame_.clear(); publish_(); }
   return needed;
 }
 void ReceiverComponent::receive(const uint8_t *data, size_t size) {
-  if (!aes_ok_ || gate_.quarantined()) return;
+  if (!aes_ok_ || credentials_storage_error_ || gate_.quarantined()) return;
   const auto result = receiver_.accept(data, size, millis(), aes_);
   if (result == inateck_receiver::Result::MISSING_KEY) missing_material_ = true;
   if (result == inateck_receiver::Result::ACCEPTED) { missing_material_ = false; gate_.valid_frame(millis()); }
@@ -109,7 +161,7 @@ void ReceiverComponent::publish_() {
   if (energy_problem_ && recorded) energy_problem_->publish_state(receiver_.energy_problem());
   if (energy_status_) energy_status_->publish_state(!recorded ? "waiting_for_energy" : receiver_.energy_blocked() ? "uncertain_jump" : receiver_.energy_problem() ? "history_incomplete" : "observed_progress_only");
   if (receiver_status_) receiver_status_->publish_state(!aes_ok_ ? "aes_error" :
-    !receiver_.has_key(poll_key_) ? "keys_required" : missing_material_ ? "missing_decryption_key" : gate_.quarantined() ? "write_timeout" :
+    credentials_storage_error_ ? "credential_storage_error" : !receiver_.has_key(poll_key_) ? "keys_required" : missing_material_ ? "missing_decryption_key" : gate_.quarantined() ? "write_timeout" :
     !connected_ ? "disconnected" : !receiver_.has_reply() ? "waiting_for_data" :
     receiver_.reply_age(now) > inateck_receiver::Receiver::FRESH_MS ? "stale" : "receiving");
   last_publish_ = now;

@@ -12,7 +12,7 @@
       },
       "entities": {
         "title": "Assign wallbox readings",
-        "description": "Select existing entities of this ESPHome device. The integration only observes values and sends no device commands.",
+        "description": "Select existing entities of this ESPHome device. Charger readings are observed; the separate receiver setup in Options can transfer explicitly confirmed network keys.",
         "data": {
           "status": "Status",
           "power": "Power",
@@ -242,7 +242,9 @@
           "origin_login": "Sign in / sign in again",
           "origin_remove": "Remove Origin account link",
           "cloud_readings": "Cloud live readings",
-          "data_source": "Choose data source"
+          "data_source": "Choose data source",
+          "receiver_setup": "ESP · transfer Origin keys",
+          "receiver_remove": "ESP · erase Origin keys"
         }
       },
       "origin_prepare": {
@@ -289,6 +291,23 @@
           "data_mode": "Mode",
           "cloud_fallback": "Allow cloud fallback during local loss"
         }
+      },
+      "receiver_setup": {
+        "title": "Set up local receiver",
+        "description": "Transfers the linked Origin charger’s network keys over the encrypted ESPHome connection and stores them on the assigned ESP. Briefly disconnects Bluetooth; sends no charging command. Storage confirmation does not confirm BLE reception.",
+        "data": {
+          "confirm": "Transfer keys to this receiver"
+        }
+      },
+      "receiver_remove": {
+        "title": "Erase Origin keys from ESP",
+        "description": "Erases transferred Origin network keys on the selected ESP. HA sign-in, manually configured keys and energy totals remain.",
+        "data": {
+          "confirm": "Confirm erasure"
+        }
+      },
+      "receiver_transfer": {
+        "title": "Configure receiver"
       }
     },
     "error": {
@@ -306,15 +325,29 @@
       "invalid_device": "Select one of the listed wallboxes.",
       "confirm_device": "Confirm that this is the same local wallbox.",
       "origin_required": "Link the Origin account first.",
-      "invalid_mode": "Select one of the offered modes."
+      "invalid_mode": "Select one of the offered modes.",
+      "receiver_consent": "Confirm the requested transfer or erasure.",
+      "receiver_unavailable": "The assigned ESPHome receiver is disconnected or cannot be identified uniquely.",
+      "receiver_encryption": "The ESP requires an active encrypted ESPHome API connection.",
+      "receiver_unsupported": "This firmware does not support confirmed credential provisioning yet.",
+      "receiver_identity": "The charger or receiver does not match the saved binding.",
+      "receiver_material": "Origin supplied no usable network keys for this charger.",
+      "receiver_storage": "The ESP could not confirm credential storage. Check the receiver.",
+      "receiver_busy": "The receiver is busy. Retry explicitly later.",
+      "receiver_login": "Renew this charger’s Origin sign-in first.",
+      "receiver_timeout": "No timely confirmation. The ESP may already have changed after dispatch; no automatic retry.",
+      "receiver_response": "No valid storage confirmation. The ESP may already have changed after dispatch; check the receiver."
     },
     "progress": {
-      "download_app": "Downloading and verifying Origin app data …"
+      "download_app": "Downloading and verifying Origin app data …",
+      "receiver_transfer": "Checking binding and storage …"
     },
     "abort": {
       "origin_not_configured": "Link your Origin account first.",
       "already_configured": "This charger or receiver is already configured.",
-      "source_missing": "No local ESPHome receiver is configured."
+      "source_missing": "The configured ESPHome device was not found.",
+      "receiver_provisioned": "Origin network keys stored on the ESP. BLE reception still needs verification.",
+      "receiver_erased": "Transferred Origin network keys erased on the ESP."
     }
   },
   "selector": {

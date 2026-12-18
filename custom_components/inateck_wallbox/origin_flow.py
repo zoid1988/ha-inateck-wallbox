@@ -1,5 +1,6 @@
 """HA-only account linking/re-authentication; existing local data stays independent."""
 
+import asyncio
 from datetime import UTC, datetime
 
 import probatio as p
@@ -9,6 +10,7 @@ from homeassistant.helpers import selector
 
 from ._protocol.bootstrap import BootstrapError
 from ._protocol.origin import OriginError, OriginProblem
+from ._protocol.receiver_setup import ReceiverSetupError
 from .cloud import CLOUD_ENABLED
 from .const import (
     BACKEND_ORIGIN,
@@ -29,6 +31,7 @@ from .origin_account import (
     make_origin_client,
 )
 from .policy import data_mode
+from .receiver_setup import BINDING, async_receiver_setup
 
 CONF_ORIGIN = "origin"
 
@@ -277,11 +280,103 @@ class OriginOptionsFlow(OriginSteps, OptionsFlow):
         choices = ["origin_login"]
         if self.config_entry.data.get(CONF_SOURCE_DEVICE):
             choices.insert(0, "data_source")
+            choices.append("receiver_setup")
+            if self.config_entry.data.get(CONF_ORIGIN) or self.config_entry.data.get(
+                BINDING
+            ):
+                choices.append("receiver_remove")
         if self.config_entry.data.get(CONF_ORIGIN):
             choices.append("origin_remove")
             if data_mode(self.config_entry) == MODE_LOCAL:
                 choices.append("cloud_readings")
         return self.async_show_menu(step_id="init", menu_options=choices)
+
+    _receiver_task = None
+    _receiver_operation = "install"
+    _receiver_error = None
+
+    async def async_step_receiver_setup(self, user_input=None):
+        return await self._receiver_form("install", user_input)
+
+    async def async_step_receiver_remove(self, user_input=None):
+        return await self._receiver_form("erase", user_input)
+
+    async def _receiver_form(self, operation, user_input):
+        step = "receiver_setup" if operation == "install" else "receiver_remove"
+        errors = {}
+        if self._receiver_error:
+            errors["base"] = self._receiver_error
+            self._receiver_error = None
+            user_input = None  # Progress completion must not auto-retry a write.
+        if not self.config_entry.data.get(CONF_SOURCE_DEVICE):
+            return self.async_abort(reason="source_missing")
+        if operation == "install" and not self.config_entry.data.get(CONF_ORIGIN):
+            errors["base"] = "origin_required"
+        elif user_input is not None:
+            if not user_input.get("confirm"):
+                errors["base"] = "receiver_consent"
+            else:
+                self._receiver_operation = operation
+                self._receiver_task = self.hass.async_create_task(
+                    async_receiver_setup(self.hass, self.config_entry, operation)
+                )
+                return await self.async_step_receiver_transfer()
+        return self.async_show_form(
+            step_id=step,
+            errors=errors,
+            data_schema=p.Schema(
+                {p.Required("confirm", default=False): selector.BooleanSelector()}
+            ),
+        )
+
+    async def async_step_receiver_transfer(self, user_input=None):
+        task = self._receiver_task
+        if task is None:
+            return await self._receiver_form(self._receiver_operation, None)
+        if not task.done():
+            return self.async_show_progress(
+                step_id="receiver_transfer",
+                progress_action="receiver_transfer",
+                progress_task=task,
+            )
+        try:
+            task.result()
+        except asyncio.CancelledError:
+            raise
+        except ReceiverSetupError as error:
+            self._receiver_error = error.reason
+        except OriginError as error:
+            self._receiver_error = (
+                "receiver_login"
+                if error.reason
+                in {
+                    OriginProblem.AUTH_REQUIRED,
+                    OriginProblem.INVALID_LOGIN,
+                    OriginProblem.ACCOUNT_MISMATCH,
+                }
+                else "cannot_connect"
+            )
+        except TimeoutError:
+            self._receiver_error = "receiver_timeout"
+        except Exception:
+            self._receiver_error = "receiver_response"
+        finally:
+            self._receiver_task = None
+        if self._receiver_error:
+            next_step = (
+                "receiver_setup"
+                if self._receiver_operation == "install"
+                else "receiver_remove"
+            )
+            return self.async_show_progress_done(next_step_id=next_step)
+        return self.async_show_progress_done(next_step_id="receiver_done")
+
+    async def async_step_receiver_done(self, user_input=None):
+        return self.async_abort(
+            reason="receiver_provisioned"
+            if self._receiver_operation == "install"
+            else "receiver_erased"
+        )
 
     async def async_step_origin_remove(self, user_input=None):
         if user_input is not None and user_input.get("confirm"):

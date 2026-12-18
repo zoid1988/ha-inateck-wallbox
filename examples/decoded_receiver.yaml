@@ -26,6 +26,23 @@ api:
   max_connections: 2
   listen_backlog: 1
   max_send_queue: 4
+  actions:
+    - action: inateck_receiver_provision_v1
+      supports_response: only
+      variables:
+        operation: string
+        request_id: string
+        target_mac: string
+        material: string
+      then:
+        - api.respond:
+            data: !lambda |-
+              const char *result = id(receiver).provision(operation, request_id, target_mac, material);
+              root["schema"] = 1;
+              root["request_id"] = request_id.size() == 32 ? request_id.str() : std::string{};
+              root["target_mac"] = id(receiver).target_mac();
+              root["result"] = result;
+              root["configured"] = id(receiver).network_configured();
 
 ota:
   - platform: esphome
@@ -56,6 +73,8 @@ ble_client:
 
 inateck_wallbox_receiver:
   id: receiver
+  mac_address: !secret wallbox_mac
+  ble_client_id: wallbox
   # No bundled keys. Configure the key slot(s) legitimately available to you.
   # Their acquisition and future HA-GUI provisioning are separate work.
   # poll_key_slot: 0

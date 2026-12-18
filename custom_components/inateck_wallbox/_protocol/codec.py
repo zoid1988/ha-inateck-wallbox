@@ -62,6 +62,14 @@ class KeyRing:
             raise ProtocolError("Requested key material is not available") from None
         return derive_keys(material.key, material.iv, nonce)
 
+    def export_network_material(self) -> dict[int, KeyMaterial]:
+        """Explicit credential handoff, restricted to account network slots.
+
+        Values are secrets. The returned mapping is independent of this ring;
+        callers must not log, expose in entity state or persist it in diagnostics.
+        """
+        return {key: value for key, value in self._material.items() if 16 <= key <= 23}
+
     def __repr__(self):
         return f"KeyRing(key_ids={sorted(self._material)})"
 

@@ -48,6 +48,19 @@ def main():
             False,
         ),
         "missing_poll_key": (provisioned.replace("slot: 0", "slot: 16"), False),
+        "unencrypted_api": (
+            provisioned.replace(
+                "  encryption:\n    key: !secret api_encryption_key\n", ""
+            ),
+            False,
+        ),
+        "wrong_ble_target": (
+            provisioned.replace(
+                "  mac_address: !secret wallbox_mac\n  ble_client_id:",
+                '  mac_address: "00:00:00:00:00:02"\n  ble_client_id:',
+            ),
+            False,
+        ),
         "wrong_framework": (
             provisioned.replace("type: esp-idf", "type: arduino"),
             False,

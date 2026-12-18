@@ -1,6 +1,6 @@
 # Home Assistant setup: implemented modes and remaining boundaries
 
-Alpha.8 includes local ESPHome setup, standalone Origin cloud setup and
+Alpha.9 includes local ESPHome setup, standalone Origin cloud setup and
 local-preferred source selection with separately enabled fallback. The account
 client/bootstrap and read-only MQTT transport are bundled. See the [current
 setup guide](ha-alpha.md) for executable instructions and supported modes.
@@ -56,9 +56,9 @@ A public [decoded ESPHome receiver](decoded-receiver.md) is now available as an
 experimental external component. It accepts explicitly configured owner key
 slots, performs fixed read polls and exports decoded measurements plus energy
 quality/freshness diagnostics. Synthetic tests and a classic ESP32/ESP-IDF build
-verify the implementation without hardware. The first BLE acceptance test,
-GUI-to-ESP key provisioning and preservation of old firmware energy totals are
-separate remaining work; this is not yet a complete consumer local-setup path.
+verify the implementation without hardware. Alpha.9 implements explicit [GUI-to-ESP network-key provisioning](receiver-provisioning.md).
+The first BLE acceptance test and preservation of old firmware energy totals
+remain separate work; this is not yet a complete consumer local-setup path.
 
 The supported paths and their prerequisites/recovery behavior are documented in
 the setup guide. Required keys must

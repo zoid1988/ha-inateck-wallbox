@@ -7,6 +7,7 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "receiver_protocol.h"
 #include "ble_write_gate.h"
+#include "receiver_credentials.h"
 
 namespace esphome::inateck_wallbox_receiver {
 class ReceiverComponent : public Component {
@@ -22,8 +23,13 @@ class ReceiverComponent : public Component {
   std::vector<uint8_t> poll_frame(uint32_t ticket);
   void finish_poll(uint32_t ticket);
   bool needs_recovery();
+  const char *provision(const std::string &operation, const std::string &transaction,
+                        const std::string &target, const std::string &material);
+  bool network_configured() const { return credentials_.mask != 0; }
+  const std::string &target_mac() const { return target_mac_; }
+  void set_target_mac(const std::string &value) { target_mac_ = value; }
   void add_key(uint8_t slot, const std::string &key, const std::string &iv);
-  void set_poll_key_slot(uint8_t slot) { poll_key_ = slot; }
+  void set_poll_key_slot(uint8_t slot) { poll_key_ = configured_poll_key_ = slot; }
   void set_sensor(uint8_t index, sensor::Sensor *sensor) { sensors_[index] = sensor; }
   void set_status(text_sensor::TextSensor *value) { status_ = value; }
   void set_receiver_status(text_sensor::TextSensor *value) { receiver_status_ = value; }
@@ -36,6 +42,12 @@ class ReceiverComponent : public Component {
                    const uint8_t *input, size_t size, uint8_t *output);
   void publish_();
   void save_();
+  void apply_credentials_();
+  bool persist_credentials_(const inateck_receiver::Credentials &record);
+  inateck_receiver::Credentials credentials_{};
+  std::string target_mac_{};
+  uint8_t target_bytes_[6]{};
+  bool credentials_changed_{false}, credentials_storage_error_{false};
   inateck_receiver::Receiver receiver_{};
   inateck_link::BleWriteGate gate_{};
   std::array<sensor::Sensor *, inateck_receiver::FIELD_COUNT> sensors_{};
@@ -45,7 +57,7 @@ class ReceiverComponent : public Component {
   ESPPreferenceObject preference_{};
   std::vector<uint8_t> pending_frame_{};
   uint32_t ticket_{0}, connected_at_{0}, last_poll_{0}, last_publish_{0}, last_save_{0};
-  uint8_t poll_key_{0}, sequence_{0};
+  uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0};
   bool connected_{false}, polled_{false}, aes_ok_{false}, missing_material_{false};
 };
 }  // namespace esphome::inateck_wallbox_receiver

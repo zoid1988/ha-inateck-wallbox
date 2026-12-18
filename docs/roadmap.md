@@ -29,8 +29,9 @@
    by the observed mirror refusal; see [bootstrap notes](release-notes-alpha8.md).
    A public [decoded receiver prototype](decoded-receiver.md) now provides the
    read-only local entities with owner-supplied keys. Native synthetic tests,
-   schema validation and a classic ESP32 build are available. GUI key
-   provisioning and the first hardware BLE acceptance remain open; the prototype
+   schema validation and a classic ESP32 build are available. Alpha.9 adds
+   [explicit GUI network-key provisioning](receiver-provisioning.md); hardware
+   BLE/provisioning acceptance remains open; the prototype
    is separate from the existing private firmware and its saved energy totals.
 5. Review supported-device claims and prepare an end-user
    release only after the remaining behavior is verified.

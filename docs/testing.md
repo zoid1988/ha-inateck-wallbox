@@ -256,3 +256,12 @@ and negative schema cases, and can compile a classic ESP32 build with `--compile
 The new CI receiver job runs both checks without device access or upload.
 These checks do not prove BLE delivery, partition compatibility of an existing
 ESP, physical reconnection, real meter accuracy or flash checkpoint durability.
+
+## GUI receiver key handoff
+
+Alpha.9 adds the [receiver provisioning checks](receiver-provisioning.md#tests-without-hardware)
+using the real HA flow framework and pinned `aioesphomeapi==46.30.0` models/RPC.
+Only synthetic socket and Origin boundaries are substituted. The native portable
+provisioner validates complete candidate records before a supplied persistence
+callback; tests check atomic RAM behavior and simulated restore/erase, not actual
+NVS power-loss durability. Confirmed key storage does not prove BLE first setup.

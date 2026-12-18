@@ -1,6 +1,9 @@
 {
   "domain": "inateck_wallbox",
   "name": "Inateck Wallbox",
+  "after_dependencies": [
+    "esphome"
+  ],
   "categories": [
     "energy.ev_charging"
   ],
@@ -15,5 +18,5 @@
   "requirements": [
     "aiomqtt==2.5.0"
   ],
-  "version": "0.1.0-alpha.8"
+  "version": "0.1.0-alpha.9"
 }

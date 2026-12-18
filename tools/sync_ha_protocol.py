@@ -16,6 +16,7 @@ MODULES = (
     "diagnostics",
     "measurements",
     "cloud_read",
+    "receiver_setup",
 )
 
 

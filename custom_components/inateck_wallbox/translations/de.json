@@ -12,7 +12,7 @@
       },
       "entities": {
         "title": "Wallbox-Werte zuordnen",
-        "description": "Wähle die vorhandenen Entitäten dieses ESPHome-Geräts. Die Integration liest nur Werte und sendet keine Steuerbefehle.",
+        "description": "Wähle die vorhandenen Entitäten dieses ESPHome-Geräts. Die Integration beobachtet Wallbox-Messwerte; die getrennte Empfängereinrichtung in den Optionen kann ausdrücklich bestätigte Netzwerkschlüssel übertragen.",
         "data": {
           "status": "Status",
           "power": "Leistung",
@@ -242,7 +242,9 @@
           "origin_login": "Bei Origin anmelden / erneut anmelden",
           "origin_remove": "Origin-Verknüpfung entfernen",
           "cloud_readings": "Cloud-Livedaten",
-          "data_source": "Datenquelle auswählen"
+          "data_source": "Datenquelle auswählen",
+          "receiver_setup": "ESP · Origin-Schlüssel übertragen",
+          "receiver_remove": "ESP · Origin-Schlüssel entfernen"
         }
       },
       "origin_prepare": {
@@ -289,6 +291,23 @@
           "data_mode": "Betriebsart",
           "cloud_fallback": "Cloud bei lokalem Ausfall erlauben"
         }
+      },
+      "receiver_setup": {
+        "title": "Lokalen Empfänger einrichten",
+        "description": "Überträgt die Netzwerkschlüssel deiner verknüpften Origin-Wallbox über die verschlüsselte ESPHome-Verbindung und speichert sie auf dem zugeordneten ESP. Bluetooth wird dabei kurz getrennt. Es werden keine Ladebefehle gesendet. Erfolgreiche Speicherung bestätigt noch keinen BLE-Empfang.",
+        "data": {
+          "confirm": "Schlüssel an diesen Empfänger übertragen"
+        }
+      },
+      "receiver_remove": {
+        "title": "Origin-Schlüssel vom ESP entfernen",
+        "description": "Entfernt nur die übertragenen Origin-Netzwerkschlüssel aus dem ausgewählten ESP. Die HA-Anmeldung, manuell eingebundene Schlüssel und Energiezähler bleiben erhalten.",
+        "data": {
+          "confirm": "Entfernen bestätigen"
+        }
+      },
+      "receiver_transfer": {
+        "title": "Empfänger einrichten"
       }
     },
     "error": {
@@ -306,15 +325,29 @@
       "invalid_device": "Bitte eine angebotene Wallbox auswählen.",
       "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist.",
       "origin_required": "Bitte zuerst das Origin-Konto verknüpfen.",
-      "invalid_mode": "Bitte eine angebotene Betriebsart auswählen."
+      "invalid_mode": "Bitte eine angebotene Betriebsart auswählen.",
+      "receiver_consent": "Bitte die gewünschte Übertragung oder Entfernung bestätigen.",
+      "receiver_unavailable": "Der zugeordnete ESPHome-Empfänger ist nicht verbunden oder nicht eindeutig zuordenbar.",
+      "receiver_encryption": "Der ESP benötigt eine aktive verschlüsselte ESPHome-API-Verbindung.",
+      "receiver_unsupported": "Diese ESP-Firmware unterstützt die bestätigte Schlüsselübernahme noch nicht.",
+      "receiver_identity": "Wallbox oder Empfänger stimmen nicht mit der gespeicherten Zuordnung überein.",
+      "receiver_material": "Origin hat keine verwendbaren Netzwerkschlüssel für diese Wallbox geliefert.",
+      "receiver_storage": "Der ESP konnte die Schlüssel nicht zuverlässig speichern. Bitte den Empfänger prüfen.",
+      "receiver_busy": "Der Empfänger ist beschäftigt. Bitte später bewusst erneut versuchen.",
+      "receiver_login": "Bitte die Origin-Anmeldung dieser Wallbox zuerst erneuern.",
+      "receiver_timeout": "Keine rechtzeitige Bestätigung. Nach dem Senden kann der ESP bereits geändert sein; nicht automatisch erneut übertragen.",
+      "receiver_response": "Keine gültige Speicherbestätigung. Nach dem Senden kann der ESP bereits geändert sein; bitte den Empfänger prüfen."
     },
     "progress": {
-      "download_app": "Origin-Appdaten werden geladen und geprüft …"
+      "download_app": "Origin-Appdaten werden geladen und geprüft …",
+      "receiver_transfer": "Zuordnung und Speicherung werden geprüft …"
     },
     "abort": {
       "origin_not_configured": "Bitte zuerst das Origin-Konto verknüpfen.",
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
-      "source_missing": "Es ist kein lokaler ESPHome-Empfänger eingerichtet."
+      "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
+      "receiver_provisioned": "Origin-Netzwerkschlüssel auf dem ESP gespeichert. BLE-Empfang muss anschließend geprüft werden.",
+      "receiver_erased": "Übertragene Origin-Netzwerkschlüssel auf dem ESP entfernt."
     }
   },
   "selector": {
