@@ -26,9 +26,9 @@ from .origin_flow import OriginOptionsFlow, OriginSteps
 from .source import (
     is_esphome_device,
     mapping_bindings,
+    mapping_errors,
     source_entities,
     suggested_mapping,
-    valid_mapping,
 )
 
 
@@ -129,15 +129,17 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             user_input = {
                 key: value for key, value in user_input.items() if value is not None
             }
-            if not valid_mapping(self.hass, self._source_device, user_input):
-                errors["base"] = "invalid_entities"
-                defaults.update(
-                    {
-                        key: value
-                        for key, value in user_input.items()
-                        if isinstance(value, str)
-                    }
-                )
+            errors = mapping_errors(
+                self.hass, self._source_device, user_input, check_units=True
+            )
+            if errors:
+                # Preserve exactly the user's selection, including cleared
+                # optional fields; suggestions must not reappear after an error.
+                defaults = {
+                    key: value
+                    for key, value in user_input.items()
+                    if isinstance(value, str)
+                }
             else:
                 data = {
                     **(

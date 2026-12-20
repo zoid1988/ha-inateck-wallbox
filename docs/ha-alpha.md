@@ -129,6 +129,15 @@ Origin unlink does not revoke the bearer session at the provider. Passwords and
 password digests are never stored. Session expiry requests HA reauthentication;
 a failed cloud path does not disable functioning local readings.
 
+## Local selection help
+
+Local assignment errors identify the affected field: duplicate source, wrong
+receiver/type, deleted/disabled entity or incompatible known unit. Compatible
+units are accepted. Missing readings/metadata while offline do not prevent
+assignment, and existing runtime mappings are still validated structurally.
+Cleared optional selections stay empty after an error. See the
+[German local setup and troubleshooting guide](local-setup.md).
+
 ## Troubleshooting
 
 | Symptom | Check |

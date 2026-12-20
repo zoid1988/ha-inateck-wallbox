@@ -12,7 +12,7 @@
       },
       "entities": {
         "title": "Wallbox-Werte zuordnen",
-        "description": "Wähle die vorhandenen Entitäten dieses ESPHome-Geräts. Die Integration beobachtet Wallbox-Messwerte; die getrennte Empfängereinrichtung in den Optionen kann ausdrücklich bestätigte Netzwerkschlüssel übertragen.",
+        "description": "Ordne die Messwerte des ausgewählten ESP zu. Betriebsstatus und Leistung sind erforderlich; weitere Felder sind optional. Nicht vorhandene Zusatzsensoren bitte leer lassen. Ein Empfänger ohne aktuelle Daten kann trotzdem eingerichtet werden.",
         "data": {
           "status": "Status",
           "power": "Leistung",
@@ -28,6 +28,18 @@
           "receiver_connection": "ESP · HA-Verbindung",
           "receiver_confirmed": "ESP · bestätigte HA-Kommunikation",
           "reply_age": "Alter der letzten gültigen Wallbox-Antwort"
+        },
+        "data_description": {
+          "status": "Betriebszustand der Wallbox, beispielsweise „Lädt“ oder „Nicht angesteckt“.",
+          "power": "Tatsächliche Ladeleistung (W oder kW), nicht die eingestellte Stromvorgabe.",
+          "current_limit": "Eingestellter maximaler Ladestrom in A; wird hier nur angezeigt.",
+          "session_energy": "Energie der aktuellen Sitzung; kein Gesamtzähler.",
+          "total_energy": "Bereits vom Empfänger geführter Gesamtzähler; fehlende Historie wird nicht ergänzt.",
+          "connection": "Verbindung ESP–Wallbox über Bluetooth, nicht das WLAN des ESP.",
+          "receiver_connection": "HA-Datenverbindung des ESP, falls dessen Firmware diese meldet.",
+          "receiver_confirmed": "Nur einen bereits vorhandenen bestätigten Kommunikationsstatus auswählen.",
+          "reply_age": "Alter einer gültigen Wallbox-Antwort (z. B. s); hilft, eingefrorene Messwerte zu erkennen.",
+          "energy_problem": "Fehleranzeige des Energiezählers. „Ein“ bedeutet, dass ein Problem gemeldet wird."
         }
       },
       "origin_prepare": {
@@ -84,7 +96,20 @@
       "invalid_response": "Origin hat keine verwendbaren Konto- oder Gerätedaten geliefert.",
       "no_devices": "In diesem Konto wurde keine unterstützte Wallbox gefunden.",
       "invalid_device": "Bitte eine angebotene Wallbox auswählen.",
-      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist."
+      "confirm_device": "Bitte bestätigen, dass es dieselbe lokale Wallbox ist.",
+      "mapping_required": "Bitte diese erforderliche Messwertquelle auswählen.",
+      "mapping_selection": "Bitte eine Entität aus der Liste auswählen.",
+      "mapping_missing": "Diese Entität wurde entfernt. Bitte eine vorhandene Quelle auswählen.",
+      "mapping_device": "Diese Entität gehört nicht zum ausgewählten ESPHome-Gerät.",
+      "mapping_domain": "Hier wird ein anderer Entitätstyp benötigt. Bitte die passende Quelle aus der Liste auswählen.",
+      "mapping_disabled": "Diese Entität ist deaktiviert. Bitte in der Entitätenverwaltung aktivieren oder eine andere Quelle auswählen.",
+      "mapping_duplicate": "Diese Entität wurde mehrfach zugeordnet. Jede Quelle bitte nur einmal verwenden.",
+      "mapping_unit_power": "Hier wird eine Leistung in W, kW oder einer anderen unterstützten Leistungseinheit benötigt.",
+      "mapping_unit_current": "Hier wird ein Stromwert in A, mA oder einer anderen unterstützten Stromeinheit benötigt.",
+      "mapping_unit_voltage": "Hier wird eine Spannung in V, mV oder einer anderen unterstützten Spannungseinheit benötigt.",
+      "mapping_unit_temperature": "Hier wird eine Temperatur in °C, °F oder K benötigt.",
+      "mapping_unit_energy": "Hier wird ein Energiewert in Wh, kWh oder einer anderen unterstützten Energieeinheit benötigt.",
+      "mapping_unit_duration": "Hier wird ein Zeitwert in s, min oder einer anderen unterstützten Zeiteinheit benötigt."
     },
     "abort": {
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
@@ -203,8 +228,8 @@
           "freshness_unknown": "Aktualität der Antworten unbekannt",
           "stale": "Wallbox-Antworten veraltet",
           "waiting_for_data": "Warte auf neue Messwerte nach Wiederverbindung",
-          "source_unavailable": "Messwertquelle nicht verfügbar",
-          "freshness_unmonitored": "Aktualität nicht überwacht",
+          "source_unavailable": "Messwertquelle oder Empfänger nicht verfügbar",
+          "freshness_unmonitored": "Antwortalter nicht zugeordnet",
           "receiving": "Lokale Antworten aktuell"
         }
       },

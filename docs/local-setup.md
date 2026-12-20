@@ -1,0 +1,77 @@
+# Lokale Einrichtung und schnelle Fehlerhilfe
+
+Diese Anleitung betrifft die Zuordnung bereits vorhandener ESPHome-Messwerte.
+Dafür benötigt die Integration keine Origin-Anmeldung. Der Empfänger muss seine
+Sensoren selbst bereitstellen; die Zuordnung installiert keine Firmware und
+startet keinen Ladevorgang.
+
+## Messwerte zuordnen
+
+1. Wähle in der Integration den lokalen ESPHome-Empfänger aus.
+2. Ordne **Betriebsstatus** und **Leistung** zu. Leistung bezeichnet den tatsächlichen
+   Verbrauch in W oder kW. Die Stromvorgabe in A ist ein eigenes, optionales Feld.
+3. Ergänze vorhandene Strom-, Spannungs-, Temperatur- und Energiesensoren.
+   Nicht vorhandene Zusatzsensoren bitte leer lassen. Jede Entität darf nur
+   einmal zugeordnet sein und muss zum ausgewählten Empfänger gehören.
+4. Ergänze nach Möglichkeit **Bluetooth-Verbindung** und **Alter der letzten
+   gültigen Wallbox-Antwort**. Bluetooth beschreibt die Verbindung vom ESP zur
+   Wallbox; die WLAN-/HA-Verbindung des ESP ist eine andere Diagnose.
+5. Speichere die Auswahl. Ein ausgeschalteter oder vorübergehend offline
+   befindlicher Empfänger lässt sich mit seinen vorhandenen Entitäten zuordnen.
+   Werte erscheinen erst, wenn die Quelle wieder gültige aktuelle Daten meldet.
+
+Übliche Einheiten wie kW statt W, Wh statt kWh oder °F statt °C werden umgerechnet.
+Eine vorhandene, offensichtlich falsche Einheit wird direkt am betreffenden Feld
+angezeigt. Bei einem offline befindlichen Sensor ohne Einheitenangabe wird die
+Einrichtung nicht blockiert; dadurch sind noch keine brauchbaren Livewerte bestätigt.
+
+Erscheint ein Fehler, bleiben die bisherigen Auswahlen erhalten. Ein bewusst
+geleertes optionales Feld wird nach einer Korrektur nicht automatisch wieder
+gefüllt. Bei einer fehlerhaften Neukonfiguration wird der bisher gespeicherte
+Eintrag erst nach erfolgreicher Korrektur ersetzt.
+
+## Fehlermeldung im Zuordnungsformular
+
+| Meldung | Nächster Schritt |
+| --- | --- |
+| Erforderliche Quelle fehlt | Betriebsstatus und tatsächliche Leistung auswählen. |
+| Mehrfach zugeordnet | Für jedes Feld eine eigene passende Entität verwenden. |
+| Falsches Gerät | Die Quelle desselben ausgewählten ESP verwenden; gegebenenfalls zuerst den Empfänger korrigieren. |
+| Entität entfernt | Eine noch vorhandene Quelle auswählen. Eine neue Entität mit demselben Namen ersetzt die alte Zuordnung nicht automatisch. |
+| Entität deaktiviert | Unter Einstellungen → Geräte & Dienste → Entitäten nach deaktivierten Entitäten suchen, die Quelle aktivieren oder eine andere wählen. |
+| Falscher Entitätstyp | Einen passenden Sensor beziehungsweise Binärsensor aus der Liste auswählen. |
+| Unpassende Einheit | Die Messgröße prüfen: W/kW für Leistung, A/mA für Strom, V/mV für Spannung, Wh/kWh für Energie und Sekunden/Minuten für Antwortalter. |
+
+Die Prüfung kontrolliert Gerät, Typ, eindeutige Zuordnung und bekannte Einheiten.
+Sie kann beispielsweise zwei verschieden benannte Leistungssensoren desselben
+Geräts nicht fachlich voneinander unterscheiden. Prüfe deshalb, ob die ausgewählte
+Quelle tatsächlich die Wallbox beschreibt.
+
+## Warum fehlen aktuelle Werte?
+
+Öffne am Gerät die Diagnose **Lokaler Verbindungsstatus** und anschließend die
+zugeordneten ESPHome-Quellen. Der erste angezeigte Fehler ist ein Hinweis auf die
+betroffene Verbindung oder Quelle; er beweist keinen bestimmten Hardwaredefekt.
+
+| Anzeige | Was prüfen? |
+| --- | --- |
+| ESP-Verbindung nicht verfügbar | Ist der ESP in der ESPHome-Integration erreichbar? Ist der zugeordnete Verbindungsstatus gültig? |
+| HA–ESP-Kommunikation nicht bestätigt | Meldet der vorhandene Bestätigungssensor tatsächlich eine neue Bestätigung? Ein WLAN-Symbol allein reicht nicht. |
+| Bluetooth-Status unbekannt | Existiert die ausgewählte Bluetooth-Entität und liefert sie einen gültigen Ein-/Aus-Status? |
+| Keine Bluetooth-Verbindung zur Wallbox | Stromversorgung und Funkreichweite prüfen. Diese Anzeige allein sagt nicht, ob die Wallbox ausgeschaltet ist. |
+| Aktualität der Antworten unbekannt | Liefert der Antwortalter-Sensor eine gültige, nichtnegative Dauer mit passender Einheit? |
+| Wallbox-Antworten veraltet | Es fehlt seit mehr als 60 Sekunden eine aktuelle gültige Antwort. Auch ein eingefrorener Alterssensor läuft in HA weiter auf „veraltet“. |
+| Warte auf neue Messwerte nach Wiederverbindung | Auf neue Status- und Leistungsberichte warten. Die Rückkehr einer Verbindung gibt alte Messwerte nicht automatisch frei. |
+| Messwertquelle oder Empfänger nicht verfügbar | Betriebsstatus-/Leistungsquelle, Entitätenzuordnung, Aktivierung und Einheiten prüfen. |
+| Antwortalter nicht zugeordnet | Vorhandene Werte können angezeigt werden; ohne diese Diagnose kann die Integration ihre Aktualität nicht unabhängig überwachen. Einen geeigneten vorhandenen Alterssensor über Neukonfigurieren ergänzen. |
+| Lokale Antworten aktuell | Die erforderlichen Messwerte und die konfigurierten Verbindungs-/Frischeprüfungen sind gültig. Das ist keine Bestätigung der tatsächlichen Ladefunktion. |
+
+**0 W ist ein Messwert, „nicht verfügbar“ bedeutet fehlende gültige Daten.**
+Der Wert 0 darf deshalb auch längere Zeit gleich bleiben. Ein unveränderter Wert
+ist allein kein Beleg für eine eingefrorene Verbindung. Fehlende Werte werden
+nicht durch Null ersetzt. Energiewarnungen und unvollständige Historie werden
+nicht durch eine Wiederverbindung repariert.
+
+Details zu den Beobachtungsgrenzen und zur Wiederverbindung stehen unter
+[Local availability and recovery](local-availability.md). Diese Hilfe verändert
+keine Cloud-Auswahl, Messwerte, Zählerstände oder automatischen Ladeeinstellungen.

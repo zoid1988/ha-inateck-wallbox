@@ -33,7 +33,8 @@ and at the source-selection timer's five-second interval.
 
 The freshness check deliberately does not use a measurement's `last_changed`:
 unchanging zero power can be a legitimate repeatedly reported value. Without
-an age source, the diagnostic explicitly says **Freshness not monitored**. This
+an age source, the diagnostic explicitly says **Reply age not assigned**
+(`freshness_unmonitored`). This
 preserves old configurations without claiming to detect every frozen connection.
 A receiver's age must really describe a validated charger response, not a local
 poll attempt or any BLE byte. One fresh reply does not prove that every possible

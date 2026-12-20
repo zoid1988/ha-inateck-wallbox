@@ -76,21 +76,64 @@ def suggested_mapping(hass: HomeAssistant, device_id: str) -> dict[str, str]:
     return result
 
 
-def valid_mapping(hass: HomeAssistant, device_id: str, mapping: dict) -> bool:
+def mapping_errors(
+    hass: HomeAssistant, device_id: str, mapping: dict, *, check_units: bool = False
+) -> dict[str, str]:
+    """Explain selection errors without requiring live readings or guessing identity.
+
+    Unit checks are setup-only. An offline source with no unit can still be
+    configured, and existing runtime mappings keep their structural contract.
+    """
     if not isinstance(mapping, dict) or set(mapping) - FIELDS_BY_KEY.keys():
-        return False
-    if not all(isinstance(value, str) for value in mapping.values()) or len(
-        set(mapping.values())
-    ) != len(mapping):
-        return False
+        return {"base": "invalid_entities"}
+    errors = {}
+    registry = er.async_get(hass)
+    selected = {}
     for field in FIELDS:
+        value = mapping.get(field.key)
         if field.key not in mapping:
             if field.required:
-                return False
+                errors[field.key] = "mapping_required"
             continue
-        if mapping[field.key] not in source_entities(hass, device_id, field.domain):
-            return False
-    return True
+        if not isinstance(value, str) or not value:
+            errors[field.key] = "mapping_selection"
+            continue
+        entity = registry.async_get(value)
+        if entity is None:
+            errors[field.key] = "mapping_missing"
+        elif entity.device_id != device_id:
+            errors[field.key] = "mapping_device"
+        elif entity.domain != field.domain:
+            errors[field.key] = "mapping_domain"
+        elif entity.disabled:
+            errors[field.key] = "mapping_disabled"
+        else:
+            selected.setdefault(value, []).append(field.key)
+    for keys in selected.values():
+        if len(keys) > 1:
+            errors.update({key: "mapping_duplicate" for key in keys})
+    if check_units:
+        for field in FIELDS:
+            if field.key not in mapping or field.key in errors or not field.unit:
+                continue
+            state = hass.states.get(mapping[field.key])
+            if state is None:
+                continue
+            unit = state.attributes.get("unit_of_measurement")
+            if unit is None and (
+                state.state in UNAVAILABLE or state.attributes.get("restored")
+            ):
+                continue
+            if (
+                not isinstance(unit, str)
+                or unit not in CONVERTERS[field.unit].VALID_UNITS
+            ):
+                errors[field.key] = "mapping_unit_" + field.device_class
+    return errors
+
+
+def valid_mapping(hass: HomeAssistant, device_id: str, mapping: dict) -> bool:
+    return not mapping_errors(hass, device_id, mapping)
 
 
 def mapping_bindings(hass: HomeAssistant, mapping: dict[str, str]) -> dict[str, str]:

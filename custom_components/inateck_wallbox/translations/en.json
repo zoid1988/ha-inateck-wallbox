@@ -12,7 +12,7 @@
       },
       "entities": {
         "title": "Assign wallbox readings",
-        "description": "Select existing entities of this ESPHome device. Charger readings are observed; the separate receiver setup in Options can transfer explicitly confirmed network keys.",
+        "description": "Assign readings from the selected ESP. Status and power are required; other fields are optional. Leave missing extra sensors empty. A receiver can be configured while its readings are temporarily unavailable.",
         "data": {
           "status": "Status",
           "power": "Power",
@@ -28,6 +28,18 @@
           "receiver_connection": "ESP · HA connection",
           "receiver_confirmed": "ESP · confirmed HA communication",
           "reply_age": "Age of last valid charger reply"
+        },
+        "data_description": {
+          "status": "Charger work state, for example charging or unplugged.",
+          "power": "Actual charging power (W or kW), not the configured current limit.",
+          "current_limit": "Configured maximum charging current in A; displayed here only.",
+          "session_energy": "Energy of the current session, not a lifetime total.",
+          "total_energy": "Existing receiver total; missing history is not filled in.",
+          "connection": "ESP-to-charger Bluetooth connection, not ESP WiFi.",
+          "receiver_connection": "ESP-reported HA data connection, if its firmware provides one.",
+          "receiver_confirmed": "Select an existing confirmed-communication indicator only.",
+          "reply_age": "Age of a valid charger reply (e.g. s); helps detect frozen readings.",
+          "energy_problem": "Energy-counter problem indicator. On means a problem is reported."
         }
       },
       "origin_prepare": {
@@ -84,7 +96,20 @@
       "invalid_response": "Origin did not supply usable account or device data.",
       "no_devices": "No supported wallbox was found in this account.",
       "invalid_device": "Select one of the listed wallboxes.",
-      "confirm_device": "Confirm that this is the same local wallbox."
+      "confirm_device": "Confirm that this is the same local wallbox.",
+      "mapping_required": "Select this required measurement source.",
+      "mapping_selection": "Select an entity from the list.",
+      "mapping_missing": "This entity was removed. Select an existing source.",
+      "mapping_device": "This entity belongs to a different ESPHome device.",
+      "mapping_domain": "This field requires a different entity type. Select the matching source from the list.",
+      "mapping_disabled": "This entity is disabled. Enable it in ESPHome first or select another source.",
+      "mapping_duplicate": "This entity is assigned more than once. Use each source only once.",
+      "mapping_unit_power": "Select power in W, kW or another supported power unit.",
+      "mapping_unit_current": "Select current in A, mA or another supported current unit.",
+      "mapping_unit_voltage": "Select voltage in V, mV or another supported voltage unit.",
+      "mapping_unit_temperature": "Select temperature in °C, °F or K.",
+      "mapping_unit_energy": "Select energy in Wh, kWh or another supported energy unit.",
+      "mapping_unit_duration": "Select duration in s, min or another supported duration unit."
     },
     "abort": {
       "already_configured": "This charger or receiver is already configured.",
@@ -203,8 +228,8 @@
           "freshness_unknown": "Reply freshness unknown",
           "stale": "Charger replies stale",
           "waiting_for_data": "Waiting for new readings after reconnect",
-          "source_unavailable": "Measurement source unavailable",
-          "freshness_unmonitored": "Freshness not monitored",
+          "source_unavailable": "Reading source or receiver unavailable",
+          "freshness_unmonitored": "Reply age not assigned",
           "receiving": "Local replies fresh"
         }
       },

@@ -265,3 +265,22 @@ Only synthetic socket and Origin boundaries are substituted. The native portable
 provisioner validates complete candidate records before a supplied persistence
 callback; tests check atomic RAM behavior and simulated restore/erase, not actual
 NVS power-loss durability. Confirmed key storage does not prove BLE first setup.
+
+
+## Local assignment usability
+
+`tests_ha/test_local_setup_ux.py` exercises field-specific selection/unit errors,
+source removal/disable while the form is open, optional fields cleared during
+error correction, compatible units, offline setup and reconfiguration without
+changing existing entity identities. Malformed unit metadata yields a fixed
+error rather than echoing its contents. German/English helper texts are checked.
+
+Run the focused local UI, source and recovery coverage with:
+
+```sh
+python -m pytest -c pytest-ha.ini -q tests_ha/test_local_setup_ux.py tests_ha/test_integration.py tests_ha/test_local_availability.py
+```
+
+These tests use synthetic HA registry/state fixtures and no live installation.
+They do not test account login or change firmware. Unit checks apply to explicit
+UI assignment only; the existing runtime mapping contract remains structural.

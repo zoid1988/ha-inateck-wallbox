@@ -113,7 +113,10 @@ async def test_wrong_device_or_duplicate_mapping_is_rejected(hass, source):
     )
     wrong = {**mapping, "power": mapping["status"]}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], wrong)
-    assert result["errors"] == {"base": "invalid_entities"}
+    assert result["errors"] == {
+        "status": "mapping_duplicate",
+        "power": "mapping_duplicate",
+    }
 
 
 async def test_mirrored_values_units_and_state_updates(hass, source, entity_registry):

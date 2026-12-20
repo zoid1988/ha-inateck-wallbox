@@ -27,7 +27,8 @@ release and is not included in the HACS/Marketplace default catalog.
 | Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
-**Start with [the HA installation and setup guide](docs/ha-alpha.md).** Download
+**Start with [the HA installation and setup guide](docs/ha-alpha.md).** For local sensor
+assignment and connection messages, see the [German setup and troubleshooting guide](docs/local-setup.md). Download
 this repository's source archive or clone it, copy
 `custom_components/inateck_wallbox` into HA's configuration directory, restart HA
 and add **Inateck Wallbox** under Devices & services. Choose local ESPHome or
