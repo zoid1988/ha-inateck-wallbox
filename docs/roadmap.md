@@ -12,6 +12,10 @@
    advancing confirmed exchanges, frozen flags, observation gaps and resets
    without discarding earlier failures when device counters restart at zero.
 3. Perform the supervised vehicle tests for live HA start/stop and consumption.
+   A transport-free [transaction coordinator](charge-transactions.md) now models
+   explicit intent, writer ownership, ACK plus post-write state/power evidence,
+   cancellation and no-replay recovery. It is native-tested only; actual
+   receiver wiring, HA controls and supervised hardware acceptance remain open.
 4. Extend the read-only local HA alpha toward both adapters.
    GUI account linking/re-authentication, a pinned app-data bootstrap and
    optional read-only MQTT diagnostics are implemented. The observer is off by

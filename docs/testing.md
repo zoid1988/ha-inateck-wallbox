@@ -284,3 +284,15 @@ python -m pytest -c pytest-ha.ini -q tests_ha/test_local_setup_ux.py tests_ha/te
 These tests use synthetic HA registry/state fixtures and no live installation.
 They do not test account login or change firmware. Unit checks apply to explicit
 UI assignment only; the existing runtime mapping contract remains structural.
+
+
+## Charging transaction coordinator
+
+`tests/test_charge_transaction.py` compiles the actual portable transaction
+coordinator and uses synthetic observations, callbacks and clocks. It covers
+explicit requests, preflight recheck, shared writer ownership, ACK/telemetry
+separation, stable stop evidence, configured limits, cancellation, timeout,
+reconnection without replay and 10,000 deterministic event interleavings.
+See [transaction scope and acceptance boundaries](charge-transactions.md).
+No HA controls, packet construction, device transport or physical effects are
+introduced or verified by these tests.

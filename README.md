@@ -68,6 +68,9 @@ or hardware I/O and do not load credentials. They remain independently testable.
 - C302 14-/22-byte measurement parsing, diagnostic tags and tag descriptors.
 - Portable C++ command guards, feedback predicates and persistent energy-counter
   state transitions.
+- A [charging transaction prototype](docs/charge-transactions.md) with bounded
+  preparation/write/feedback phases, shared writer ownership and explicit
+  confirmation rules. It is not wired to public firmware or HA controls.
 - A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
   bounded timeouts and reconnect quarantine; no command queue or replay.
 - A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)
