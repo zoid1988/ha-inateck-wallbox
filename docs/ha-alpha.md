@@ -1,9 +1,14 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.9** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.10** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
+
+Alpha.10 prepares disabled local start/stop/current entities for a compatible
+new receiver. Independent firmware and HA release locks keep them unavailable;
+enabling an entity does not enable charging commands. See the
+[adapter scope, tests and remaining hardware checks](control-adapter.md).
 
 ## Requirements
 
@@ -46,7 +51,7 @@ developer files, compiler or phone backup. Building the separate experimental
 ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.9.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.10.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 
@@ -181,6 +186,8 @@ See [receiver setup and limits](receiver-provisioning.md).
 
 Live acceptance of the receiver/provisioning path, stable vendor-bootstrap
 distribution, longer reliability observation and a reviewed release remain open.
-The general integration exposes no current selector, charge start/stop buttons
-or write services. Firmware command feedback and energy behavior still need the
+Alpha.10 prepares disabled local start/stop buttons and a current selector only
+for receivers advertising the new interface. Both firmware and HA retain a
+release lock; enabling an entity does not enable charging writes. See
+[locked adapter and acceptance](control-adapter.md). Firmware command feedback and energy behavior still need the
 supervised vehicle tests before general charging controls can be offered.

@@ -235,6 +235,32 @@
       },
       "reply_age": {
         "name": "Alter der letzten gültigen Wallbox-Antwort"
+      },
+      "control_status": {
+        "name": "Status der Ladesteuerung",
+        "state": {
+          "locked": "Bis zur Geräteabnahme gesperrt",
+          "idle": "Bereit",
+          "offline": "Empfänger nicht erreichbar",
+          "unsupported": "Steuerung nicht unterstützt",
+          "pending": "Ladeauftrag läuft",
+          "prepared": "Ladeauftrag vorbereitet",
+          "awaiting_write": "Warte auf Schreibbestätigung",
+          "awaiting_evidence": "Warte auf Quittung und Wirkung",
+          "ack_only": "Quittiert, Wirkung noch nicht bestätigt",
+          "evidence_only": "Rückmeldung beobachtet, Auftrag noch nicht bestätigt",
+          "confirmed": "Letzter Ladeauftrag bestätigt",
+          "no_change": "Zielzustand bereits vorhanden",
+          "rejected": "Ladeauftrag abgewiesen",
+          "unconfirmed": "Wirkung des Ladeauftrags unbestätigt",
+          "expired": "Ladeauftrag abgelaufen",
+          "cancelled": "Überwachung abgebrochen",
+          "disconnected": "Verbindung während des Auftrags verloren",
+          "invalid_reply": "Unpassende Rückmeldung",
+          "invalid_limit": "Unzulässige Stromvorgabe",
+          "installation_limit": "Stromobergrenze nicht freigegeben",
+          "busy": "Anderer Ladeauftrag läuft"
+        }
       }
     },
     "binary_sensor": {
@@ -255,6 +281,19 @@
       },
       "receiver_confirmed": {
         "name": "ESP · bestätigte HA-Kommunikation"
+      }
+    },
+    "button": {
+      "control_start": {
+        "name": "Laden starten"
+      },
+      "control_stop": {
+        "name": "Laden stoppen"
+      }
+    },
+    "select": {
+      "control_current": {
+        "name": "Ladestromvorgabe"
       }
     }
   },
@@ -382,6 +421,47 @@
         "local": "Lokale Werte (optionale Cloud-Diagnose)",
         "cloud": "Origin-Cloud"
       }
+    }
+  },
+  "exceptions": {
+    "control_locked": {
+      "message": "Die Ladesteuerung ist bis zur Geräteabnahme gesperrt."
+    },
+    "control_offline": {
+      "message": "Der lokale Empfänger ist nicht erreichbar."
+    },
+    "control_unsupported": {
+      "message": "Der Empfänger unterstützt diese Steuerung nicht."
+    },
+    "control_busy": {
+      "message": "Ein anderer Ladeauftrag läuft noch."
+    },
+    "control_invalid_limit": {
+      "message": "Bitte eine angebotene zulässige Stromstufe auswählen."
+    },
+    "control_installation_limit": {
+      "message": "Die Installation hat keine passende freigegebene Stromobergrenze."
+    },
+    "control_rejected": {
+      "message": "Der Ladeauftrag wurde abgewiesen."
+    },
+    "control_unconfirmed": {
+      "message": "Der Ladeauftrag wurde nicht bestätigt. Die Wallbox kann bereits reagiert haben. Es wird nicht automatisch wiederholt."
+    },
+    "control_disconnected": {
+      "message": "Die Verbindung ist während des Ladeauftrags abgebrochen. Die Wirkung ist nicht bestätigt."
+    },
+    "control_expired": {
+      "message": "Der Ladeauftrag ist abgelaufen."
+    },
+    "control_cancelled": {
+      "message": "Die Überwachung des Ladeauftrags wurde abgebrochen. Das macht eine bereits gesendete Änderung nicht rückgängig."
+    },
+    "control_invalid_reply": {
+      "message": "Der Empfänger hat keine gültige passende Rückmeldung geliefert."
+    },
+    "control_failed": {
+      "message": "Ladeauftrag nicht ausgeführt oder nicht bestätigt."
     }
   }
 }

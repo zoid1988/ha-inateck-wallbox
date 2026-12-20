@@ -42,6 +42,7 @@ def native_receiver(tmp_path_factory):
             "-o",
             str(binary),
         ],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -51,7 +52,11 @@ def native_receiver(tmp_path_factory):
 
 def run(binary, commands):
     result = subprocess.run(
-        [str(binary)], input="\n".join(commands) + "\n", text=True, capture_output=True
+        [str(binary)],
+        check=False,
+        input="\n".join(commands) + "\n",
+        text=True,
+        capture_output=True,
     )
     assert result.returncode == 0, result.stderr
     return [line.split() for line in result.stdout.splitlines()]
@@ -333,3 +338,46 @@ def test_lost_reply_allows_retry_but_does_not_invent_response(native_receiver):
     )
     assert rows[0][1] != "-" and rows[1] == ["R", "-"] and rows[3][1] != "-"
     assert all(math.isnan(v) for v in snapshot(rows[2])["values"])
+
+
+@pytest.mark.parametrize(
+    "current,value",
+    [(True, v) for v in [6, 8, 10, 13, 16, 20, 24, 32]] + [(False, 0), (False, 1)],
+)
+def test_fixed_control_encoder_interoperates_with_supplied_synthetic_material(
+    native_receiver, current, value
+):
+    from inateck_wallbox.control import encode_charge_request, encode_current_request
+
+    nonce, seq = 321, 7
+    expected = (
+        encode_current_request(value, sequence=seq, nonce=nonce, keys=KEYS)
+        if current
+        else encode_charge_request(
+            bool(value),
+            product_code="00500021",
+            descriptor=0x20,
+            sequence=seq,
+            nonce=nonce,
+            keys=KEYS,
+        )
+    )
+    key, iv = derive_keys(KEY, IV, nonce)
+    cipher = expected[10:]
+    decrypt = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+    plain = decrypt.update(cipher) + decrypt.finalize()
+    command = f"W 0 {int(current)} {value} 16 {seq} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
+    rows = run(native_receiver, setup() + [command])
+    assert bytes.fromhex(rows[0][1]) == expected
+
+
+def test_ack_does_not_refresh_telemetry_or_energy(native_receiver):
+    ack = encode_packet(0x51, b"\0", sequence=7, nonce=123, keys=KEYS, key_id=0)
+    rows = run(
+        native_receiver,
+        setup() + [feed(measurement(measure()), 0), feed(ack, 59999), "S 60001"],
+    )
+    assert rows[1] == ["A", "5"]
+    state = snapshot(rows[-1])
+    assert state["accepted"] == 1
+    assert all(math.isnan(v) for v in state["values"])

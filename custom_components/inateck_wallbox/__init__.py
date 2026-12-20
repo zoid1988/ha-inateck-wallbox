@@ -24,6 +24,7 @@ from .const import (
     MODE_CLOUD,
     MODE_LOCAL_PREFERRED,
 )
+from .control import LocalControls
 from .identity import origin_identity
 from .policy import SelectedSource, data_mode
 from .source import (
@@ -34,7 +35,7 @@ from .source import (
     resolve_mapping,
 )
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SELECT]
 RECOVERY_CHECKPOINTS = f"{DOMAIN}_local_recovery"
 
 
@@ -43,6 +44,7 @@ class WallboxRuntime:
     source: WallboxSource
     via_device_id: str | None = None
     cloud: CloudSource | None = None
+    control: LocalControls | None = None
 
 
 type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
@@ -115,10 +117,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         raise ConfigEntryError("Configured ESPHome source is missing")
     cloud = CloudSource(hass, entry)
     source = SelectedSource(hass, entry, local, cloud)
-    entry.runtime_data = WallboxRuntime(source, device_id, cloud)
+    control = LocalControls(hass, entry) if device_id else None
+    entry.runtime_data = WallboxRuntime(source, device_id, cloud, control)
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
     active_ids = {f"{entry.entry_id}_{key}" for key in source.fields}
+    active_ids.update(
+        f"{entry.entry_id}_control_{key}" for key in ("start", "stop", "current", "status")
+    )
     active_ids.update(f"{entry.entry_id}_cloud_{field.key}" for field in CLOUD_FIELDS)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.platform == DOMAIN and entity.unique_id not in active_ids:
@@ -148,14 +154,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
 
     async def updated(hass, entry):
         await entry.runtime_data.source.async_refresh()
+        if entry.runtime_data.control:
+            await entry.runtime_data.control.async_refresh()
 
     async def shutdown(event):
+        if entry.runtime_data.control:
+            await entry.runtime_data.control.async_stop()
         await entry.runtime_data.source.async_stop()
 
     entry.async_on_unload(entry.add_update_listener(updated))
     entry.async_on_unload(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown)
     )
+    if control:
+        await control.async_start()
     await entry.runtime_data.source.async_start()
     _clear_checkpoint(hass, entry.entry_id)
     return True
@@ -167,6 +179,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> 
             hass.data.setdefault(RECOVERY_CHECKPOINTS, {})[entry.entry_id] = (
                 local.recovery_checkpoint()
             )
+        if entry.runtime_data.control:
+            await entry.runtime_data.control.async_stop()
         await entry.runtime_data.source.async_stop()
         return True
     return False

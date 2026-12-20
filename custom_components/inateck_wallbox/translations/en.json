@@ -235,6 +235,32 @@
       },
       "reply_age": {
         "name": "Age of last valid charger reply"
+      },
+      "control_status": {
+        "name": "Charging control status",
+        "state": {
+          "locked": "Locked pending hardware acceptance",
+          "idle": "Ready",
+          "offline": "Receiver unavailable",
+          "unsupported": "Control unsupported",
+          "pending": "Request pending",
+          "prepared": "Request prepared",
+          "awaiting_write": "Waiting for write completion",
+          "awaiting_evidence": "Waiting for acknowledgement and effect",
+          "ack_only": "Acknowledged; effect unconfirmed",
+          "evidence_only": "Evidence observed; request unconfirmed",
+          "confirmed": "Last request confirmed",
+          "no_change": "Target already present",
+          "rejected": "Request rejected",
+          "unconfirmed": "Request effect unconfirmed",
+          "expired": "Request expired",
+          "cancelled": "Monitoring cancelled",
+          "disconnected": "Connection lost during request",
+          "invalid_reply": "Invalid response",
+          "invalid_limit": "Invalid current limit",
+          "installation_limit": "Installation ceiling not approved",
+          "busy": "Another request pending"
+        }
       }
     },
     "binary_sensor": {
@@ -255,6 +281,19 @@
       },
       "receiver_confirmed": {
         "name": "ESP · confirmed HA communication"
+      }
+    },
+    "button": {
+      "control_start": {
+        "name": "Start charging"
+      },
+      "control_stop": {
+        "name": "Stop charging"
+      }
+    },
+    "select": {
+      "control_current": {
+        "name": "Charging current limit"
       }
     }
   },
@@ -382,6 +421,47 @@
         "local": "Local readings (optional cloud diagnostics)",
         "cloud": "Origin cloud"
       }
+    }
+  },
+  "exceptions": {
+    "control_locked": {
+      "message": "Charging control is locked pending hardware acceptance."
+    },
+    "control_offline": {
+      "message": "The local receiver is unavailable."
+    },
+    "control_unsupported": {
+      "message": "This receiver does not support charging control."
+    },
+    "control_busy": {
+      "message": "Another charging request is still pending."
+    },
+    "control_invalid_limit": {
+      "message": "Select an offered permitted current level."
+    },
+    "control_installation_limit": {
+      "message": "No suitable installation current ceiling is approved."
+    },
+    "control_rejected": {
+      "message": "The charging request was rejected."
+    },
+    "control_unconfirmed": {
+      "message": "The request was not confirmed. The charger may already have reacted. It will not be retried automatically."
+    },
+    "control_disconnected": {
+      "message": "The connection was lost during the request. Its effect is unconfirmed."
+    },
+    "control_expired": {
+      "message": "The request expired."
+    },
+    "control_cancelled": {
+      "message": "Request monitoring was cancelled. This does not undo a change already sent."
+    },
+    "control_invalid_reply": {
+      "message": "The receiver supplied no valid matching response."
+    },
+    "control_failed": {
+      "message": "Charging request was not executed or confirmed."
     }
   }
 }

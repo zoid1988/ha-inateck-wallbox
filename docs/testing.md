@@ -296,3 +296,22 @@ reconnection without replay and 10,000 deterministic event interleavings.
 See [transaction scope and acceptance boundaries](charge-transactions.md).
 No HA controls, packet construction, device transport or physical effects are
 introduced or verified by these tests.
+
+## Locked local control adapter
+
+The [alpha.10 adapter notes](control-adapter.md) describe native bridge and HA
+control fixtures, including real C++ transaction code behind a test-only stdio
+API boundary. These tests cover acknowledgement/effect separation, single-submit
+semantics, boot/target changes, late callbacks, cancellation/unload, default
+release locks and absence of optimistic current/energy updates. The public
+firmware/client remain locked; validated preflight metadata and real ESP/vehicle
+acceptance are still open. No account/bootstrap tests are needed for this path.
+
+Run the focused checks with:
+
+```sh
+python -m pytest -q tests/test_control_bridge.py tests/test_charge_transaction.py tests/test_ble_write_gate.py tests/test_receiver_protocol.py
+python -m pytest -c pytest-ha.ini -q tests_ha/test_local_controls.py tests_ha/test_integration.py tests_ha/test_local_setup_ux.py tests_ha/test_local_availability.py
+```
+
+The HA control fixtures need a C++17 compiler for the cross-stack stdio tests.

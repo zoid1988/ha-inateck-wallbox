@@ -7,7 +7,7 @@ recursive-include tests_release *.py
 recursive-include docs *.md
 recursive-include include *.hpp
 recursive-include components *.py *.h *.cpp
-recursive-include tests *.py *.cpp *.json
+recursive-include tests *.py *.cpp *.hpp *.json
 recursive-include tools *.py
 recursive-include examples *.yaml *.py
 global-exclude *.pyc *.bin *.elf *.jsonl

@@ -2,9 +2,9 @@
 
 `include/inateck_wallbox/charge_transaction.hpp` adds a portable C++17 coordinator
 for an explicit start, stop or current-limit request. It is a **development
-building block**, compiled and exercised on the host. It is not connected to the
-public ESPHome receiver or HA integration. There are no new charging buttons,
-write services, firmware changes, device commands or cloud-control path.
+building block**, compiled and exercised on the host. Alpha.10 connects it through a [hardware-locked adapter](control-adapter.md) to
+the public receiver writer and prepares disabled local HA entities. No live
+installation, operational control release or cloud-control path is introduced.
 
 This step requires no account, keys, encrypted packets, charger or vehicle. The
 module receives typed observations and an existing shared BLE write arbiter;

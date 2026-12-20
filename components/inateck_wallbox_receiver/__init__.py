@@ -1,4 +1,4 @@
-"""Read-only decoded receiver; all AES material comes from owner configuration."""
+"""Decoded receiver with hardware-locked controls and owner-supplied material."""
 
 import re
 
@@ -125,6 +125,8 @@ FINAL_VALIDATE_SCHEMA = final_validate
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
+    parent = await cg.get_variable(config["ble_client_id"])
+    cg.add(var.attach_writer(parent))
     cg.add(var.set_target_mac(str(config["mac_address"]).replace(":", "").lower()))
     cg.add(var.set_poll_key_slot(config["poll_key_slot"]))
     for row in config["keys"]:

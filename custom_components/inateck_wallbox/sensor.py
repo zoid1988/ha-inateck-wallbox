@@ -21,6 +21,8 @@ from .const import (
     LOCAL_STATUS_FIELD,
     LOCAL_STATUSES,
 )
+from .control import PHASES
+from .control_entity import ControlEntity, register_when_supported
 from .entity import WallboxEntity
 
 
@@ -37,6 +39,10 @@ async def async_setup_entry(
     async_add_entities(
         CloudSensor(entry, field) for field in CLOUD_FIELDS if field.domain == "sensor"
     )
+    if entry.runtime_data.control is not None:
+        register_when_supported(
+            entry, async_add_entities, lambda: [ControlStatus(entry)]
+        )
 
 
 class CloudSensor(CloudEntity, SensorEntity):
@@ -83,3 +89,32 @@ class WallboxSensor(WallboxEntity, SensorEntity):
     @property
     def native_value(self):
         return self._source.value(self._field.key)
+
+
+class ControlStatus(ControlEntity, SensorEntity):
+    _attr_entity_registry_enabled_default = True
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = sorted(
+        PHASES
+        | {
+            "offline",
+            "unsupported",
+            "pending",
+            "invalid_reply",
+            "invalid_limit",
+            "installation_limit",
+            "busy",
+        }
+    )
+
+    def __init__(self, entry):
+        super().__init__(entry, "control_status")
+
+    @property
+    def available(self):
+        return not self._control.stopped
+
+    @property
+    def native_value(self):
+        return self._control.status

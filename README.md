@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.9
+## Home Assistant alpha — 0.1.0-alpha.10
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -24,7 +24,7 @@ release and is not included in the HACS/Marketplace default catalog.
 | Setup without an ESPHome receiver | Yes, sign in to Origin and select the charger in HA. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
-| Charge start/stop or current controls in this integration | No. Protocol research and a private ESP installation are separate. |
+| Charge start/stop and current controls | Prepared local entities are disabled and hardware-locked; no operational charging controls are released. See [adapter scope](docs/control-adapter.md). |
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
 **Start with [the HA installation and setup guide](docs/ha-alpha.md).** For local sensor
@@ -70,7 +70,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   state transitions.
 - A [charging transaction prototype](docs/charge-transactions.md) with bounded
   preparation/write/feedback phases, shared writer ownership and explicit
-  confirmation rules. It is not wired to public firmware or HA controls.
+  confirmation rules. Alpha.10 connects a [locked adapter](docs/control-adapter.md)
+  to the receiver writer and prepares local HA controls; physical release remains blocked.
 - A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
   bounded timeouts and reconnect quarantine; no command queue or replay.
 - A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)

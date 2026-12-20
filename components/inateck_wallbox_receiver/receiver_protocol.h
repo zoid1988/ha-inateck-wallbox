@@ -13,7 +13,7 @@ namespace inateck_receiver {
 
 enum Field : uint8_t { STATUS, POWER, VOLTAGE, CURRENT, LIMIT, TEMPERATURE,
                        SESSION_ENERGY, TOTAL_ENERGY, DURATION, FIELD_COUNT };
-enum class Result : uint8_t { ACCEPTED, INVALID, MISSING_KEY, UNEXPECTED, DISCONNECTED };
+enum class Result : uint8_t { ACCEPTED, INVALID, MISSING_KEY, UNEXPECTED, DISCONNECTED, CONTROL_ACK };
 struct Reading { double value{0}; uint32_t seen{0}; bool valid{false}; };
 struct Key { std::array<uint8_t, 16> key{}, iv{}; bool configured{false}; };
 struct EnergyRecord { uint64_t words[5]{}; uint32_t history_incomplete{0}, reserved{0}; };
@@ -25,7 +25,38 @@ class Receiver {
   static constexpr uint32_t REPLY_MS = 12000;
   EnergyRecord energy{};
   uint32_t accepted{0}, rejected{0}, missing_keys{0};
-  bool dirty{false};
+  bool dirty{false}, last_is_read_reply{false};
+  struct Ack { uint8_t sequence{0}, result{0}; } ack;
+  struct ReadReply { uint8_t sequence{0}; uint32_t seen{0}; uint16_t mask{0}; bool has_work{false}; } read_reply;
+  const Reading &reading(Field field) const { return readings_[field]; }
+  void abandon_read(uint8_t sequence) { if (pending_ && sequence_ == sequence) pending_ = false; }
+  Reading control_work() const { return {double(c300_state_), c300_seen_, c300_valid_}; }
+
+  // Fixed known operations only; uses the already supplied owner key slot.
+  // No key discovery, alternate authentication or generic write interface.
+  template<typename AES>
+  std::vector<uint8_t> control_request(bool current, uint8_t value, uint8_t key_id,
+      uint8_t sequence, uint16_t nonce, AES aes) const {
+    if (!connected_ || !has_key(key_id) || pending_ || sequence < 4 || sequence > 27) return {};
+    if (current) {
+      bool valid = false;
+      for (auto v : {6, 8, 10, 13, 16, 20, 24, 32}) valid |= value == v;
+      if (!valid) return {};
+    } else if (value > 1) return {};
+    uint8_t plain[16] = {0x50, 0xC2, uint8_t(current ? 0x0A : 0x0F)};
+    const size_t length = current ? 5 : 4;
+    if (current) { plain[3] = uint16_t(value * 100) >> 8; plain[4] = uint16_t(value * 100); }
+    else plain[3] = value;
+    for (size_t i = length; i < 16; ++i) plain[i] = 16 - length;
+    uint8_t key[16], iv[16], cipher[16];
+    derive_(keys_[key_id], nonce, key, iv);
+    if (!aes(true, key, iv, plain, 16, cipher)) return {};
+    const auto crc = crc_(plain, length);
+    std::vector<uint8_t> frame{0xA5, 24, 0x64, sequence, uint8_t(crc >> 8), uint8_t(crc), uint8_t(nonce >> 8), uint8_t(nonce), key_id, 1};
+    frame.insert(frame.end(), cipher, cipher + 16);
+    return frame;
+  }
+
 
   // Boot-time checkpoint restore never restores live measurements or certifies
   // the interval while the receiver was off. Separate namespace from old firmware.
@@ -63,7 +94,7 @@ class Receiver {
   bool energy_blocked() const { return (energy.words[4] >> 63) != 0; }
 
   // AES callback: bool(encrypt, key, mutable_iv, input, length, output).
-  // Only a fixed READ_TAGS packet is constructible here. No SET encoder exists.
+  // Polling is a fixed READ_TAGS request; control_request is a separate fixed encoder.
   template<typename AES>
   std::vector<uint8_t> request(uint8_t key_id, uint8_t sequence, uint16_t nonce,
                                uint32_t now, AES aes) {
@@ -83,6 +114,7 @@ class Receiver {
 
   template<typename AES>
   Result accept(const uint8_t *frame, size_t size, uint32_t now, AES aes) {
+    last_is_read_reply = false;
     if (!connected_) return Result::DISCONNECTED;
     if (size < 25 || size > 193 || frame[0] != 0xA5 || frame[1] >= 0xC0 ||
         frame[1] != size - 2 || (frame[2] & 0x60) != 0x60 || (frame[2] & 0x93)) return fail_();
@@ -109,6 +141,11 @@ class Receiver {
       command = uint16_t(command & 0x3F) << 8 | plain[pos++];
     }
     if (frame[2] & 8) { if (length - pos < 4) return fail_(); pos += 4; }
+    if (command == 0x51) {
+      if (pos >= length) return fail_();
+      ack = {frame[3], plain[pos]};
+      return Result::CONTROL_ACK;  // Does not refresh telemetry or energy.
+    }
     if (command != 0x53 && command != 0x56) return Result::UNEXPECTED;
     if (command == 0x53) {
       if (!pending_ || sequence_ != frame[3] || uint32_t(now - sent_) > REPLY_MS) return Result::UNEXPECTED;
@@ -144,7 +181,7 @@ class Receiver {
       }
       dirty |= std::memcmp(&before, &energy, sizeof(energy)) != 0;
     }
-    if (command == 0x53) pending_ = false;
+    if (command == 0x53) { last_is_read_reply = true; pending_ = false; read_reply = {frame[3], now, update.mask, update.has_work}; }
     last_reply_ = now; has_reply_ = true; increment_(accepted);
     return Result::ACCEPTED;
   }

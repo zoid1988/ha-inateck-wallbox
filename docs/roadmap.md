@@ -15,7 +15,8 @@
    A transport-free [transaction coordinator](charge-transactions.md) now models
    explicit intent, writer ownership, ACK plus post-write state/power evidence,
    cancellation and no-replay recovery. It is native-tested only; actual
-   receiver wiring, HA controls and supervised hardware acceptance remain open.
+   receiver/HA adapters are now prepared in [locked alpha.10](control-adapter.md).
+   Full fresh preflight evidence and supervised hardware acceptance remain open.
 4. Extend the read-only local HA alpha toward both adapters.
    GUI account linking/re-authentication, a pinned app-data bootstrap and
    optional read-only MQTT diagnostics are implemented. The observer is off by

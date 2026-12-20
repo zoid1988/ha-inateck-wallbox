@@ -44,6 +44,34 @@ api:
               root["result"] = result;
               root["configured"] = id(receiver).network_configured();
 
+
+    - action: inateck_receiver_control_v1
+      supports_response: only
+      variables:
+        operation: string
+        request_id: string
+        target_mac: string
+        expected_boot: string
+        action: string
+        amps: int
+      then:
+        - api.respond:
+            data: !lambda |-
+              const auto result = id(receiver).control_request(operation, request_id, target_mac, expected_boot, action, amps);
+              root["schema"] = 1;
+              root["request_id"] = request_id.size() == 32 ? request_id.str() : std::string{};
+              root["boot_id"] = id(receiver).control_boot();
+              root["target_mac"] = id(receiver).target_mac();
+              root["hardware_accepted"] = id(receiver).hardware_accepted();
+              root["ceiling"] = 0;
+              root["offered"].to<JsonArray>();
+              root["phase"] = result.phase;
+              root["reason"] = result.reason;
+              root["pending"] = result.pending;
+              root["dispatched"] = result.dispatched;
+              root["ack"] = result.ack;
+              root["effect"] = result.effect;
+
 ota:
   - platform: esphome
     password: !secret ota_password
@@ -65,18 +93,14 @@ ble_client:
   - mac_address: !secret wallbox_mac
     id: wallbox
     auto_connect: true
-    on_connect:
-      - lambda: id(receiver).connected(true);
-    on_disconnect:
-      - lambda: id(receiver).connected(false);
-      - script.stop: read_wallbox
 
 inateck_wallbox_receiver:
   id: receiver
   mac_address: !secret wallbox_mac
   ble_client_id: wallbox
   # No bundled keys. Configure the key slot(s) legitimately available to you.
-  # Their acquisition and future HA-GUI provisioning are separate work.
+  # The separate HA provisioning path may supply account network slots.
+  # Charging controls remain release-locked regardless of configured slots.
   # poll_key_slot: 0
   # keys:
   #   - slot: 0
@@ -99,38 +123,3 @@ text_sensor:
           if (!x.empty())
             id(receiver).receive(reinterpret_cast<const uint8_t *>(x.data()), x.size());
           return {};
-
-script:
-  - id: read_wallbox
-    mode: single
-    parameters:
-      ticket: uint32_t
-    then:
-      - if:
-          condition:
-            lambda: return ticket != 0 && !id(receiver).poll_frame(ticket).empty();
-          then:
-            # Only fixed READ_TAGS, no charging/current/pairing/reset command.
-            - ble_client.ble_write:
-                id: wallbox
-                service_uuid: FFE0
-                characteristic_uuid: FFE1
-                value: !lambda return id(receiver).poll_frame(ticket);
-            - lambda: id(receiver).finish_poll(ticket);
-
-interval:
-  - interval: 1s
-    then:
-      - if:
-          condition:
-            lambda: return id(receiver).needs_recovery();
-          then:
-            - script.stop: read_wallbox
-            - ble_client.disconnect: wallbox
-      - if:
-          condition:
-            lambda: return id(receiver).can_poll();
-          then:
-            - script.execute:
-                id: read_wallbox
-                ticket: !lambda return id(receiver).start_poll();
