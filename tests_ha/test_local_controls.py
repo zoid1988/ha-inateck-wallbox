@@ -19,6 +19,9 @@ from custom_components.inateck_wallbox.control import (
     ControlError,
     LocalControls,
 )
+from custom_components.inateck_wallbox.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 from custom_components.inateck_wallbox.select import CurrentLimit
 
 from .test_integration import setup_entry
@@ -120,6 +123,42 @@ async def ready(hass, source, node):
     node.accepted = True
     await client.async_refresh()
     return entry, client
+
+
+async def test_locked_diagnostics_are_passive_and_omit_control_identity(
+    hass, source, node
+):
+    entry = await setup_entry(hass, source)
+    report = await async_get_config_entry_diagnostics(hass, entry)
+    summary = report["local_control"]
+    assert summary == {
+        "release_locked": True,
+        "interface_seen": True,
+        "status": "locked",
+        "monitoring": False,
+        "stopped": False,
+        "receiver_release": "not_observed",
+        "rpc_attempts": {"inspect": 0, "submit": 0, "status": 0},
+    }
+    encoded = json.dumps(report)
+    assert node.calls == []
+    for value in (node.boot, node.target, entry.entry_id, source[0].id):
+        assert value not in encoded
+
+
+async def test_diagnostics_count_attempts_without_repeating_or_inventing_success(
+    hass, source, node
+):
+    _, client = await ready(hass, source, node)
+    node.phases = ["ack_only", "unconfirmed"]
+    with pytest.raises(ControlError, match="unconfirmed"):
+        await client.execute("start")
+    report = client.diagnostic_summary()
+    assert report["status"] == "unconfirmed" and not report["monitoring"]
+    assert report["rpc_attempts"] == {"inspect": 2, "submit": 1, "status": 1}
+    before = len(node.calls)
+    client.diagnostic_summary()
+    assert len(node.calls) == before
 
 
 async def test_public_release_lock_sends_no_rpc_even_for_direct_handler(

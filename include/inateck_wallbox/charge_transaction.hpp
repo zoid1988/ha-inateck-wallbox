@@ -5,7 +5,7 @@
 
 namespace inateck_wallbox {
 // No packets, keys, sockets or automatic retries. Inputs must come from a
-// validated adapter. This coordinator is not wired to the public receiver.
+// validated adapter. Public receiver/HA adapters remain hardware-locked.
 enum class ChargeAction : uint8_t { START, STOP, SET_CURRENT };
 enum class ChargePhase : uint8_t {
   IDLE, PREPARED, AWAITING_WRITE, AWAITING_EVIDENCE, ACK_ONLY, EVIDENCE_ONLY,

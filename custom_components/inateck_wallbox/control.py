@@ -172,6 +172,35 @@ class LocalControls:
         self._lock = asyncio.Lock()
         self._unsub = None
         self._stopped = False
+        self._rpc_counts = {"inspect": 0, "submit": 0, "status": 0}
+
+    def diagnostic_summary(self):
+        """Fixed local observations, with no RPC or identifying payload."""
+        statuses = PHASES | {
+            "pending",
+            "offline",
+            "unsupported",
+            "busy",
+            "invalid_limit",
+            "installation_limit",
+            "invalid_reply",
+            "control_failed",
+        }
+        return {
+            "release_locked": not self._accepted,
+            "interface_seen": self.supported,
+            "status": self.status if self.status in statuses else "unsupported",
+            "monitoring": bool(self._tasks),
+            "stopped": self._stopped,
+            "receiver_release": (
+                "not_observed"
+                if self._caps is None
+                else "accepted"
+                if self._caps["hardware_accepted"]
+                else "locked"
+            ),
+            "rpc_attempts": dict(self._rpc_counts),
+        }
 
     def subscribe(self, listener):
         self._listeners.add(listener)
@@ -262,6 +291,10 @@ class LocalControls:
         expected = caps or {}
         target = expected.get("target_mac", self._bound_target or "")
         try:
+            if operation in self._rpc_counts:
+                self._rpc_counts[operation] = min(
+                    self._rpc_counts[operation] + 1, 0xFFFFFFFF
+                )
             reply = await runtime.client.execute_service(
                 service,
                 {

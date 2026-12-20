@@ -13,7 +13,7 @@ compatibility check, not a sandbox for unknown code.
 ```sh
 python tools/check_ha_upgrade.py \
   --baseline previous-release.zip \
-  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.8.zip \
+  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.10.zip \
   --report rehearsal.json
 ```
 
@@ -29,7 +29,7 @@ Synthetic HA storage uses the real Store encoding. The next process loads config
 entries with HA's native deserializer and loads native device/entity registries
 from those envelopes. No registry objects survive in memory between processes.
 
-Two configurations run in each stage:
+Three configurations run in each stage:
 
 - **Local preferred, linked account, fallback off:** preserve entry data, options,
   source bindings, registry/entity/device identities, custom names, a renamed
@@ -42,6 +42,13 @@ Two configurations run in each stage:
   bootstrap material, missing power stays unavailable, and no local energy
   total or accumulating statistics class is invented. No real login, download
   or broker request occurs.
+- **Local preferred with a compatible native control interface:** repeat local
+  preservation while the receiver advertises the exact control action. Alpha 9
+  has no adapter; Alpha 10 creates disabled controls and keeps both direct calls
+  and a deliberately enabled start entity locked, without any control RPC.
+  Same-version cold restarts preserve that saved user enable without activating
+  commands. Rolling back may remove new controls while preserving primary
+  measurements, bindings and energy values.
 
 Baseline identities must remain through candidate and rollback. A new diagnostic
 may disappear when the old component is restored; existing primary entities

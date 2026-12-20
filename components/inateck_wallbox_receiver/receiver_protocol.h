@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "energy_step.h"
+#include "preflight_evidence.h"
 
 namespace inateck_receiver {
 
@@ -31,6 +32,8 @@ class Receiver {
   const Reading &reading(Field field) const { return readings_[field]; }
   void abandon_read(uint8_t sequence) { if (pending_ && sequence_ == sequence) pending_ = false; }
   Reading control_work() const { return {double(c300_state_), c300_seen_, c300_valid_}; }
+  inateck_wallbox::ControlSnapshot control_snapshot() const { return evidence_.snapshot(); }
+  inateck_wallbox::EvidenceHealth evidence_health(uint32_t now) const { return evidence_.health(now); }
 
   // Fixed known operations only; uses the already supplied owner key slot.
   // No key discovery, alternate authentication or generic write interface.
@@ -73,8 +76,11 @@ class Receiver {
   }
   void clear_network_keys() { for (uint8_t id = 16; id < 24; ++id) keys_[id] = {}; }
   bool has_key(uint8_t id) const { return id < 24 && keys_[id].configured; }
-  void connected(bool connected) {
+  void connected(bool connected, uint32_t generation = 0) {
+    if (generation) generation_ = generation;
+    else if (connected && !connected_) ++generation_;
     connected_ = connected;
+    evidence_.connection(connected, generation_);
     pending_ = false;
     has_reply_ = false;
     c300_valid_ = false;
@@ -100,11 +106,11 @@ class Receiver {
                                uint32_t now, AES aes) {
     if (!connected_ || !has_key(key_id) || (pending_ && uint32_t(now - sent_) <= REPLY_MS)) return {};
     const uint8_t plain[16] = {0x52, 0xC3, 0x00, 0xC3, 0x02, 0xC2, 0x0A, 0x2A,
-                              8, 8, 8, 8, 8, 8, 8, 8};
+                              0xC3, 0x10, 0xC3, 0x0A, 4, 4, 4, 4};
     uint8_t key[16], iv[16], cipher[16];
     derive_(keys_[key_id], nonce, key, iv);
     if (!aes(true, key, iv, plain, sizeof(plain), cipher)) return {};
-    const uint16_t crc = crc_(plain, 8);
+    const uint16_t crc = crc_(plain, 12);
     std::vector<uint8_t> frame{0xA5, 23, 0x60, sequence, uint8_t(crc >> 8), uint8_t(crc),
                               uint8_t(nonce >> 8), uint8_t(nonce), key_id};
     frame.insert(frame.end(), cipher, cipher + 16);
@@ -157,6 +163,14 @@ class Receiver {
         ((update.has_work && update.work != update.measurement_state) ||
          (!update.has_work && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&
           c300_state_ != update.measurement_state))) return fail_();
+    // Apply policy atomically with telemetry, after full packet validation.
+    auto evidence = evidence_;
+    if ((update.offers && !evidence.offers(update.offers, update.offers_size, now, generation_)) ||
+        (update.alarms && !evidence.alarms(update.alarms, update.alarms_size, now, generation_))) return fail_();
+    if (update.has_work) evidence.work(update.work, now, generation_);
+    if (update.mask & (1U << LIMIT)) evidence.limit(update.limit, now, generation_);
+    evidence_ = evidence;
+    // Identity/permission/descriptors remain absent until a verified source is wired.
     // Apply only after the complete packet has passed framing, CRC and tags.
     if (update.has_work) {
       if (update.work == 4 && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&
@@ -193,6 +207,9 @@ class Receiver {
     bool has_work{false}, has_measurement{false};
     uint8_t work{0}, measurement_state{0};
     uint32_t wh{0}, seconds{0};
+    uint16_t limit{0};
+    const uint8_t *offers{nullptr}, *alarms{nullptr};
+    size_t offers_size{0}, alarms_size{0};
     void set(Field field, double value) { values[field] = value; mask |= 1U << field; }
   };
   static uint32_t be_(const uint8_t *p, size_t n) {
@@ -237,12 +254,14 @@ class Receiver {
         u.has_measurement = true;
         if (!u.has_work) u.set(STATUS, u.measurement_state);
         u.set(POWER, power); u.set(VOLTAGE, voltage / 10.0); u.set(CURRENT, current / 100.0); u.set(DURATION, u.seconds);
-      } else if (tag == 0xC20A) { const auto amps = be_(v, 2); if (amps > 4000) return false; u.set(LIMIT, amps / 100.0); }
+      } else if (tag == 0xC20A) { const auto amps = be_(v, 2); if (amps > 4000) return false; u.limit = amps; u.set(LIMIT, amps / 100.0); }
       else if (tag == 0x2A) u.set(TEMPERATURE, (v[0] & 128) ? -int(v[0] & 127) : int(v[0]));
       else if (tag == 0xC310 && (!n || n != 1U + 2U * v[0])) return false;
       else if (tag == 0xC30A && (!n || n != 1U + 5U * v[0])) return false;
+      if (tag == 0xC310) { u.offers = v; u.offers_size = n; }
+      if (tag == 0xC30A) { u.alarms = v; u.alarms_size = n; }
     }
-    return u.mask != 0;
+    return u.mask != 0 || u.offers || u.alarms;
   }
   static uint16_t crc_(const uint8_t *data, size_t n) {
     uint16_t crc = 0xFFFF;
@@ -261,10 +280,11 @@ class Receiver {
     }
   }
   static void increment_(uint32_t &value) { if (value != UINT32_MAX) ++value; }
-  Result fail_() { increment_(rejected); return Result::INVALID; }
+  Result fail_() { evidence_.invalidate(); increment_(rejected); return Result::INVALID; }
+  inateck_wallbox::PreflightEvidence evidence_{};
   std::array<Key, 24> keys_{};
   std::array<Reading, FIELD_COUNT> readings_{};
-  uint32_t clock_[7]{}, hint_{0}, c300_seen_{0}, last_reply_{0}, sent_{0};
+  uint32_t clock_[7]{}, hint_{0}, c300_seen_{0}, last_reply_{0}, sent_{0}, generation_{0};
   uint8_t c300_state_{0}, sequence_{0};
   bool connected_{false}, pending_{false}, has_reply_{false}, c300_valid_{false}, observed_energy_{false};
 };

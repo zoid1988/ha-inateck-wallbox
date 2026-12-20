@@ -40,6 +40,7 @@ class ControlBridge {
   const std::string &target() const { return target_; }
   const std::string &request_id() const { return request_; }
   bool busy() const { return transaction_.pending(); }
+  BridgeReply diagnostic_state() const { return state_(); }
   // Public firmware constructs accepted=false; no network request can unlock it.
   BridgeReply request(const std::string &operation, const std::string &id,
                       const std::string &target, const std::string &boot,
@@ -69,8 +70,9 @@ class ControlBridge {
     control_sequence_ = uint8_t(4 + (control_sequence_counter_++ % 24));
     const auto frame = io_.command(intent, uint8_t(amps), control_sequence_);
     if (frame.empty()) { transaction_.cancel(ticket, io_.now()); return failure_("encoding_unavailable"); }
-    if (!transaction_.dispatch(ticket, control_sequence_, io_.snapshot(), io_.now())) return state_();
-    generation_ = io_.snapshot().generation;
+    const auto dispatch_snapshot = io_.snapshot();
+    if (!transaction_.dispatch(ticket, control_sequence_, dispatch_snapshot, io_.now())) return state_();
+    generation_ = dispatch_snapshot.generation;
     query_id_ = 0; last_query_at_ = io_.now(); queried_ = false;
     write_ticket_ = ticket; write_generation_ = generation_; control_write_ = true;
     if (!io_.write(frame, ticket, generation_)) write_result(ticket, generation_, false);

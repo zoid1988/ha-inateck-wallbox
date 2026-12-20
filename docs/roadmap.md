@@ -17,6 +17,11 @@
    cancellation and no-replay recovery. It is native-tested only; actual
    receiver/HA adapters are now prepared in [locked alpha.10](control-adapter.md).
    Full fresh preflight evidence and supervised hardware acceptance remain open.
+   [Normalized preflight observations](preflight-evidence.md) now handle known
+   alarms/offers/access formats and reject unknown/stale data; live identity,
+   operating permission and metadata correlation are still missing. A
+   [device acceptance procedure](hardware-acceptance.md) and reduced diagnostics
+   are prepared, not physically accepted.
 4. Extend the read-only local HA alpha toward both adapters.
    GUI account linking/re-authentication, a pinned app-data bootstrap and
    optional read-only MQTT diagnostics are implemented. The observer is off by

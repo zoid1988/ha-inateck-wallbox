@@ -6,6 +6,8 @@
 #include "aes_cbc_probe.h"
 #include <cmath>
 #include "nvs.h"
+#include "esp_heap_caps.h"
+#include "esp_system.h"
 
 namespace esphome::inateck_wallbox_receiver {
 static const char *const TAG = "inateck_receiver";
@@ -51,6 +53,7 @@ void ReceiverComponent::setup() {
   char boot[33];
   for (size_t i = 0; i < 4; ++i) snprintf(boot + i*8, 9, "%08x", unsigned(random_uint32()));
   control_.identity(target_mac_, boot);
+  ESP_LOGI(TAG, "diag boot reset=%u controls_locked=%u", unsigned(esp_reset_reason()), !HARDWARE_CONTROL_ACCEPTED);
   publish_();
 }
 
@@ -77,6 +80,7 @@ const char *ReceiverComponent::provision(const std::string &operation, const std
   if (!std::strcmp(result, "stored") || !std::strcmp(result, "erased")) {
     apply_credentials_();
     credentials_storage_error_ = false;
+    if (connected_) count_(disconnects_);
     receiver_.connected(false); connected_ = false; gate_.disconnected();
     pending_frame_.clear(); ticket_ = 0; missing_material_ = false;
     credentials_changed_ = true;
@@ -103,12 +107,14 @@ void ReceiverComponent::add_key(uint8_t slot, const std::string &key, const std:
 }
 
 void ReceiverComponent::connected(bool value) {
+  if (value && !connected_) count_(connections_);
+  if (!value && connected_) count_(disconnects_);
   if (value && !connected_) {
     if (++connection_generation_ == 0) { mark_failed(); value = false; }
   }
   connected_ = value;
   connected_at_ = millis();
-  receiver_.connected(value);
+  receiver_.connected(value, connection_generation_);
   if (value) gate_.connected(); else gate_.disconnected();
   control_.connection(value, connection_generation_);
   writer_ticket_ = 0;
@@ -144,9 +150,13 @@ void ReceiverComponent::finish_poll(uint32_t ticket) {
 bool ReceiverComponent::needs_recovery() {
   gate_.expire(millis());
   const bool timed_out = gate_.take_recovery_request();
+  if (timed_out) count_(write_timeouts_);
   const bool needed = timed_out || credentials_changed_;
   credentials_changed_ = false;
-  if (needed) { connected_ = false; receiver_.connected(false); pending_frame_.clear(); publish_(); }
+  if (needed) {
+    if (connected_) count_(disconnects_);
+    connected_ = false; receiver_.connected(false); pending_frame_.clear(); publish_();
+  }
   return needed;
 }
 void ReceiverComponent::receive(const uint8_t *data, size_t size) {
@@ -155,9 +165,12 @@ void ReceiverComponent::receive(const uint8_t *data, size_t size) {
   const auto result = receiver_.accept(data, size, received_at, aes_);
   if (result == inateck_receiver::Result::MISSING_KEY) missing_material_ = true;
   if (result == inateck_receiver::Result::ACCEPTED) { missing_material_ = false; gate_.valid_frame(millis()); }
-  if (result == inateck_receiver::Result::CONTROL_ACK)
+  if (result == inateck_receiver::Result::CONTROL_ACK) {
+    count_(acknowledgements_);
     control_.ack(connection_generation_, receiver_.ack.sequence, receiver_.ack.result);
+  }
   if (result == inateck_receiver::Result::ACCEPTED && receiver_.last_is_read_reply) {
+    count_(read_replies_);
     inateck_wallbox::ControlFeedback feedback{};
     const auto mask = receiver_.read_reply.mask;
     auto sample = [&](inateck_receiver::Field field) {
@@ -190,6 +203,22 @@ void ReceiverComponent::publish_() {
 void ReceiverComponent::save_() {
   if (receiver_.dirty && preference_.save(&receiver_.energy)) { receiver_.dirty = false; last_save_ = millis(); }
 }
+void ReceiverComponent::log_diagnostics_() {
+  const auto status = control_.diagnostic_state();
+  const auto health = receiver_.evidence_health(millis());
+  const auto caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  // Fixed fields only: no frames, credentials, names, MACs or request/boot IDs.
+  ESP_LOGI(TAG, "diag t=%u gen=%u link=%u busy=%u quarantine=%u phase=%s reason=%s missing=%u stale=%u unsupported=%u",
+    unsigned(millis()), unsigned(connection_generation_), connected_, gate_.busy(), gate_.quarantined(), status.phase, status.reason,
+    health.missing, health.stale, health.unsupported);
+  ESP_LOGI(TAG, "diag conn=%u loss=%u writes=%u commands=%u failed=%u timeouts=%u ack=%u reads=%u accepted=%u rejected=%u missing_keys=%u heap=%u block=%u min_heap=%u",
+    unsigned(connections_), unsigned(disconnects_), unsigned(writes_), unsigned(command_writes_),
+    unsigned(write_failures_), unsigned(write_timeouts_), unsigned(acknowledgements_), unsigned(read_replies_),
+    unsigned(receiver_.accepted), unsigned(receiver_.rejected), unsigned(receiver_.missing_keys),
+    unsigned(heap_caps_get_free_size(caps)), unsigned(heap_caps_get_largest_free_block(caps)),
+    unsigned(heap_caps_get_minimum_free_size(caps)));
+  last_diagnostics_ = millis();
+}
 void ReceiverComponent::loop() {
   const uint32_t now = millis();
   gate_.expire(now);
@@ -205,6 +234,7 @@ void ReceiverComponent::loop() {
   }
   if (uint32_t(now - last_publish_) >= 5000) publish_();
   if (uint32_t(now - last_save_) >= 60000) save_();
+  if (uint32_t(now - last_diagnostics_) >= 30000) log_diagnostics_();
 }
 void ReceiverComponent::on_shutdown() { save_(); }
 }  // namespace esphome::inateck_wallbox_receiver
@@ -215,15 +245,7 @@ void ReceiverWriterNode::gattc_event_handler(esp_gattc_cb_event_t event, esp_gat
 }
 uint32_t ReceiverComponent::now() const { return millis(); }
 inateck_wallbox::ControlSnapshot ReceiverComponent::snapshot() const {
-  inateck_wallbox::ControlSnapshot result{};
-  result.connected = connected_; result.generation = connection_generation_;
-  const auto work = receiver_.control_work();
-  const auto &limit = receiver_.reading(inateck_receiver::LIMIT);
-  result.work = {uint32_t(work.value), work.seen, connection_generation_, work.valid};
-  result.limit = {uint32_t(limit.value), limit.seen, connection_generation_, limit.valid};
-  // Product/access/mode/alarm/offer evidence is not yet verified by this reader.
-  // It remains invalid: neither release flags nor cached identity fabricate it.
-  return result;
+  return receiver_.control_snapshot();
 }
 std::vector<uint8_t> ReceiverComponent::command(inateck_wallbox::ChargeAction action, uint8_t amps, uint8_t sequence) {
   return receiver_.control_request(action == inateck_wallbox::ChargeAction::SET_CURRENT,
@@ -241,7 +263,8 @@ bool ReceiverComponent::write(const std::vector<uint8_t> &frame, uint32_t ticket
   writer_control_ = control_.busy();
   const auto result = esp_ble_gattc_write_char(parent->get_gattc_if(), parent->get_conn_id(),
       writer_handle_, frame.size(), const_cast<uint8_t *>(frame.data()), ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE);
-  if (result != ESP_OK) { writer_ticket_ = 0; return false; }
+  if (result != ESP_OK) { count_(write_failures_); writer_ticket_ = 0; return false; }
+  count_(writes_); if (writer_control_ && frame.size() > 3 && frame[3] >= 4 && frame[3] <= 27) count_(command_writes_);
   return true;
 }
 void ReceiverComponent::gatt_event(esp_gattc_cb_event_t event, esp_gatt_if_t iface, esp_ble_gattc_cb_param_t *param) {
@@ -257,6 +280,7 @@ void ReceiverComponent::gatt_event(esp_gattc_cb_event_t event, esp_gatt_if_t ifa
   } else if (event == ESP_GATTC_WRITE_CHAR_EVT && writer_ticket_ && param->write.handle == writer_handle_ &&
              param->write.conn_id == writer_connection_ && writer_generation_ == connection_generation_) {
     const auto ticket = writer_ticket_; const bool control = writer_control_; writer_ticket_ = 0;
+    if (param->write.status != ESP_GATT_OK) count_(write_failures_);
     if (control) control_.write_result(ticket, connection_generation_, param->write.status == ESP_GATT_OK);
     else finish_poll(ticket);
   }

@@ -65,6 +65,8 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
                    const uint8_t *input, size_t size, uint8_t *output);
   void publish_();
   void save_();
+  void log_diagnostics_();
+  static void count_(uint32_t &value) { if (value != UINT32_MAX) ++value; }
   void apply_credentials_();
   bool persist_credentials_(const inateck_receiver::Credentials &record);
   inateck_receiver::Credentials credentials_{};
@@ -86,6 +88,9 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   ESPPreferenceObject preference_{};
   std::vector<uint8_t> pending_frame_{};
   uint32_t ticket_{0}, connected_at_{0}, last_poll_{0}, last_publish_{0}, last_save_{0};
+  uint32_t last_diagnostics_{0}, connections_{0}, disconnects_{0}, writes_{0},
+           command_writes_{0}, write_failures_{0}, write_timeouts_{0},
+           acknowledgements_{0}, read_replies_{0};
   uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0};
   bool connected_{false}, polled_{false}, aes_ok_{false}, missing_material_{false};
 };

@@ -258,7 +258,7 @@ async def test_diagnostics_explain_local_failure_without_private_values(
     hass.states.async_set(health_source[1]["receiver_confirmed"], "off")
     await hass.async_block_till_done()
     report = await async_get_config_entry_diagnostics(hass, entry)
-    assert report["schema_version"] == 5
+    assert report["schema_version"] == 6
     assert report["local_status"] == "receiver_unconfirmed"
     encoded = json.dumps(report)
     for private in (entry.entry_id, health_source[0].id, *health_source[1].values()):

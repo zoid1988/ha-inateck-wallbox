@@ -14,13 +14,17 @@ charger. Other ESP variants and firmware are not verified.
 - BLE connectivity, last validated reply age, receiver state and energy quality.
   The main measurement/quality names match the HA integration's existing local
   mappings; the extra receiver-state and duration entities remain ESPHome sources.
-- Only fixed READ_TAGS requests, with at least 20 seconds between polls after a
-  three-second connection warmup. There is no current, start/stop, pairing,
-  reset or generic write-command interface. Read polls still write protocol
+- Only fixed READ_TAGS requests, including alarm groups and offered levels, with
+  at least 20 seconds between polls after a three-second connection warmup.
+  Prepared current/start/stop actions remain independently hardware-locked in
+  firmware and HA; there is no operational control, pairing, reset or generic
+  write-command interface. Read polls still write protocol
   request bytes to FFE1; this is not a passive scanner.
 - A three-second write-completion timeout and connection quarantine with one BLE
   disconnect request. Old completion tickets cannot release a newer operation.
   Reconnection depends on ESPHome's BLE client, not on periodic ESP reboots.
+- Independent [preflight evidence](preflight-evidence.md) and reduced 30-second
+  diagnostics for the [later hardware acceptance](hardware-acceptance.md).
 
 Both examined 14-/22-byte C302 layouts are recognized. Voltage is the largest
 reported voltage word. Only the first known current word is exposed; two extra

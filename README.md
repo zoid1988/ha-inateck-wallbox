@@ -72,6 +72,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   preparation/write/feedback phases, shared writer ownership and explicit
   confirmation rules. Alpha.10 connects a [locked adapter](docs/control-adapter.md)
   to the receiver writer and prepares local HA controls; physical release remains blocked.
+- [Preflight evidence and state guards](docs/preflight-evidence.md), reduced
+  operational diagnostics and a [German hardware test procedure](docs/hardware-acceptance.md).
 - A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
   bounded timeouts and reconnect quarantine; no command queue or replay.
 - A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)

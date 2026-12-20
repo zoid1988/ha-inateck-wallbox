@@ -45,8 +45,10 @@ HA option, service call, request parameter or re-enabled entity changes these
 locks. Native/HA tests explicitly inject acceptance into synthetic instances;
 that is not a consumer activation option.
 
-The reader also leaves unverified product/access/operating-mode/alarm/offer
-preflight evidence invalid. A release flag must never fabricate those observations.
+The reader now supplies observed work/limit/alarm/offer evidence and the native
+layer parses access descriptors. Product identity, operating permission and
+the live metadata source remain absent; see [preflight sources](preflight-evidence.md).
+A release flag must never fabricate those observations.
 **Physical acceptance and completion of those validated metadata sources are
 both still required.** Merely changing the release constants is insufficient and
 is not an installation procedure.
@@ -127,3 +129,5 @@ from the control acceptance scenarios.
 
 These open items prevent an operational control-release claim. The earlier
 ESP stability investigation and Origin first-setup limitation remain separate.
+The [German hardware acceptance procedure](hardware-acceptance.md) defines the
+next device phases and reduced diagnostics; no physical case is marked passed.

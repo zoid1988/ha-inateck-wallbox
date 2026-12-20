@@ -53,3 +53,12 @@ method and freshness separately. This report does not implement connection
 monitoring or a UI download. The separate HA component implements its own
 entry diagnostics endpoint with fixed local-quality and cloud-status/counter
 fields; it omits source identities, measurements and credentials.
+
+HA diagnostic schema 6 adds a fixed `local_control` section: release lock,
+interface seen, local status, monitoring/stopped flags, observed receiver lock
+or `not_observed`, and counts of inspect/submit/status RPC attempts. Downloading
+diagnostics performs no control RPC, login or retry. Attempt counts do not prove
+delivery. Targets, request/boot IDs, capabilities payloads and peer exception
+text are omitted. The public locked client performs no control RPCs.
+Reduced ESP operational logs are described in the
+[hardware procedure](hardware-acceptance.md#gezielte-diagnose-statt-rohdaten).

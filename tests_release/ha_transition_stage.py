@@ -1,12 +1,15 @@
 """One cold-process stage, run by check_ha_upgrade.py in an isolated install."""
 
+import base64
 import json
 import os
 from importlib.metadata import version
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState
 from homeassistant.helpers import area_registry as ar
@@ -120,7 +123,7 @@ async def save_snapshot(
 
 
 async def cloud_transition(hass, storage, saved, scenario):
-    import custom_components.inateck_wallbox.cloud as cloud
+    from custom_components.inateck_wallbox import cloud
 
     if saved:
         await hass.config_entries.async_initialize()
@@ -194,12 +197,12 @@ async def cloud_transition(hass, storage, saved, scenario):
         )
 
 
-@pytest.mark.parametrize("scenario", ["local", "cloud"], indirect=True)
+@pytest.mark.parametrize("scenario", ["local", "cloud", "local_control"], indirect=True)
 async def test_saved_installation_survives_package_transition(
     hass, hass_storage, saved, scenario
 ):
     import custom_components.inateck_wallbox as component
-    import custom_components.inateck_wallbox.cloud as cloud
+    from custom_components.inateck_wallbox import cloud
 
     manifest_path = Path(component.__file__).parent / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
@@ -270,6 +273,52 @@ async def test_saved_installation_survives_package_transition(
     for entity_id, state in source_states.items():
         attrs = {**state["attributes"], **({"restored": True} if saved else {})}
         hass.states.async_set(entity_id, state["state"], attrs)
+    native_client = None
+    native_parent = None
+    if scenario == "local_control":
+        # Advertise a compatible synthetic endpoint even to the old archive.
+        # Nothing can execute: a release-locked candidate must not call it.
+        from aioesphomeapi import UserService, UserServiceArg, UserServiceArgType
+        from aioesphomeapi.model import SupportsResponseType
+
+        device = dr.async_get(hass).async_get(entry.data["source_device_id"])
+        native_parent = hass.config_entries.async_get_entry(device.config_entry_id)
+        native_client = SimpleNamespace(
+            noise_psk=base64.b64encode(bytes(range(32))).decode(),
+            execute_service=AsyncMock(
+                side_effect=AssertionError("Unexpected control RPC")
+            ),
+        )
+        service = UserService(
+            name="inateck_receiver_control_v1",
+            key=77,
+            supports_response=SupportsResponseType.ONLY,
+            args=[
+                UserServiceArg(
+                    name=name,
+                    type=(
+                        UserServiceArgType.INT
+                        if name == "amps"
+                        else UserServiceArgType.STRING
+                    ),
+                )
+                for name in (
+                    "operation",
+                    "request_id",
+                    "target_mac",
+                    "expected_boot",
+                    "action",
+                    "amps",
+                )
+            ],
+        )
+        native_parent.runtime_data = SimpleNamespace(
+            available=True,
+            main_device_entry_id=device.id,
+            client=native_client,
+            services={77: service},
+        )
+        native_parent._async_set_state(hass, ConfigEntryState.LOADED, None)
     with (
         patch.object(cloud, "make_origin_client") as account,
         patch.object(cloud, "mqtt_client") as broker,
@@ -343,6 +392,40 @@ async def test_saved_installation_survives_package_transition(
         account.assert_not_called()
         broker.assert_not_called()
         assert not hass.services.async_services().get(DOMAIN)
+        control_check = "not_advertised"
+        if native_client is not None:
+            control = getattr(entry.runtime_data, "control", None)
+            if control is None:
+                assert not any(key.startswith("control_") for key in fields)
+                control_check = "adapter_absent"
+            else:
+                assert control.supported and not control.available
+                assert control.diagnostic_summary()["release_locked"]
+                assert all(
+                    "control_" + key in fields
+                    for key in ("start", "stop", "current", "status")
+                )
+                for key in ("start", "stop", "current"):
+                    # Preserve a saved user enable; defaults are disabled.
+                    if not saved or "control_" + key not in saved["expected"]:
+                        assert fields["control_" + key]["disabled_by"] is not None
+                from custom_components.inateck_wallbox.control import ControlError
+
+                with pytest.raises(ControlError, match="locked"):
+                    await control.execute("start")
+                if not saved:
+                    registry.async_update_entity(
+                        fields["control_start"]["entity_id"], disabled_by=None
+                    )
+                    await hass.async_block_till_done()
+                    fields = derived(registry, entry)
+                    assert (
+                        hass.states.get(fields["control_start"]["entity_id"]).state
+                        == "unavailable"
+                    )
+                    expected = fields
+                native_client.execute_service.assert_not_called()
+                control_check = "release_locked_no_rpc"
         await save_snapshot(
             hass,
             registry,
@@ -358,7 +441,10 @@ async def test_saved_installation_survives_package_transition(
                 "cloud_not_opened": True,
                 "receiver_binding_preserved": True,
                 "restored_values_rejected": bool(saved),
+                "control_adapter": control_check,
             },
             scenario,
             metadata,
         )
+    if native_parent is not None:
+        native_parent._async_set_state(hass, ConfigEntryState.NOT_LOADED, None)

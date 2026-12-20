@@ -59,6 +59,13 @@ int main() {
       for (uint8_t i = 0; i < inateck_receiver::FIELD_COUNT; ++i)
         std::cout << ' ' << std::setprecision(12) << (receiver.available(inateck_receiver::Field(i), now) ? receiver.value(inateck_receiver::Field(i)) : NAN);
       std::cout << '\n';
+    } else if (action == 'E') {
+      uint32_t now; std::cin >> now;
+      const auto s = receiver.control_snapshot(); const auto h = receiver.evidence_health(now);
+      std::cout << "E " << unsigned(h.missing) << ' ' << unsigned(h.stale) << ' ' << unsigned(h.unsupported);
+      for (const auto &v : {s.product,s.work,s.allowed,s.alarm,s.charge_writable,s.current_writable,s.offered_levels,s.limit})
+        std::cout << ' ' << v.value << ' ' << v.seen << ' ' << v.generation << ' ' << v.valid;
+      std::cout << '\n';
     } else if (action == 'B') {
       const auto checkpoint = receiver.energy;
       receiver = {};

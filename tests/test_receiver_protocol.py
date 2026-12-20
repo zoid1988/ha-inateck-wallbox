@@ -111,6 +111,107 @@ def snapshot(row):
     }
 
 
+def evidence(row):
+    assert row[0] == "E"
+    fields = (
+        "product",
+        "work",
+        "permission",
+        "alarm",
+        "charge_access",
+        "current_access",
+        "offers",
+        "limit",
+    )
+    return {
+        "missing": int(row[1]),
+        "stale": int(row[2]),
+        "unsupported": int(row[3]),
+        **{
+            key: tuple(map(int, row[4 + i * 4 : 8 + i * 4]))
+            for i, key in enumerate(fields)
+        },
+    }
+
+
+def test_real_receiver_supplies_only_observed_preflight_fields(native_receiver):
+    payload = bytes.fromhex("C30001 C20A03E8 C3100703025803E80640 C30A0100")
+    rows = run(
+        native_receiver, setup() + [feed(packet(payload), 100), "E 100", "E 5101"]
+    )
+    assert rows[0] == ["A", "0"]
+    live, stale = map(evidence, rows[1:])
+    assert (
+        live["missing"] == 1 | 4 | 16 | 32
+    )  # No fabricated identity/permission/access.
+    assert live["work"] == (1, 100, 1, 1)
+    assert live["offers"] == (1 | 4 | 16, 100, 1, 1)
+    assert live["alarm"] == (0, 100, 1, 1) and live["limit"] == (10, 100, 1, 1)
+    assert stale["stale"] == 2 | 8 | 64 | 128
+
+
+@pytest.mark.parametrize("group", [1, 2, 255])
+def test_alarm_bits_are_not_whitelisted_for_start(native_receiver, group):
+    payload = bytes.fromhex("C30A0601") + bytes([group]) + bytes.fromhex("00000200")
+    live = evidence(
+        run(native_receiver, setup() + [feed(packet(payload), 100), "E 100"])[-1]
+    )
+    assert live["alarm"] == (1, 100, 1, 1) and live["unsupported"] & 8
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "C310050202580258",  # Duplicate offered level.
+        "C31003010546",  # Fractional/unknown offered level.
+        "C30A0B0201000000000100000000",  # Duplicate alarm group.
+    ],
+)
+def test_malformed_policy_revokes_control_evidence_without_partial_telemetry(
+    native_receiver, suffix
+):
+    initial = packet(bytes.fromhex("C30001 C20A03E8"))
+    malformed = packet(bytes.fromhex("C30004 " + suffix))
+    rows = run(
+        native_receiver,
+        setup() + [feed(initial, 100), feed(malformed, 101), "E 101", "S 101"],
+    )
+    assert rows[1] == ["A", "1"]
+    assert evidence(rows[2])["missing"] == 255
+    assert snapshot(rows[3])["values"][0] == 1
+
+
+def test_fractional_limit_is_not_truncated_into_control_permission(native_receiver):
+    rows = run(
+        native_receiver,
+        setup() + [feed(packet(bytes.fromhex("C20A0546")), 100), "E 100", "S 100"],
+    )
+    assert evidence(rows[1])["limit"][3] == 0
+    assert snapshot(rows[2])["values"][4] == 13.5
+
+
+def test_c302_and_unrelated_frames_do_not_fill_or_refresh_control_work(native_receiver):
+    rows = run(
+        native_receiver,
+        setup() + [feed(packet(b"\xc3\x02\x0e" + measure()), 100), "E 100"],
+    )
+    assert evidence(rows[-1])["missing"] & 2
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            feed(packet(bytes.fromhex("C30001")), 100),
+            feed(packet(bytes.fromhex("2A17")), 5000),
+            "E 5101",
+            "C 0",
+            "C 1",
+            "E 5102",
+        ],
+    )
+    assert evidence(rows[2])["stale"] & 2
+    assert evidence(rows[-1])["missing"] == 255
+
+
 @pytest.mark.parametrize("layout", [14, 22])
 @pytest.mark.parametrize("now", [0, 1000, 0xFFFFFF00])
 def test_real_receiver_decodes_fields_and_expires_at_rollover(
@@ -153,7 +254,7 @@ def test_only_fixed_read_request_is_constructed_and_reply_is_correlated(
 ):
     nonce, seq = 321, 17
     key, iv = derive_keys(KEY, IV, nonce)
-    plain = b"\x52\xc3\0\xc3\x02\xc2\x0a\x2a" + bytes([8]) * 8
+    plain = b"\x52\xc3\0\xc3\x02\xc2\x0a\x2a\xc3\x10\xc3\x0a" + bytes([4]) * 4
     enc = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
     cipher = enc.update(plain) + enc.finalize()
     request = (
@@ -169,7 +270,10 @@ def test_only_fixed_read_request_is_constructed_and_reply_is_correlated(
         setup() + [request, feed(wrong, 1100), feed(reply, 1200), feed(reply, 1300)],
     )
     decoded = decode_packet(bytes.fromhex(rows[0][1]), KEYS)
-    assert decoded.command == 0x52 and decoded.payload == b"\xc3\0\xc3\x02\xc2\x0a\x2a"
+    assert (
+        decoded.command == 0x52
+        and decoded.payload == b"\xc3\0\xc3\x02\xc2\x0a\x2a\xc3\x10\xc3\x0a"
+    )
     assert rows[1:] == [["A", "3"], ["A", "0"], ["A", "3"]]
     rows = run(native_receiver, setup() + [request, feed(reply, 13001)])
     assert rows[-1] == ["A", "3"]
@@ -328,7 +432,7 @@ def test_notification_in_network_slot_uses_only_configured_material(native_recei
 def test_lost_reply_allows_retry_but_does_not_invent_response(native_receiver):
     nonce, seq = 321, 17
     key, iv = derive_keys(KEY, IV, nonce)
-    plain = b"\x52\xc3\0\xc3\x02\xc2\x0a\x2a" + bytes([8]) * 8
+    plain = b"\x52\xc3\0\xc3\x02\xc2\x0a\x2a\xc3\x10\xc3\x0a" + bytes([4]) * 4
     encrypt = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
     cipher = encrypt.update(plain) + encrypt.finalize()
     args = f"0 {seq} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
