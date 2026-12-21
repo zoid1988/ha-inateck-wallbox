@@ -5,6 +5,10 @@ opening HA, BLE, MQTT or Origin connections. It neither restarts the receiver
 nor changes the charger. This is a developer diagnostic tool, separate from
 the HA integration and its live availability policy.
 
+For saved HA history arrays, use the [history importer](receiver-history-import.md).
+It reconstructs recorded source states without adding fictional polling samples
+or exposing the configured entity IDs in the report.
+
 A receiver's error counters can return to zero after a reboot. A final snapshot
 of zero errors therefore cannot establish that the entire observation was
 healthy. Keep the original HA history outside the public repository and assess

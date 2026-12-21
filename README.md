@@ -84,6 +84,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   separating resource budgets and diagnostic evidence from a proven reliability fix.
 - An [offline receiver health report](docs/receiver-health-report.md) that keeps
   earlier outages visible across resets and rejects frozen flags as fresh proof.
+- A [saved HA history importer](docs/receiver-history-import.md) for that report,
+  with explicit source roles, conservative gap handling and reduced output.
 - Offline session replay across encrypted frames, measurement parsing and the
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy

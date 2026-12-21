@@ -6,6 +6,13 @@ synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
 a mutated IV. This verifies the check's contract, not ESP hardware; see
 [receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
 
+## Saved receiver history
+
+`tests/test_receiver_history.py` checks the offline [HA history importer](receiver-history-import.md)
+with compressed/full synthetic histories, timezone and same-time joins, missing
+or restored sources, resets, gaps, exact numeric counters and bounded CLI errors.
+It makes no network/device request and does not alter a running observation.
+
 ## HA component tests
 
 The protocol suite below stays independent of Home Assistant. For the new
