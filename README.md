@@ -24,6 +24,7 @@ release and is not included in the HACS/Marketplace default catalog.
 | Setup without an ESPHome receiver | Yes, sign in to Origin and select the charger in HA. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
+| Replace a removed local receiver | Reconfigure the existing entry, assign the replacement sensors and confirm the same charger; entity identities are kept. See [local setup](docs/local-setup.md#entfernten-esphome-empfänger-ersetzen). |
 | Charge start/stop and current controls | Prepared local entities are disabled and hardware-locked; no operational charging controls are released. See [adapter scope](docs/control-adapter.md). |
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 

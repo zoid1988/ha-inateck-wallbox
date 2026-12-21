@@ -79,6 +79,20 @@
           "source_device_id": "ESPHome device",
           "name": "Wallbox name"
         }
+      },
+      "replace_source": {
+        "title": "Replace ESPHome receiver",
+        "description": "The previous ESPHome receiver is no longer present in Home Assistant. Select the receiver for this wallbox. The existing wallbox entry is kept.",
+        "data": {
+          "source_device_id": "New ESPHome receiver"
+        }
+      },
+      "confirm_source_replacement": {
+        "title": "Confirm receiver replacement",
+        "description": "Check that the newly assigned sensors belong to the same wallbox. Existing HA history remains attached to this entry. A new energy source may have a different total; missing energy is not backfilled.",
+        "data": {
+          "confirm": "This is the same wallbox and the new sources are correctly assigned."
+        }
       }
     },
     "error": {
@@ -109,7 +123,8 @@
       "mapping_unit_voltage": "Select voltage in V, mV or another supported voltage unit.",
       "mapping_unit_temperature": "Select temperature in °C, °F or K.",
       "mapping_unit_energy": "Select energy in Wh, kWh or another supported energy unit.",
-      "mapping_unit_duration": "Select duration in s, min or another supported duration unit."
+      "mapping_unit_duration": "Select duration in s, min or another supported duration unit.",
+      "replacement_confirmation_required": "Confirm the receiver replacement."
     },
     "abort": {
       "already_configured": "This charger or receiver is already configured.",

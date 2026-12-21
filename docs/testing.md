@@ -304,10 +304,21 @@ error correction, compatible units, offline setup and reconfiguration without
 changing existing entity identities. Malformed unit metadata yields a fixed
 error rather than echoing its contents. German/English helper texts are checked.
 
+`tests_ha/test_receiver_replacement.py` exercises reconfiguration after a local
+receiver is removed: replacement selection, explicit same-charger confirmation,
+cancel without saving, duplicate ownership, and source/unit revalidation before
+commit. A removed sensor recreated under its old name requires a new selection
+and confirmation. Entry/entity IDs, a custom entity name, options and linked
+account data are retained; the new energy total is read without adding the old
+one. An offline but still registered receiver keeps the ordinary mapping form.
+These are real HA flow/reload tests using synthetic sources; they do not prove
+physical charger identity, migrate ESP counter storage or verify the Recorder
+database and long-term statistics.
+
 Run the focused local UI, source and recovery coverage with:
 
 ```sh
-python -m pytest -c pytest-ha.ini -q tests_ha/test_local_setup_ux.py tests_ha/test_integration.py tests_ha/test_local_availability.py
+python -m pytest -c pytest-ha.ini -q tests_ha/test_local_setup_ux.py tests_ha/test_receiver_replacement.py tests_ha/test_integration.py tests_ha/test_local_availability.py
 ```
 
 These tests use synthetic HA registry/state fixtures and no live installation.

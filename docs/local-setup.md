@@ -47,6 +47,35 @@ Sie kann beispielsweise zwei verschieden benannte Leistungssensoren desselben
 Geräts nicht fachlich voneinander unterscheiden. Prüfe deshalb, ob die ausgewählte
 Quelle tatsächlich die Wallbox beschreibt.
 
+## Entfernten ESPHome-Empfänger ersetzen
+
+Ist der alte ESPHome-Empfänger aus Home Assistant entfernt worden, kannst du
+den **vorhandenen Wallbox-Eintrag → Neukonfigurieren** öffnen. Wähle dort den
+neuen, bereits in ESPHome eingerichteten Empfänger aus, ordne seine Sensoren zu
+und bestätige ausdrücklich, dass sie zu **derselben physischen Wallbox** gehören.
+Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
+Abbrechen übernimmt keine neue Zuordnung.
+
+Ein Empfänger, der schon einem anderen Wallbox-Eintrag zugeordnet ist, wird
+abgelehnt. Entfernte, deaktivierte oder während der Einrichtung ersetzte
+Sensoren müssen erneut ausgewählt werden. Ein nur vorübergehend offline
+befindlicher, weiterhin registrierter ESP öffnet die normale Sensorzuordnung;
+ein Empfängerwechsel ist dafür nicht nötig.
+
+Der bestehende Integrationseintrag, seine abgeleiteten Entitäts-IDs, eigenen
+Entitätsnamen, Optionen und eine vorhandene Origin-Verknüpfung bleiben erhalten.
+Die bisherige HA-Historie bleibt damit den bisherigen Entitäten zugeordnet.
+Ein neuer Energiezähler wird jedoch mit seinem tatsächlich gemeldeten Stand
+übernommen: Der Ablauf überträgt keinen ESP-Zählerstand, ergänzt keine fehlende
+Energie und korrigiert keine Langzeitstatistik. Prüfe deshalb insbesondere den
+Gesamtenergiezähler vor der Bestätigung. Für einen prüfbaren alten Zählerstand
+gibt es separat den [Offline-Migrationskandidaten](energy-checkpoint-migration.md).
+
+Dieser Ablauf betrifft lokale Einträge mit entferntem Empfänger. Er installiert
+keine Firmware und überträgt keine Wallbox-Zugangsdaten. Die Prüfung derselben
+physischen Wallbox erfolgt durch deine Bestätigung, nicht durch automatische
+Erkennung. Ein anderer Lader sollte als eigener Wallbox-Eintrag eingerichtet werden.
+
 ## Warum fehlen aktuelle Werte?
 
 Öffne am Gerät die Diagnose **Lokaler Verbindungsstatus** und anschließend die

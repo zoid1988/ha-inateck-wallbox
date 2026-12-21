@@ -39,6 +39,9 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._source_device = ""
         self._name = "Inateck Wallbox"
         self._setup_mode = MODE_LOCAL_PREFERRED
+        self._replace_source = False
+        self._replacement_mapping: dict[str, str] | None = None
+        self._replacement_bindings: dict[str, str] = {}
 
     @staticmethod
     @callback
@@ -141,30 +144,124 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
                     if isinstance(value, str)
                 }
             else:
-                data = {
-                    **(
-                        self._get_reconfigure_entry().data
-                        if self.source == "reconfigure"
-                        else {}
-                    ),
-                    CONF_BACKEND: BACKEND_ESPHOME,
-                    CONF_SOURCE_DEVICE: self._source_device,
-                    CONF_ENTITIES: dict(user_input),
-                    CONF_ENTITY_BINDINGS: mapping_bindings(self.hass, user_input),
-                }
-                if self.source == "reconfigure":
-                    entry = self._get_reconfigure_entry()
-                    if entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN:
-                        self.hass.config_entries.async_update_entry(
-                            entry,
-                            options={**entry.options, CONF_MODE: MODE_LOCAL_PREFERRED},
-                        )
-                    return self.async_update_reload_and_abort(entry, data_updates=data)
-                return self.async_create_entry(
-                    title=self._name, data=data, options={CONF_MODE: self._setup_mode}
-                )
+                if self.source == "reconfigure" and self._replace_source:
+                    self._replacement_mapping = dict(user_input)
+                    self._replacement_bindings = mapping_bindings(self.hass, user_input)
+                    return await self.async_step_confirm_source_replacement()
+                return await self._finish_local_mapping(user_input)
         return self.async_show_form(
             step_id="entities", errors=errors, data_schema=self._schema(defaults)
+        )
+
+    async def _finish_local_mapping(self, mapping):
+        data = {
+            **(
+                self._get_reconfigure_entry().data
+                if self.source == "reconfigure"
+                else {}
+            ),
+            CONF_BACKEND: BACKEND_ESPHOME,
+            CONF_SOURCE_DEVICE: self._source_device,
+            CONF_ENTITIES: dict(mapping),
+            CONF_ENTITY_BINDINGS: mapping_bindings(self.hass, mapping),
+        }
+        if self.source == "reconfigure":
+            entry = self._get_reconfigure_entry()
+            if entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN:
+                self.hass.config_entries.async_update_entry(
+                    entry, options={**entry.options, CONF_MODE: MODE_LOCAL_PREFERRED}
+                )
+            return self.async_update_reload_and_abort(entry, data_updates=data)
+        return self.async_create_entry(
+            title=self._name, data=data, options={CONF_MODE: self._setup_mode}
+        )
+
+    def _replacement_device_error(self, device):
+        if not isinstance(device, str) or not is_esphome_device(self.hass, device):
+            return "invalid_source"
+        if any(
+            entry.entry_id != self.context.get("entry_id")
+            and entry.data.get(CONF_SOURCE_DEVICE) == device
+            for entry in self._async_current_entries()
+        ):
+            return "already_configured"
+        return None
+
+    async def async_step_replace_source(self, user_input=None):
+        if self.source != "reconfigure" or not self._replace_source:
+            return self.async_abort(reason="source_missing")
+        errors = {}
+        if user_input is not None:
+            device = user_input.get(CONF_SOURCE_DEVICE)
+            reason = self._replacement_device_error(device)
+            if reason == "already_configured":
+                return self.async_abort(reason=reason)
+            if reason:
+                errors["base"] = reason
+            else:
+                self._source_device = device
+                self._replacement_mapping = None
+                self._replacement_bindings = {}
+                return await self.async_step_entities()
+        return self.async_show_form(
+            step_id="replace_source",
+            errors=errors,
+            data_schema=p.Schema(
+                {
+                    p.Required(CONF_SOURCE_DEVICE): selector.DeviceSelector(
+                        {"filter": {"integration": "esphome"}}
+                    )
+                }
+            ),
+        )
+
+    async def async_step_confirm_source_replacement(self, user_input=None):
+        if (
+            self.source != "reconfigure"
+            or not self._replace_source
+            or self._replacement_mapping is None
+        ):
+            return self.async_abort(reason="source_missing")
+        errors = {}
+        if user_input is not None:
+            if user_input.get("confirm") is not True:
+                errors["base"] = "replacement_confirmation_required"
+            else:
+                reason = self._replacement_device_error(self._source_device)
+                if reason == "already_configured":
+                    return self.async_abort(reason=reason)
+                if reason:
+                    self._replacement_mapping = None
+                    self._replacement_bindings = {}
+                    return await self.async_step_replace_source(
+                        {CONF_SOURCE_DEVICE: self._source_device}
+                    )
+                mapping = self._replacement_mapping
+                errors = mapping_errors(
+                    self.hass, self._source_device, mapping, check_units=True
+                )
+                if not errors:
+                    current = mapping_bindings(self.hass, mapping)
+                    errors = {
+                        key: "mapping_missing"
+                        for key, binding in self._replacement_bindings.items()
+                        if current.get(key) != binding
+                    }
+                if errors:
+                    self._replacement_mapping = None
+                    self._replacement_bindings = {}
+                    return self.async_show_form(
+                        step_id="entities",
+                        errors=errors,
+                        data_schema=self._schema(mapping),
+                    )
+                return await self._finish_local_mapping(mapping)
+        return self.async_show_form(
+            step_id="confirm_source_replacement",
+            errors=errors,
+            data_schema=p.Schema(
+                {p.Required("confirm", default=False): selector.BooleanSelector()}
+            ),
         )
 
     async def async_step_reconfigure(
@@ -177,6 +274,9 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._source_device = entry.data[CONF_SOURCE_DEVICE]
         self._name = entry.title
         if not is_esphome_device(self.hass, self._source_device):
+            if entry.data.get(CONF_BACKEND) == BACKEND_ESPHOME:
+                self._replace_source = True
+                return await self.async_step_replace_source(user_input)
             return self.async_abort(reason="source_missing")
         if user_input is None:
             return self.async_show_form(

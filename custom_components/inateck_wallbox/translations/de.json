@@ -79,6 +79,20 @@
           "source_device_id": "ESPHome-Gerät",
           "name": "Name der Wallbox"
         }
+      },
+      "replace_source": {
+        "title": "ESPHome-Empfänger ersetzen",
+        "description": "Der bisherige ESPHome-Empfänger ist nicht mehr in Home Assistant vorhanden. Wähle den Empfänger für diese Wallbox aus. Der vorhandene Wallbox-Eintrag bleibt bestehen.",
+        "data": {
+          "source_device_id": "Neuer ESPHome-Empfänger"
+        }
+      },
+      "confirm_source_replacement": {
+        "title": "Empfängerwechsel bestätigen",
+        "description": "Prüfe, dass die neu zugeordneten Sensoren zu derselben Wallbox gehören. Die vorhandene HA-Historie bleibt diesem Eintrag zugeordnet. Ein neuer Energiezähler kann einen anderen Stand haben; fehlende Energie wird nicht ergänzt.",
+        "data": {
+          "confirm": "Das ist dieselbe Wallbox und die neuen Quellen sind richtig zugeordnet."
+        }
       }
     },
     "error": {
@@ -109,7 +123,8 @@
       "mapping_unit_voltage": "Hier wird eine Spannung in V, mV oder einer anderen unterstützten Spannungseinheit benötigt.",
       "mapping_unit_temperature": "Hier wird eine Temperatur in °C, °F oder K benötigt.",
       "mapping_unit_energy": "Hier wird ein Energiewert in Wh, kWh oder einer anderen unterstützten Energieeinheit benötigt.",
-      "mapping_unit_duration": "Hier wird ein Zeitwert in s, min oder einer anderen unterstützten Zeiteinheit benötigt."
+      "mapping_unit_duration": "Hier wird ein Zeitwert in s, min oder einer anderen unterstützten Zeiteinheit benötigt.",
+      "replacement_confirmation_required": "Bitte den Empfängerwechsel bestätigen."
     },
     "abort": {
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
