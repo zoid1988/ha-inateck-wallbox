@@ -90,6 +90,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   native energy counter, using only synthetic inputs.
 - A [counter-quality guard](docs/energy-quality.md) that holds unexplained energy
   jumps and flags incomplete totals rather than adding ambiguous summaries.
+- An [offline legacy energy-checkpoint converter](docs/energy-checkpoint-migration.md)
+  that preserves exact words and uncertainty for migration review, without device writes.
 - Bounded protocol diagnostic reports that omit frames, keys, identifiers and
   measurement values; a synthetic example needs no hardware or account.
 - Origin profile validation, bounded read/connection retry decisions and

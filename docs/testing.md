@@ -6,6 +6,13 @@ synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
 a mutated IV. This verifies the check's contract, not ESP hardware; see
 [receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
 
+## Energy checkpoints
+
+`tests/test_energy_migration.py` checks the offline
+[checkpoint converter](energy-checkpoint-migration.md), using the actual portable
+receiver record/restore and counter code. All inputs are synthetic; no hardware
+export, NVS write, account or BLE operation is performed.
+
 ## Saved receiver history
 
 `tests/test_receiver_history.py` checks the offline [HA history importer](receiver-history-import.md)

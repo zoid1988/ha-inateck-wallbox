@@ -117,6 +117,10 @@ the private firmware's old five-word record or automatically preserve that
 installation's total/entity identity. Do not flash it over an existing energy
 installation without backups and a reviewed identity/checkpoint migration plan.
 
+An [offline checkpoint converter](energy-checkpoint-migration.md) can prepare
+a logical review candidate from an exact legacy record. It does not read or
+write NVS, add an import action or perform this installation/migration.
+
 Changed records are offered to ESPHome preferences at most once per minute and
 on graceful shutdown. Persistence is buffered; abrupt power loss can lose recent
 progress. Physical flash durability and continuity with a nonzero real total

@@ -11,6 +11,8 @@ aus. Für die spätere Gerätephase wird ein eigenes Wartungsfenster vereinbart.
 - Bisherige ESP-Konfiguration, zugehörige Includes, echtes OTA-Image,
   Partitionierung und Energie-/Entitätsstand sichern. Das öffentliche
   Empfängerformat übernimmt den alten privaten NVS-Zähler nicht automatisch.
+  Ein [Offline-Konverter](energy-checkpoint-migration.md) bereitet lediglich einen
+  logischen Prüfkandidaten vor; er ersetzt weder Export noch tatsächlichen Import.
 - Commit, ESPHome-/SDK-Version, SHA256 des tatsächlich installierbaren Images
   und freien OTA-Slot festhalten. Ein synthetischer Compile-Test ist kein
   Nachweis für die Partitionierung des vorhandenen ESP.
