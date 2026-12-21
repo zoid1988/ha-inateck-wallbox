@@ -6,6 +6,14 @@ synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
 a mutated IV. This verifies the check's contract, not ESP hardware; see
 [receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
 
+## Installed diagnostic package
+
+The [installed-package rehearsal](diagnostic-package-rehearsal.md) exercises the
+diagnostic CLIs from the actual built wheel in a fresh environment. It verifies
+identity, matching direct/history evidence, energy-candidate flags and OTA-size
+boundaries without live hardware or accounts. The wheel is trusted code, not
+an input to a security sandbox.
+
 ## OTA file size
 
 `tests/test_ota_size.py` checks the [saved-layout size assessment](ota-size-check.md):

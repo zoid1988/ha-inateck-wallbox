@@ -131,6 +131,7 @@ python -m pip install --no-build-isolation --no-deps -e .
 python tools/check_public_tree.py
 python -m pytest
 python -m build --no-isolation
+python tools/check_diagnostic_package.py --wheel dist/*.whl
 ```
 
 The test suite needs **no device, network, account, environment credentials or
@@ -138,6 +139,9 @@ private files**. Test keys are generated from simple integer sequences. Native
 tests use the standard C++ library and work without Apple-specific crypto APIs.
 CI is prepared for Linux/Python 3.11, 3.13, 3.14 and macOS/Python 3.14. A successful
 local run is not a claim that the GitHub-hosted jobs have already run.
+
+The [installed diagnostic rehearsal](docs/diagnostic-package-rehearsal.md) also
+checks the built wheel in a fresh temporary environment with synthetic data.
 
 ## Synthetic example
 

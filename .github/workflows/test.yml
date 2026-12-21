@@ -42,3 +42,5 @@ jobs:
         run: python -m pytest
       - name: Build source and wheel distributions
         run: python -m build --no-isolation
+      - name: Rehearse diagnostic CLIs from the installed wheel
+        run: python tools/check_diagnostic_package.py --wheel dist/*.whl
