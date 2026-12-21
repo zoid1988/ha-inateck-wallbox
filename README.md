@@ -101,10 +101,12 @@ The HA component implements MQTT readings, cloud-only setup and explicitly
 enabled fallback alongside the local adapter. Importing the protocol package performs no I/O, opens
 no MQTT connection and transmits no charging commands.
 
-Private hardware research observed telemetry, current adjustment and supervised
-ESP-based start/stop effects under load. Those controls are not exposed by this
-custom integration; newer firmware feedback and broad reliability still need
-additional vehicle testing. Other
+Supervised tests on the installed private ESPHome prototype verified 6/10 A
+adjustments under load, HA-triggered stop/start with vehicle confirmation, and
+short reconnect/persistence checks. See the [dated hardware test status](docs/hardware-test-status.md)
+for the tested path, earlier failures and remaining acceptance work. These results
+do not accept the public receiver or its locked HA controls; long-term connection
+reliability remains open. Other
 models, firmware variants and unspecified protocol fields are not claimed to
 work. The two additional words in the 22-byte measurement layout remain
 uninterpreted; they are not labelled as extra phase currents.

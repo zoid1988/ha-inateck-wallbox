@@ -11,12 +11,18 @@
    An [offline health report](receiver-health-report.md) now distinguishes
    advancing confirmed exchanges, frozen flags, observation gaps and resets
    without discarding earlier failures when device counters restart at zero.
-3. Perform the supervised vehicle tests for live HA start/stop and consumption.
+3. Complete hardware acceptance for the public receiver and HA control adapter.
+   A supervised session on the existing private ESPHome prototype verified
+   low-current changes, stop/start and fresh power feedback; short HA/ESP/wallbox
+   recovery checks also passed after earlier failed attempts. See the
+   [dated hardware test status](hardware-test-status.md). Those observations
+   do not accept a different public firmware image or its energy migration.
    A transport-free [transaction coordinator](charge-transactions.md) now models
    explicit intent, writer ownership, ACK plus post-write state/power evidence,
    cancellation and no-replay recovery. It is native-tested only; actual
    receiver/HA adapters are now prepared in [locked alpha.10](control-adapter.md).
-   Full fresh preflight evidence and supervised hardware acceptance remain open.
+   Full fresh preflight evidence and supervised acceptance of those public
+   adapters remain open.
    [Normalized preflight observations](preflight-evidence.md) now handle known
    alarms/offers/access formats and reject unknown/stale data; live identity,
    operating permission and metadata correlation are still missing. A

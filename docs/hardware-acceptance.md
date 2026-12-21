@@ -45,6 +45,10 @@ Test-Firmware-Paket müssen vor Phase C vorliegen. Das Ändern zweier Konstanten
 allein erfüllt diese Voraussetzungen nicht. Eine erfolgreiche reine Lesephase
 gibt Ladebefehle nicht automatisch frei.
 
+Die [Gerätetests vom 21. Dezember 2026](hardware-test-status.md) betreffen den
+bereits installierten privaten Prototyp. Sie ergänzen die Beobachtungen, ersetzen
+aber keine der hier vorgesehenen Abnahmen des öffentlichen Empfängers.
+
 ## C — beaufsichtigter Test mit Auto
 
 Die folgenden Fälle benötigen später eine separat geprüfte Testversion und eine
