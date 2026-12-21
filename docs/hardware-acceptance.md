@@ -16,6 +16,8 @@ aus. Für die spätere Gerätephase wird ein eigenes Wartungsfenster vereinbart.
 - Commit, ESPHome-/SDK-Version, SHA256 des tatsächlich installierbaren Images
   und freien OTA-Slot festhalten. Ein synthetischer Compile-Test ist kein
   Nachweis für die Partitionierung des vorhandenen ESP.
+  Die [Offline-Größenprüfung](ota-size-check.md) vergleicht ein Image mit einer
+  gespeicherten Tabelle; sie ersetzt keine aktuelle Geräte-/Imageprüfung.
 - Eigenes Netzteil/Kabel und einen festen Standort wählen. Immer nur eine
   Einflussgröße ändern und notieren. Keine Ladung während Firmwarearbeiten.
 - Installations-/Rollback-Weg prüfen. Falls OTA nicht erreichbar ist oder der

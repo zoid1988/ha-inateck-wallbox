@@ -6,6 +6,13 @@ synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
 a mutated IV. This verifies the check's contract, not ESP hardware; see
 [receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
 
+## OTA file size
+
+`tests/test_ota_size.py` checks the [saved-layout size assessment](ota-size-check.md):
+target/active capacity, exact-fit boundaries, overlap/bounds, unsupported layouts,
+bounded file reading and file identity. Synthetic file bytes are never uploaded
+or treated as a valid ESP image.
+
 ## Energy checkpoints
 
 `tests/test_energy_migration.py` checks the offline

@@ -70,7 +70,12 @@ slots or prove that account slots alone suffice for first BLE setup.
    ```
 
 These commands do not upload. Review compiler partition/size output before any
-later installation. Build output and firmware embed configured secrets: keep
+later installation.
+
+For a saved device layout, the [offline size check](ota-size-check.md) compares
+the actual image byte count with the recorded next slot; it never uploads.
+
+Build output and firmware embed configured secrets: keep
 `.esphome`, binaries and expanded YAML out of Git and public issue attachments.
 The component's normal logs report whether material is present, never its bytes.
 

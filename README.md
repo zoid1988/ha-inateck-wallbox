@@ -92,6 +92,8 @@ or hardware I/O and do not load credentials. They remain independently testable.
   jumps and flags incomplete totals rather than adding ambiguous summaries.
 - An [offline legacy energy-checkpoint converter](docs/energy-checkpoint-migration.md)
   that preserves exact words and uncertainty for migration review, without device writes.
+- An [offline OTA size check](docs/ota-size-check.md) against a saved two-slot
+  partition snapshot; file-size fit is separate from image/device acceptance.
 - Bounded protocol diagnostic reports that omit frames, keys, identifiers and
   measurement values; a synthetic example needs no hardware or account.
 - Origin profile validation, bounded read/connection retry decisions and
