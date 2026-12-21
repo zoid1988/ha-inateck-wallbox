@@ -24,8 +24,9 @@
    Full fresh preflight evidence and supervised acceptance of those public
    adapters remain open.
    [Normalized preflight observations](preflight-evidence.md) now handle known
-   alarms/offers/access formats and reject unknown/stale data; live identity,
-   operating permission and metadata correlation are still missing. A
+   alarms/offers/access formats and reject unknown/stale data. The reader now
+   performs bounded, correlated metadata reads; live identity and operating
+   permission remain missing, and the metadata exchange needs BLE acceptance. A
    [device acceptance procedure](hardware-acceptance.md) and reduced diagnostics
    are prepared, not physically accepted.
 4. Extend the read-only local HA alpha toward both adapters.

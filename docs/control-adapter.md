@@ -45,11 +45,12 @@ HA option, service call, request parameter or re-enabled entity changes these
 locks. Native/HA tests explicitly inject acceptance into synthetic instances;
 that is not a consumer activation option.
 
-The reader now supplies observed work/limit/alarm/offer evidence and the native
-layer parses access descriptors. Product identity, operating permission and
-the live metadata source remain absent; see [preflight sources](preflight-evidence.md).
+The reader supplies observed work/limit/alarm/offer evidence and now schedules
+a bounded metadata read with matched descriptor replies. Product identity and
+operating permission remain absent; the BLE metadata exchange is implemented
+but not physically accepted. See [preflight sources](preflight-evidence.md).
 A release flag must never fabricate those observations.
-**Physical acceptance and completion of those validated metadata sources are
+**Physical acceptance and completion of those validated preflight sources are
 both still required.** Merely changing the release constants is insufficient and
 is not an installation procedure.
 

@@ -14,7 +14,7 @@ namespace inateck_receiver {
 
 enum Field : uint8_t { STATUS, POWER, VOLTAGE, CURRENT, LIMIT, TEMPERATURE,
                        SESSION_ENERGY, TOTAL_ENERGY, DURATION, FIELD_COUNT };
-enum class Result : uint8_t { ACCEPTED, INVALID, MISSING_KEY, UNEXPECTED, DISCONNECTED, CONTROL_ACK };
+enum class Result : uint8_t { ACCEPTED, INVALID, MISSING_KEY, UNEXPECTED, DISCONNECTED, CONTROL_ACK, METADATA_REPLY };
 struct Reading { double value{0}; uint32_t seen{0}; bool valid{false}; };
 struct Key { std::array<uint8_t, 16> key{}, iv{}; bool configured{false}; };
 struct EnergyRecord { uint64_t words[5]{}; uint32_t history_incomplete{0}, reserved{0}; };
@@ -24,6 +24,7 @@ class Receiver {
  public:
   static constexpr uint32_t FRESH_MS = 60000;
   static constexpr uint32_t REPLY_MS = 12000;
+  static constexpr uint32_t METADATA_REPLY_MS = 2500;
   EnergyRecord energy{};
   uint32_t accepted{0}, rejected{0}, missing_keys{0};
   bool dirty{false}, last_is_read_reply{false};
@@ -82,6 +83,7 @@ class Receiver {
     connected_ = connected;
     evidence_.connection(connected, generation_);
     pending_ = false;
+    metadata_pending_ = false;
     has_reply_ = false;
     c300_valid_ = false;
     hint_ = 0;
@@ -104,7 +106,8 @@ class Receiver {
   template<typename AES>
   std::vector<uint8_t> request(uint8_t key_id, uint8_t sequence, uint16_t nonce,
                                uint32_t now, AES aes) {
-    if (!connected_ || !has_key(key_id) || (pending_ && uint32_t(now - sent_) <= REPLY_MS)) return {};
+    if (!connected_ || !has_key(key_id) ||
+        (pending_ && uint32_t(now - sent_) <= (metadata_pending_ ? METADATA_REPLY_MS : REPLY_MS))) return {};
     const uint8_t plain[16] = {0x52, 0xC3, 0x00, 0xC3, 0x02, 0xC2, 0x0A, 0x2A,
                               0xC3, 0x10, 0xC3, 0x0A, 4, 4, 4, 4};
     uint8_t key[16], iv[16], cipher[16];
@@ -115,6 +118,27 @@ class Receiver {
                               uint8_t(nonce >> 8), uint8_t(nonce), key_id};
     frame.insert(frame.end(), cipher, cipher + 16);
     pending_ = true; sequence_ = sequence; sent_ = now;
+    metadata_pending_ = false;
+    return frame;
+  }
+
+  // Established read-metadata operation: 54 with no parameters. Separate
+  // sequence range and deadline; never a generic caller-supplied payload.
+  template<typename AES>
+  std::vector<uint8_t> metadata_request(uint8_t key_id, uint8_t sequence, uint16_t nonce,
+                                       uint32_t now, AES aes) {
+    if (!connected_ || !has_key(key_id) || sequence < 28 || sequence > 31 ||
+        (pending_ && uint32_t(now - sent_) <= (metadata_pending_ ? METADATA_REPLY_MS : REPLY_MS))) return {};
+    uint8_t plain[16]; plain[0] = 0x54;
+    for (size_t i = 1; i < sizeof(plain); ++i) plain[i] = 15;
+    uint8_t key[16], iv[16], cipher[16];
+    derive_(keys_[key_id], nonce, key, iv);
+    if (!aes(true, key, iv, plain, sizeof(plain), cipher)) return {};
+    const uint16_t crc = crc_(plain, 1);
+    std::vector<uint8_t> frame{0xA5, 23, 0x60, sequence, uint8_t(crc >> 8), uint8_t(crc),
+                              uint8_t(nonce >> 8), uint8_t(nonce), key_id};
+    frame.insert(frame.end(), cipher, cipher + 16);
+    pending_ = metadata_pending_ = true; sequence_ = sequence; sent_ = now;
     return frame;
   }
 
@@ -152,9 +176,18 @@ class Receiver {
       ack = {frame[3], plain[pos]};
       return Result::CONTROL_ACK;  // Does not refresh telemetry or energy.
     }
+    if (command == 0x55) {
+      if (!pending_ || !metadata_pending_ || sequence_ != frame[3] ||
+          uint32_t(now - sent_) > METADATA_REPLY_MS) return Result::UNEXPECTED;
+      pending_ = false;
+      if (!evidence_.descriptors(plain.data() + pos, length - pos, now, generation_)) return fail_();
+      increment_(accepted);
+      // Capability data is neither telemetry, a control ACK, nor effect evidence.
+      return Result::METADATA_REPLY;
+    }
     if (command != 0x53 && command != 0x56) return Result::UNEXPECTED;
     if (command == 0x53) {
-      if (!pending_ || sequence_ != frame[3] || uint32_t(now - sent_) > REPLY_MS) return Result::UNEXPECTED;
+      if (!pending_ || metadata_pending_ || sequence_ != frame[3] || uint32_t(now - sent_) > REPLY_MS) return Result::UNEXPECTED;
       if (pos >= length || plain[pos++] != 0) return fail_();
     }
     Update update{};
@@ -170,7 +203,7 @@ class Receiver {
     if (update.has_work) evidence.work(update.work, now, generation_);
     if (update.mask & (1U << LIMIT)) evidence.limit(update.limit, now, generation_);
     evidence_ = evidence;
-    // Identity/permission/descriptors remain absent until a verified source is wired.
+    // Product identity and operating permission still need verified sources.
     // Apply only after the complete packet has passed framing, CRC and tags.
     if (update.has_work) {
       if (update.work == 4 && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&
@@ -286,6 +319,6 @@ class Receiver {
   std::array<Reading, FIELD_COUNT> readings_{};
   uint32_t clock_[7]{}, hint_{0}, c300_seen_{0}, last_reply_{0}, sent_{0}, generation_{0};
   uint8_t c300_state_{0}, sequence_{0};
-  bool connected_{false}, pending_{false}, has_reply_{false}, c300_valid_{false}, observed_energy_{false};
+  bool connected_{false}, pending_{false}, metadata_pending_{false}, has_reply_{false}, c300_valid_{false}, observed_energy_{false};
 };
 }  // namespace inateck_receiver

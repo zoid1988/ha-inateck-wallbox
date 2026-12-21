@@ -134,6 +134,209 @@ def evidence(row):
     }
 
 
+def metadata_query(now=100, sequence=28, slot=0):
+    nonce = 321
+    key, iv = derive_keys(KEY, IV, nonce)
+    plain = b"\x54" + b"\x0f" * 15
+    encrypt = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+    cipher = encrypt.update(plain) + encrypt.finalize()
+    return f"M {now} {slot} {sequence} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
+
+
+def metadata_reply(payload=b"\0\xc2\x0f\xa0\xc2\x0a\xa1", sequence=28, **kwargs):
+    return encode_packet(
+        0x55, payload, sequence=sequence, nonce=73, keys=KEYS, key_id=0, **kwargs
+    )
+
+
+def telemetry_query(now=100, sequence=0):
+    nonce = 321
+    key, iv = derive_keys(KEY, IV, nonce)
+    plain = b"\x52\xc3\0\xc3\x02\xc2\x0a\x2a\xc3\x10\xc3\x0a" + b"\x04" * 4
+    encrypt = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+    cipher = encrypt.update(plain) + encrypt.finalize()
+    return f"R {now} 0 {sequence} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
+
+
+def test_metadata_timeout_does_not_hold_the_next_telemetry_request(native_receiver):
+    telemetry = encode_packet(
+        0x53, b"\0\xc3\0\x01", sequence=0, nonce=73, keys=KEYS, key_id=0
+    )
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(),
+            telemetry_query(2601),
+            feed(metadata_reply(), 2602),
+            feed(telemetry, 2603),
+            "E 2603",
+        ],
+    )
+    assert rows[1][0] == "R" and rows[1][1] != "-"
+    assert rows[2:4] == [["A", "3"], ["A", "0"]]
+    cache = evidence(rows[-1])
+    assert cache["work"] == (1, 2603, 1, 1) and cache["missing"] & (16 | 32) == 16 | 32
+
+
+def test_pending_telemetry_cannot_be_replaced_or_satisfied_by_metadata(native_receiver):
+    telemetry = encode_packet(
+        0x53, b"\0\xc3\0\x01", sequence=0, nonce=73, keys=KEYS, key_id=0
+    )
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            telemetry_query(),
+            metadata_query(101),
+            feed(metadata_reply(sequence=0), 102),
+            feed(telemetry, 103),
+            "E 103",
+        ],
+    )
+    assert rows[1:4] == [["M", "-"], ["A", "3"], ["A", "0"]]
+    assert evidence(rows[-1])["missing"] == 255 & ~2
+
+
+def test_metadata_query_and_reply_supply_access_only(native_receiver):
+    rows = run(
+        native_receiver,
+        setup()
+        + [metadata_query(), feed(metadata_reply(), 101), "E 101", "S 101", "H 101"],
+    )
+    query = decode_packet(bytes.fromhex(rows[0][1]), KEYS)
+    assert query.command == 0x54 and query.payload == b"" and query.sequence == 28
+    assert rows[1] == ["A", "6"]
+    cache, readings = evidence(rows[2]), snapshot(rows[3])
+    assert cache["charge_access"] == (1, 101, 1, 1)
+    assert cache["current_access"] == (1, 101, 1, 1)
+    assert cache["missing"] == 255 & ~(16 | 32)
+    assert all(math.isnan(value) for value in readings["values"])
+    assert rows[-1] == ["H", "0", "0", "0"]
+
+
+@pytest.mark.parametrize("sequence", [0, 3, 4, 27, 32, 224, 255])
+def test_metadata_query_rejects_nonreserved_sequences(native_receiver, sequence):
+    assert run(native_receiver, setup() + [metadata_query(sequence=sequence)]) == [
+        ["M", "-"]
+    ]
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["unsolicited", "wrong_sequence", "late", "duplicate", "reconnect", "abandoned"],
+)
+def test_unrelated_metadata_cannot_supply_or_refresh_access(native_receiver, mode):
+    commands = setup()
+    if mode != "unsolicited":
+        commands += [metadata_query()]
+    if mode == "duplicate":
+        commands += [feed(metadata_reply(), 101)]
+    if mode == "reconnect":
+        commands += ["C 0", "C 1"]
+    if mode == "abandoned":
+        commands += ["X 28"]
+    when = 2601 if mode == "late" else 200
+    seq = 29 if mode == "wrong_sequence" else 28
+    commands += [feed(metadata_reply(sequence=seq), when), f"E {when}"]
+    rows = run(native_receiver, commands)
+    assert rows[-2] == ["A", "3"]
+    cache = evidence(rows[-1])
+    if mode == "duplicate":
+        assert cache["charge_access"][1] == 101
+    else:
+        assert cache["missing"] == 255
+
+
+@pytest.mark.parametrize("now", [0, 100, 0xFFFFFF00])
+def test_metadata_deadline_and_rollover(native_receiver, now):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(now),
+            feed(metadata_reply(), (now + 2500) & 0xFFFFFFFF),
+            f"E {(now + 7501) & 0xFFFFFFFF}",
+        ],
+    )
+    assert rows[1] == ["A", "6"]
+    assert evidence(rows[2])["stale"] == 16 | 32
+
+
+@pytest.mark.parametrize(
+    "payload", [b"", b"\x01", b"\0\xc2", b"\0\xc2\x0f", b"\0\xc2\x0f\xa0\xc2\x0f\xa0"]
+)
+def test_bad_metadata_revokes_access_atomically(native_receiver, payload):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(),
+            feed(metadata_reply(), 101),
+            metadata_query(102, 29),
+            feed(metadata_reply(payload, 29), 103),
+            "E 103",
+        ],
+    )
+    assert rows[-2] == ["A", "1"]
+    assert evidence(rows[-1])["missing"] == 255
+
+
+def test_metadata_replacement_revokes_omitted_access(native_receiver):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(),
+            feed(metadata_reply(), 101),
+            metadata_query(102, 29),
+            feed(metadata_reply(b"\0\xc2\x0f\x80", 29), 103),
+            "E 103",
+        ],
+    )
+    cache = evidence(rows[-1])
+    assert cache["charge_access"] == (0, 103, 1, 1)
+    assert cache["current_access"] == (0, 103, 1, 1)
+    assert cache["unsupported"] == 16 | 32
+
+
+def test_metadata_does_not_refresh_telemetry_or_reuse_read_reply(native_receiver):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            feed(measurement(measure()), 0),
+            metadata_query(59000),
+            feed(metadata_reply(), 59001),
+            "S 60001",
+            "E 60001",
+            "H 60001",
+        ],
+    )
+    assert rows[-4] == ["A", "6"]
+    assert all(math.isnan(value) for value in snapshot(rows[-3])["values"])
+    assert evidence(rows[-2])["stale"] & 2
+    assert rows[-1] == ["H", "1", "0", "60001"]
+
+
+def test_telemetry_reply_cannot_consume_metadata_request(native_receiver):
+    unrelated = encode_packet(
+        0x53, b"\0\xc3\0\x01", sequence=28, nonce=73, keys=KEYS, key_id=0
+    )
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(),
+            feed(unrelated, 101),
+            feed(metadata_reply(), 102),
+            "E 102",
+        ],
+    )
+    assert rows[1:3] == [["A", "3"], ["A", "6"]]
+    assert evidence(rows[-1])["work"][3] == 0
+
+
 def test_real_receiver_supplies_only_observed_preflight_fields(native_receiver):
     payload = bytes.fromhex("C30001 C20A03E8 C3100703025803E80640 C30A0100")
     rows = run(

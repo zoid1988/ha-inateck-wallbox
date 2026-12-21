@@ -38,8 +38,8 @@ aus. Für die spätere Gerätephase wird ein eigenes Wartungsfenster vereinbart.
 | Fall | Durchführung und erwarteter Nachweis |
 | --- | --- |
 | B1 Lesepfad | FFE0/FFE1-Verbindung und neue korrelierte Read-Antworten bestätigen. Schreibabschluss, ACK und Telemetrie getrennt beurteilen. Ein grünes Verbindungsflag allein genügt nicht. |
-| B2 Zustände | C300/C20A/C310/C30A tatsächlich beobachtet und plausibel; fehlende Felder bleiben fehlend. Keine Herstellung einer Freigabe aus Namen, Einstellungen oder vorhandenen Schlüsseln. |
-| B3 Fehlende Quellen | Produktidentität, Betriebsfreigabe und Metadaten-Antwort/Korrelation erst anhand einer verifizierten Quelle vervollständigen. Solange diese fehlen, endet die Freigabe hier. |
+| B2 Zustände | C300/C20A/C310/C30A sowie die passende 55-Metadatenantwort tatsächlich beobachtet und plausibel; fehlende Felder bleiben fehlend. Metadaten dürfen weder Messwerte aktualisieren noch einen Ladeauftrag bestätigen. |
+| B3 Fehlende Quellen | Produktidentität und Betriebsfreigabe erst anhand einer verifizierten Quelle vervollständigen. Der implementierte Metadaten-Austausch braucht noch die BLE-Geräteabnahme. Solange die Quellen fehlen, endet die Freigabe hier; Namen, Einstellungen und vorhandene Schlüssel ersetzen sie nicht. |
 | B4 Unterbrechung | Wallbox aus/ein und Funkverlust getrennt prüfen. Alte Antworten dürfen keine neue Verbindung bestätigen. Read-Versuche bleiben begrenzt; kein wiederholter SET-Auftrag. |
 | B5 Zähler | Vorher-/Nachherstand und Datenqualitätswarnung über ESP-Neustart vergleichen. Keine Übernahme eines alten Gesamtzählers oder lückenlosen Intervalls behaupten. |
 | B6 Stabilität | Mit aktiver BLE-Last mindestens ein festes 24-Stunden-Fenster beobachten. Uptime, neue Read-Antworten und Ressourcen müssen fortschreiten; eingefrorene Flags zählen nicht als Beleg. |
@@ -85,6 +85,7 @@ Der Empfänger erzeugt beim Booten eine reduzierte `diag boot`-Zeile und alle
   pauschale Entscheidung für jede Aktion, insbesondere nicht für Stopp.
 - Verbindungsaufbauten/-verluste, eingereihte Schreibvorgänge, darunter
   Ladebefehle, Schreibfehler, Writer-Timeouts, ACKs und korrelierte Read-Antworten.
+  Bestätigte Metadatenantworten werden separat als `metadata` gezählt.
   ACK-Zähler umfasst auch fremde/negative ACKs und ist kein Erfolgszähler.
 - Akzeptierte/abgelehnte Frames, fehlende Schlüssel sowie freier interner Heap,
   größter interner Block und bisheriges Heap-Minimum, jeweils für interne

@@ -9,6 +9,7 @@
 #include "ble_write_gate.h"
 #include "receiver_credentials.h"
 #include "control_bridge.h"
+#include "read_cycle.h"
 #include "esphome/components/ble_client/ble_client.h"
 
 namespace esphome::inateck_wallbox_receiver {
@@ -44,7 +45,7 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   bool can_poll() const;
   uint32_t start_poll();
   std::vector<uint8_t> poll_frame(uint32_t ticket);
-  void finish_poll(uint32_t ticket);
+  void finish_poll(uint32_t ticket, bool success = true);
   bool needs_recovery();
   const char *provision(const std::string &operation, const std::string &transaction,
                         const std::string &target, const std::string &material);
@@ -74,6 +75,7 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   uint8_t target_bytes_[6]{};
   bool credentials_changed_{false}, credentials_storage_error_{false};
   inateck_receiver::Receiver receiver_{};
+  inateck_wallbox::ReadCycle read_cycle_{};
   inateck_link::BleWriteGate gate_{};
   // Compile-time release lock. No YAML/RPC/HA option can enable real controls.
   inateck_wallbox::ControlBridge control_{gate_, *this, 0, HARDWARE_CONTROL_ACCEPTED};
@@ -87,11 +89,11 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   sensor::Sensor *reply_age_{nullptr};
   ESPPreferenceObject preference_{};
   std::vector<uint8_t> pending_frame_{};
-  uint32_t ticket_{0}, connected_at_{0}, last_poll_{0}, last_publish_{0}, last_save_{0};
+  uint32_t ticket_{0}, last_publish_{0}, last_save_{0};
   uint32_t last_diagnostics_{0}, connections_{0}, disconnects_{0}, writes_{0},
            command_writes_{0}, write_failures_{0}, write_timeouts_{0},
-           acknowledgements_{0}, read_replies_{0};
-  uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0};
-  bool connected_{false}, polled_{false}, aes_ok_{false}, missing_material_{false};
+           acknowledgements_{0}, read_replies_{0}, metadata_replies_{0};
+  uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0}, metadata_sequence_{0};
+  bool connected_{false}, aes_ok_{false}, missing_material_{false};
 };
 }  // namespace esphome::inateck_wallbox_receiver

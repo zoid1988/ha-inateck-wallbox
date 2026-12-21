@@ -344,13 +344,14 @@ control fixtures, including real C++ transaction code behind a test-only stdio
 API boundary. These tests cover acknowledgement/effect separation, single-submit
 semantics, boot/target changes, late callbacks, cancellation/unload, default
 release locks and absence of optimistic current/energy updates. The public
-firmware/client remain locked; validated preflight metadata and real ESP/vehicle
-acceptance are still open. No account/bootstrap tests are needed for this path.
+firmware/client remain locked; live identity/operating-permission sources and
+real ESP/vehicle acceptance are still open. No account/bootstrap tests are
+needed for this path.
 
 Run the focused checks with:
 
 ```sh
-python -m pytest -q tests/test_preflight_evidence.py tests/test_control_bridge.py tests/test_charge_transaction.py tests/test_ble_write_gate.py tests/test_receiver_protocol.py
+python -m pytest -q tests/test_preflight_evidence.py tests/test_control_bridge.py tests/test_charge_transaction.py tests/test_ble_write_gate.py tests/test_receiver_protocol.py tests/test_read_cycle.py
 python -m pytest -c pytest-ha.ini -q tests_ha/test_local_controls.py tests_ha/test_integration.py tests_ha/test_local_setup_ux.py tests_ha/test_local_availability.py
 ```
 
@@ -359,7 +360,16 @@ The HA control fixtures need a C++17 compiler for the cross-stack stdio tests.
 `tests/test_preflight_evidence.py` checks the actual normalized observation cache
 against the native transaction guard. Receiver tests separately verify observed
 tag values, no inferred work permission, fractional limits, atomic rejection of
-invalid policy data, expiry and reconnection. HA tests check that diagnostic
+invalid policy data, expiry and reconnection. Synthetic metadata exchange tests
+check fixed 54 encoding and correlated 55 replies, kind/sequence mismatch,
+duplicate/late/abandoned replies, malformed and replacement lists, capability
+expiry, and separation from telemetry freshness. `tests/test_read_cycle.py`
+compiles the same scheduler used by the receiver and checks bounded request
+pairs, lost replies, reconnect, sequence ranges, expired windows and rollover.
+They verify no product/operating permission is manufactured from descriptors;
+no test here opens a device or transfers firmware.
+
+HA tests check that diagnostic
 downloads are passive, count attempts without asserting delivery and omit
 control identifiers. The [upgrade rehearsal](upgrade-rehearsal.md) also tests a
 receiver advertising the compatible action and a saved user-enabled control.

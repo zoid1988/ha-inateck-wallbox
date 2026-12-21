@@ -82,6 +82,7 @@ const char *ReceiverComponent::provision(const std::string &operation, const std
     credentials_storage_error_ = false;
     if (connected_) count_(disconnects_);
     receiver_.connected(false); connected_ = false; gate_.disconnected();
+    read_cycle_.connection(false, millis());
     pending_frame_.clear(); ticket_ = 0; missing_material_ = false;
     credentials_changed_ = true;
     publish_();
@@ -113,20 +114,19 @@ void ReceiverComponent::connected(bool value) {
     if (++connection_generation_ == 0) { mark_failed(); value = false; }
   }
   connected_ = value;
-  connected_at_ = millis();
+  read_cycle_.connection(value, millis());
   receiver_.connected(value, connection_generation_);
   if (value) gate_.connected(); else gate_.disconnected();
   control_.connection(value, connection_generation_);
   writer_ticket_ = 0;
-  pending_frame_.clear(); ticket_ = 0; polled_ = false; missing_material_ = false;
+  pending_frame_.clear(); ticket_ = 0; missing_material_ = false;
   publish_();
 }
 
 bool ReceiverComponent::can_poll() const {
   const uint32_t now = millis();
   return !control_.busy() && !writer_ticket_ && aes_ok_ && !credentials_storage_error_ && connected_ && receiver_.has_key(poll_key_) &&
-         !gate_.busy() && !gate_.quarantined() && uint32_t(now - connected_at_) >= 3000 &&
-         (!polled_ || uint32_t(now - last_poll_) >= 20000);
+         !gate_.busy() && !gate_.quarantined() && read_cycle_.next(now) != inateck_wallbox::ReadKind::NONE;
 }
 
 uint32_t ReceiverComponent::start_poll() {
@@ -134,9 +134,15 @@ uint32_t ReceiverComponent::start_poll() {
   const uint32_t now = millis();
   const uint32_t ticket = gate_.begin(now);
   if (!ticket) return 0;
-  pending_frame_ = receiver_.request(poll_key_, uint8_t((sequence_++ % 4)), uint16_t(random_uint32()), now, aes_);
+  const auto kind = read_cycle_.next(now);
+  const bool metadata = kind == inateck_wallbox::ReadKind::METADATA;
+  const auto sequence = uint8_t(metadata ? 28 + (metadata_sequence_++ % 4) : sequence_++ % 4);
+  pending_frame_ = metadata
+    ? receiver_.metadata_request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_)
+    : receiver_.request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_);
   if (pending_frame_.empty()) { gate_.complete(ticket, now); return 0; }
-  ticket_ = ticket; last_poll_ = now; polled_ = true;
+  read_cycle_.sent(kind, sequence, now);
+  ticket_ = ticket;
   return ticket;
 }
 
@@ -144,8 +150,11 @@ std::vector<uint8_t> ReceiverComponent::poll_frame(uint32_t ticket) {
   gate_.expire(millis());
   return ticket == ticket_ && gate_.owns(ticket) ? pending_frame_ : std::vector<uint8_t>{};
 }
-void ReceiverComponent::finish_poll(uint32_t ticket) {
-  if (gate_.complete(ticket, millis()) && ticket == ticket_) pending_frame_.clear();
+void ReceiverComponent::finish_poll(uint32_t ticket, bool success) {
+  if (gate_.complete(ticket, millis()) && ticket == ticket_) {
+    if (!success && pending_frame_.size() > 3) receiver_.abandon_read(pending_frame_[3]);
+    pending_frame_.clear();
+  }
 }
 bool ReceiverComponent::needs_recovery() {
   gate_.expire(millis());
@@ -156,6 +165,7 @@ bool ReceiverComponent::needs_recovery() {
   if (needed) {
     if (connected_) count_(disconnects_);
     connected_ = false; receiver_.connected(false); pending_frame_.clear(); publish_();
+    read_cycle_.connection(false, millis());
   }
   return needed;
 }
@@ -164,13 +174,17 @@ void ReceiverComponent::receive(const uint8_t *data, size_t size) {
   const auto received_at = millis();
   const auto result = receiver_.accept(data, size, received_at, aes_);
   if (result == inateck_receiver::Result::MISSING_KEY) missing_material_ = true;
-  if (result == inateck_receiver::Result::ACCEPTED) { missing_material_ = false; gate_.valid_frame(millis()); }
+  if (result == inateck_receiver::Result::ACCEPTED || result == inateck_receiver::Result::METADATA_REPLY) {
+    missing_material_ = false; gate_.valid_frame(received_at);
+  }
+  if (result == inateck_receiver::Result::METADATA_REPLY) count_(metadata_replies_);
   if (result == inateck_receiver::Result::CONTROL_ACK) {
     count_(acknowledgements_);
     control_.ack(connection_generation_, receiver_.ack.sequence, receiver_.ack.result);
   }
   if (result == inateck_receiver::Result::ACCEPTED && receiver_.last_is_read_reply) {
     count_(read_replies_);
+    read_cycle_.telemetry_reply(receiver_.read_reply.sequence, received_at);
     inateck_wallbox::ControlFeedback feedback{};
     const auto mask = receiver_.read_reply.mask;
     auto sample = [&](inateck_receiver::Field field) {
@@ -211,9 +225,9 @@ void ReceiverComponent::log_diagnostics_() {
   ESP_LOGI(TAG, "diag t=%u gen=%u link=%u busy=%u quarantine=%u phase=%s reason=%s missing=%u stale=%u unsupported=%u",
     unsigned(millis()), unsigned(connection_generation_), connected_, gate_.busy(), gate_.quarantined(), status.phase, status.reason,
     health.missing, health.stale, health.unsupported);
-  ESP_LOGI(TAG, "diag conn=%u loss=%u writes=%u commands=%u failed=%u timeouts=%u ack=%u reads=%u accepted=%u rejected=%u missing_keys=%u heap=%u block=%u min_heap=%u",
+  ESP_LOGI(TAG, "diag conn=%u loss=%u writes=%u commands=%u failed=%u timeouts=%u ack=%u reads=%u metadata=%u accepted=%u rejected=%u missing_keys=%u heap=%u block=%u min_heap=%u",
     unsigned(connections_), unsigned(disconnects_), unsigned(writes_), unsigned(command_writes_),
-    unsigned(write_failures_), unsigned(write_timeouts_), unsigned(acknowledgements_), unsigned(read_replies_),
+    unsigned(write_failures_), unsigned(write_timeouts_), unsigned(acknowledgements_), unsigned(read_replies_), unsigned(metadata_replies_),
     unsigned(receiver_.accepted), unsigned(receiver_.rejected), unsigned(receiver_.missing_keys),
     unsigned(heap_caps_get_free_size(caps)), unsigned(heap_caps_get_largest_free_block(caps)),
     unsigned(heap_caps_get_minimum_free_size(caps)));
@@ -229,7 +243,7 @@ void ReceiverComponent::loop() {
     const auto frame = poll_frame(ticket);
     if (ticket && !frame.empty()) {
       writer_control_ = false;
-      if (!write(frame, ticket, connection_generation_)) finish_poll(ticket);
+      if (!write(frame, ticket, connection_generation_)) finish_poll(ticket, false);
     }
   }
   if (uint32_t(now - last_publish_) >= 5000) publish_();
@@ -282,7 +296,7 @@ void ReceiverComponent::gatt_event(esp_gattc_cb_event_t event, esp_gatt_if_t ifa
     const auto ticket = writer_ticket_; const bool control = writer_control_; writer_ticket_ = 0;
     if (param->write.status != ESP_GATT_OK) count_(write_failures_);
     if (control) control_.write_result(ticket, connection_generation_, param->write.status == ESP_GATT_OK);
-    else finish_poll(ticket);
+    else finish_poll(ticket, param->write.status == ESP_GATT_OK);
   }
 }
 }  // namespace esphome::inateck_wallbox_receiver
