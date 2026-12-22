@@ -6,6 +6,16 @@ synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of
 a mutated IV. This verifies the check's contract, not ESP hardware; see
 [receiver crypto compatibility](esp-receiver-memory.md#crypto-compatibility-when-moving-to-esp-idf-6).
 
+## Raw notification display
+
+`tests/test_ble_hex_preview.py` compiles the actual filter from
+`examples/ble_receiver.yaml`. It checks embedded zero and high-bit bytes,
+the 64-byte display boundary, notifications around HA's 255-character state
+limit and much larger inputs. Longer notifications must carry an explicit
+truncation marker and their full byte count; every displayed state stays
+within HA's limit. The receiver schema check also validates this example.
+These are synthetic display checks, not BLE or charger acceptance.
+
 ## Installed diagnostic package
 
 The [installed-package rehearsal](diagnostic-package-rehearsal.md) exercises the

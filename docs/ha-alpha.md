@@ -17,7 +17,12 @@ For cloud setup, an Origin account with a supported charger and Internet access
 are sufficient. For local setup, first configure an ESPHome receiver that exposes
 wallbox status and power entities; other readings are optional.
 
-`examples/ble_receiver.yaml` only receives FFE1 bytes as hex. It does not create
+`examples/ble_receiver.yaml` only receives FFE1 bytes as hex. Its diagnostic
+state shows at most 64 bytes, followed by the full byte count and an explicit
+`truncated` marker for longer notifications. This keeps the display below HA's
+255-character state limit; it is not a full packet export or decoder input.
+The example disables API and WiFi timeout reboots, just like the decoded
+receiver; this does not repair connection faults. It does not create
 decoded status/power sensors, acquire keys or provide the complete receiver
 firmware used in private development. The integration does not flash an ESP.
 The new [decoded receiver prototype](decoded-receiver.md) adds a separate public

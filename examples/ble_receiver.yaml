@@ -10,6 +10,7 @@ logger:
   level: INFO
 
 api:
+  reboot_timeout: 0s
   encryption:
     key: !secret api_encryption_key
 
@@ -20,6 +21,7 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  reboot_timeout: 0s
 
 esp32_ble_tracker:
   scan_parameters:
@@ -28,24 +30,33 @@ esp32_ble_tracker:
 ble_client:
   - mac_address: !secret wallbox_mac
     id: wallbox
+    auto_connect: true
 
 # Notification receiver only: no charge/current command or automatic action.
 text_sensor:
   - platform: ble_client
     ble_client_id: wallbox
     name: "Wallbox FFE1 Hex"
+    entity_category: diagnostic
     service_uuid: "FFE0"
     characteristic_uuid: "FFE1"
     notify: true
     update_interval: never
     filters:
       - lambda: |-
+          // HA states are limited to 255 characters. This is a display preview,
+          // not a complete packet export or an input to a protocol decoder.
           static const char digits[] = "0123456789ABCDEF";
+          const size_t shown = x.size() < 64 ? x.size() : 64;
           std::string hex;
-          for (size_t i = 0; i < x.size(); ++i) {
+          hex.reserve(shown * 3 + 48);
+          for (size_t i = 0; i < shown; ++i) {
             if (i) hex.push_back(' ');
             const uint8_t byte = static_cast<uint8_t>(x[i]);
             hex.push_back(digits[byte >> 4]);
             hex.push_back(digits[byte & 15]);
+          }
+          if (x.size() > shown) {
+            hex += " ... [" + std::to_string(x.size()) + " bytes; truncated]";
           }
           return hex;

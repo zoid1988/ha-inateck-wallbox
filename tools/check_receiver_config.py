@@ -31,6 +31,10 @@ def main():
     )
     provisioned = template.replace("keys: []", KEYS)
     cases = {
+        "notification_preview": (
+            (root / "examples/ble_receiver.yaml").read_text(),
+            True,
+        ),
         "no_keys": (template, True),
         "provisioned": (provisioned, True),
         "network_slot": (
@@ -80,6 +84,7 @@ def main():
             path.write_text(content)
             result = subprocess.run(
                 [args.python, "-m", "esphome", "config", str(path)],
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=120,
@@ -99,6 +104,7 @@ def main():
                     "compile",
                     str(directory / "provisioned.yaml"),
                 ],
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=1500,
