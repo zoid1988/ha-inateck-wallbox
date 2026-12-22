@@ -31,9 +31,9 @@ for the actual portable C++ receiver. It verifies the current parser, not the
 original radio exchange or its encryption. Public regression cases use only
 synthetic data; no real frame or developer key is distributed.
 
-## Operating permission is an unresolved policy input
+## Owner policy is independent of observed device conditions
 
-`ControlSnapshot.allowed` was introduced by our conservative transaction model.
+The former `ControlSnapshot.allowed` was introduced by our conservative transaction model.
 The reviewed records do **not** identify a vendor tag or mode with that meaning.
 It would be inaccurate to describe this as a proven device field that happens
 to be missing from today's packets, or to promise that another guessed read
@@ -50,13 +50,13 @@ Several different concepts must stay distinct:
   if a real, documented source is established.
 
 The device-info network flag, a writable C20F descriptor, online/cloud status,
-account ownership and a successful command are not mapped to `allowed=true`.
-The existing guard remains unchanged and blocked when this input is absent.
-The next design decision is to define which operating-policy inputs the public
-adapter actually requires, and identify their sources. Any revision must retain
-the independent owner controls, installation ceiling, state/alarm checks and
-the separate physical acceptance process; silently filling this field is not
-a source implementation.
+account ownership and a successful command do not grant owner consent.
+The placeholder has now been removed from observations and replaced with a
+separate, default-disabled local `ControlPolicy`. It requires explicit owner
+enablement and an installation ceiling for start/current settings, independently
+of hardware acceptance and fresh state/alarm/capability checks. No documented
+vendor restriction is assumed to exist, and none is manufactured from another
+field. See [policy checks and revocation](control-policy.md).
 
 ## Metadata has a saved compatibility case
 
@@ -68,7 +68,7 @@ are still revoked; known duplicate tags, odd zero suffixes and nonzero data
 after a zero tag still reject the candidate.
 
 Native replay of that saved payload now reads the charge/current descriptors,
-while operating permission remains missing and telemetry remains unavailable.
+while no owner consent is created and telemetry remains unavailable.
 This is a payload compatibility check. The original observation was on MQTT;
 the public BLE request/reply still needs its own device acceptance.
 
@@ -81,7 +81,7 @@ bound unchanged; each extra source is normally sampled every forty seconds.
 No missing/failed extra read is rapidly retried and no capability is invented.
 
 Those diagnostic samples do not form the complete, fresh five-second preflight
-needed before a future command. Operating policy definition, on-demand fresh
-acquisition, public BLE acceptance and supervised vehicle tests remain separate
+needed before a future command. On-demand fresh acquisition, reviewed installation
+policy, public BLE acceptance and supervised vehicle tests remain separate
 open work. Both release locks stay false. See [preflight evidence](preflight-evidence.md)
 and the [hardware acceptance procedure](hardware-acceptance.md).

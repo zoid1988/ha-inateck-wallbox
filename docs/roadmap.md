@@ -27,7 +27,8 @@
    alarms/offers/access formats and reject unknown/stale data. The reader now
    performs bounded, correlated metadata and product-family info reads; the
    [source review](preflight-source-review.md) distinguishes those observations
-   from the unresolved operating-policy requirement. Fresh on-demand acquisition
+   from the separate [local owner policy](control-policy.md). Owner opt-in and
+   installation ceilings are no longer treated as device measurements. Fresh on-demand acquisition
    and BLE info/metadata acceptance remain open. A
    [device acceptance procedure](hardware-acceptance.md) and reduced diagnostics
    are prepared, not physically accepted.

@@ -14,7 +14,7 @@ ControlSnapshot snapshot(uint32_t now, uint32_t state = 1, uint32_t generation =
   ControlSnapshot s;
   s.connected = true; s.generation = generation;
   s.product = value(0x500021, now, generation); s.work = value(state, now, generation);
-  s.allowed = value(1, now, generation); s.alarm = value(0, now, generation);
+  s.alarm = value(0, now, generation);
   s.charge_writable = value(1, now, generation); s.current_writable = value(1, now, generation);
   s.offered_levels = value(255, now, generation); s.limit = value(10, now, generation);
   return s;
@@ -26,7 +26,7 @@ struct Fixture {
   inateck_link::BleWriteGate gate;
   ChargeTransaction control;
   uint32_t ticket{0};
-  Fixture(uint8_t ceiling = 16, bool enabled = true) : control(gate, ceiling, enabled) { gate.connected(); }
+  Fixture(uint8_t ceiling = 16, bool enabled = true) : control(gate, ControlPolicy{true, ceiling}, enabled) { gate.connected(); }
   void send(A action = A::START, uint8_t amps = 0, uint32_t now = 100) {
     const auto s = snapshot(now, action == A::STOP ? 4 : 1);
     ticket = control.begin(action, amps, s, now); assert(ticket);
@@ -41,6 +41,49 @@ int main(int argc, char **argv) {
   if (test == "disabled") {
     Fixture f(16, false); assert(!f.control.begin(A::START, 0, snapshot(0), 0));
     assert(f.control.reason() == R::DISABLED && !f.gate.busy());
+  } else if (test == "owner_defaults") {
+    inateck_link::BleWriteGate gate; gate.connected();
+    ChargeTransaction no_policy(gate, {}, true);
+    for (auto action : {A::START,A::STOP,A::SET_CURRENT}) {
+      assert(!no_policy.begin(action, action == A::SET_CURRENT ? 6 : 0,
+          snapshot(100, action == A::STOP ? 4 : 1), 100));
+      assert(no_policy.reason() == R::DISABLED && !gate.busy());
+    }
+    ChargeTransaction locked(gate, ControlPolicy{true,16}, false);
+    assert(!locked.begin(A::START,0,snapshot(100),100));
+    assert(locked.reason() == R::DISABLED);
+  } else if (test == "policy_revoke_prepared") {
+    Fixture f; const auto t = f.control.begin(A::START,0,snapshot(100),100); assert(t);
+    f.control.set_policy(ControlPolicy{false,16},101);
+    assert(f.control.phase() == P::CANCELLED && f.control.reason() == R::POLICY_CHANGED);
+    assert(!f.control.dispatched() && !f.gate.busy());
+    assert(!f.control.dispatch(t,7,snapshot(102),102));
+    f.control.set_policy(ControlPolicy{true,16},103); f.control.tick(104);
+    assert(f.control.phase() == P::CANCELLED && !f.control.dispatched());
+    assert(f.control.begin(A::START,0,snapshot(105),105));
+  } else if (test == "policy_revoke_sent") {
+    Fixture f; f.send(); const auto t = f.ticket;
+    f.control.set_policy(ControlPolicy{false,16},101);
+    assert(f.control.phase() == P::CANCELLED && f.control.dispatched() && f.gate.busy());
+    assert(!f.control.effect_observed());
+    assert(!f.control.write_complete(t,true,102) && !f.gate.busy());
+    assert(!f.control.acknowledgement(t,1,7,0,103));
+    f.control.set_policy(ControlPolicy{true,16},104);
+    assert(!f.control.begin(A::START,0,snapshot(100),105));
+    assert(f.control.reason() == R::STALE);
+    assert(f.control.begin(A::START,0,snapshot(106),106));
+  } else if (test == "policy_ceiling_change") {
+    Fixture f; const auto t = f.control.begin(A::SET_CURRENT,13,snapshot(100),100); assert(t);
+    f.control.set_policy(ControlPolicy{true,10},101);
+    assert(!f.control.dispatch(t,7,snapshot(102),102) && !f.control.dispatched());
+    assert(!f.control.begin(A::SET_CURRENT,13,snapshot(103),103));
+    assert(f.control.reason() == R::INSTALLATION_LIMIT);
+    assert(f.control.begin(A::SET_CURRENT,6,snapshot(104),104));
+  } else if (test == "same_policy_keeps_intent") {
+    Fixture f; const auto t = f.control.begin(A::START,0,snapshot(100),100); assert(t);
+    f.control.set_policy(ControlPolicy{true,16},101);
+    assert(f.control.phase() == P::PREPARED && f.gate.owns(t));
+    assert(f.control.dispatch(t,7,snapshot(102),102));
   } else if (test == "guard") {
     Fixture f; auto s = snapshot(100);
     s.connected = false; assert(!f.control.begin(A::START, 0, s, 100)); assert(f.control.reason() == R::NO_LINK);

@@ -7,10 +7,10 @@ using namespace inateck_wallbox;
 struct Fixture {
   PreflightEvidence evidence;
   inateck_link::BleWriteGate gate;
-  ChargeTransaction control{gate, 16, true};
+  ChargeTransaction control{gate, ControlPolicy{true, 16}, true};
   Fixture() {
     gate.connected(); evidence.connection(true, 1);
-    evidence.identity(0x500021, 100, 1); evidence.permission(true, 100, 1);
+    evidence.identity(0x500021, 100, 1);
     evidence.work(1, 100, 1); evidence.limit(1000, 100, 1);
     const uint8_t offers[] = {3, 2, 88, 3, 232, 6, 64};
     const uint8_t alarms[] = {0};
@@ -29,9 +29,9 @@ int main(int argc, char **argv) {
     Fixture f; f.evidence.connection(true,1); f.evidence.work(1,100,1);
     assert(!f.start()); assert(f.control.reason()==ChargeReason::STALE);
     assert(f.evidence.health(100).missing & 1);
-  } else if(test=="denied_permission") {
-    Fixture f; f.evidence.permission(false,100,1); assert(!f.start());
-    assert(f.control.reason()==ChargeReason::UNSUPPORTED && (f.evidence.health(100).unsupported & 4));
+  } else if(test=="owner_disabled") {
+    Fixture f; f.control.set_policy(ControlPolicy{false,16},100); assert(!f.start());
+    assert(f.control.reason()==ChargeReason::DISABLED && !(f.evidence.health(100).unsupported & 4));
   } else if(test=="read_only_descriptor") {
     Fixture f; const uint8_t data[]={0,0xC2,0x0F,0x80,0xC2,0x0A,0xA1};
     assert(f.evidence.descriptors(data,sizeof(data),101,1)); assert(!f.start(101));
@@ -96,9 +96,9 @@ int main(int argc, char **argv) {
     Fixture f; f.evidence.work(1,5101,1); assert(!f.start(5101));
     const auto h=f.evidence.health(5101); assert(h.stale & 1); assert(!(h.stale & 2));
   } else if(test=="generation") {
-    Fixture f; assert(!f.evidence.permission(false,101,2)); assert(f.evidence.snapshot().allowed.value==1);
+    Fixture f; assert(!f.evidence.work(4,101,2)); assert(f.evidence.snapshot().work.value==1);
     f.evidence.connection(false,1); assert(!f.start());
-    f.evidence.connection(true,2); assert(f.evidence.health(100).missing==255);
+    f.evidence.connection(true,2); assert(f.evidence.health(100).missing==251);
     assert(!f.evidence.identity(0x500021,100,1)); assert(!f.start());
   } else if(test=="future_and_wrap") {
     Fixture f; f.evidence.work(1,101,1); assert(!f.start());
@@ -106,7 +106,7 @@ int main(int argc, char **argv) {
     assert(f.evidence.health(5000).stale & 2);
   } else if(test=="dispatch_recheck") {
     Fixture f; const auto ticket=f.control.begin(ChargeAction::START,0,f.evidence.snapshot(),100); assert(ticket);
-    f.evidence.permission(false,101,1);
+    f.control.set_policy(ControlPolicy{false,16},101);
     assert(!f.control.dispatch(ticket,4,f.evidence.snapshot(),101));
     assert(!f.control.dispatched() && !f.gate.busy());
   } else return 2;

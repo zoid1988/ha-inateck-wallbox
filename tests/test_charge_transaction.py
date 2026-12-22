@@ -9,6 +9,11 @@ import pytest
 
 CASES = (
     "disabled",
+    "owner_defaults",
+    "policy_revoke_prepared",
+    "policy_revoke_sent",
+    "policy_ceiling_change",
+    "same_policy_keeps_intent",
     "guard",
     "generation",
     "already",
@@ -65,6 +70,7 @@ def native_transaction(tmp_path_factory):
             "-o",
             str(binary),
         ],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -75,7 +81,7 @@ def native_transaction(tmp_path_factory):
 @pytest.mark.parametrize("case", CASES)
 def test_transaction_lifecycle(native_transaction, case):
     result = subprocess.run(
-        [str(native_transaction), case], capture_output=True, text=True
+        [str(native_transaction), case], check=False, capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "passed " + case

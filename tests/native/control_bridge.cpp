@@ -4,6 +4,28 @@ int main(int argc,char **argv){
   if(test=="locked"){
     Fixture f(false);assert(std::string(f.call("submit").phase)=="locked");f.bridge.loop();assert(f.io.writes.empty());
     assert(std::string(f.bridge.request("inspect",ID,"","","",0).phase)=="locked");
+  }else if(test=="owner_disabled"){
+    inateck_link::BleWriteGate gate; gate.connected(); IO io;
+    ControlBridge bridge(gate,io,ControlPolicy{false,16},true); bridge.identity(TARGET,BOOT);
+    assert(!bridge.owner_enabled() && bridge.ceiling()==16);
+    assert(std::string(bridge.request("inspect",ID,TARGET,BOOT,"",0).reason)=="disabled");
+    assert(std::string(bridge.request("submit",ID,TARGET,BOOT,"start",0).reason)=="disabled");
+    bridge.loop(); assert(io.writes.empty());
+  }else if(test=="policy_revocation"){
+    Fixture f; f.call("submit");
+    f.bridge.set_policy(ControlPolicy{false,16});
+    const auto cancelled=f.call("status");
+    assert(std::string(cancelled.phase)=="cancelled" && std::string(cancelled.reason)=="policy_changed");
+    f.bridge.loop(); assert(f.io.writes.size()==1);
+    f.written(); f.bridge.set_policy(ControlPolicy{true,16}); f.bridge.loop();
+    assert(std::string(f.call("submit").phase)=="cancelled" && f.io.writes.size()==1);
+    ++f.io.clock;
+    assert(f.call("submit","start",0,OTHER).pending && f.io.writes.size()==2);
+  }else if(test=="policy_dispatch_recheck"){
+    Fixture f; f.io.encoding_hook=[&](){f.bridge.set_policy(ControlPolicy{false,16});};
+    const auto result=f.call("submit");
+    assert(std::string(result.phase)=="cancelled" && std::string(result.reason)=="policy_changed");
+    assert(!result.dispatched && f.io.writes.empty() && !f.gate.busy());
   }else if(test=="start"){
     Fixture f;assert(f.call("submit").pending);const auto sequence=f.io.writes[0].bytes[3];
     f.written();f.bridge.ack(1,sequence,0);f.bridge.loop();f.answer();

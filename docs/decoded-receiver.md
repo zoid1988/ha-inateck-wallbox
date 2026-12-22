@@ -113,7 +113,7 @@ age in the HA integration. See [HA local availability](local-availability.md).
 Raw notification bytes are internal and are not published as HA text entities.
 Metadata/info replies never refresh the telemetry reply-age or confirm charging.
 The [source review](preflight-source-review.md) explains the examined info layout,
-opaque zero-only metadata tail and the remaining operating-policy requirement.
+opaque zero-only metadata tail and the independent [owner policy](control-policy.md).
 
 ## Energy and replacing firmware
 

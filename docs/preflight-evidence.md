@@ -1,9 +1,9 @@
 # Preflight evidence in the locked receiver
 
 `PreflightEvidence` stores separate values, timestamps and connection generations
-for product, actual work state, operating permission, alarms, charge/current
-access, offered levels and current limit. A new connection or invalid packet
-cannot reuse an earlier connection's control permission. Telemetry and energy
+for product, actual work state, alarms, charge/current access, offered levels
+and current limit. A new connection or invalid packet cannot reuse an earlier
+connection's observed capabilities. Telemetry and energy
 have their existing independent lifetimes; control evidence expires after five
 seconds and is checked again immediately before dispatch.
 
@@ -15,15 +15,13 @@ seconds and is checked again immediately before dispatch.
 | Alarms | Complete C30A count/group/bitmap list | Every nonzero bit blocks start/increase; no exempt alarm bit |
 | Charge/current access | Fixed 54 read and complete successful, correlated 55 descriptor reply | Live BLE exchange acceptance remains open |
 | Product family | Fixed 10 read and successful, correlated 11 device-info reply | Examined 19-byte layout only; fresh BLE acceptance remains open |
-| Operating permission | Separate conservative local policy input | No vendor permission/mode field has been verified; the intended source still needs definition |
 
-Operating permission remains **missing in production**. It is an input to our
-local guard model, not an already identified vendor field. A configured MAC,
-model name, account inventory, credential presence, successful read or writable
-descriptor does not supply it. The permission interface is exercised only by
-synthetic fixtures; there is no YAML, HA service or network action for supplying
-a manufactured approval. See the [source review](preflight-source-review.md)
-for the distinction between observations and local policy requirements.
+Owner consent and the installation current ceiling are now a separate local
+`ControlPolicy`, disabled/zero by default. They are not timestamped observations
+and cannot be filled by packets. The unverified vendor-permission placeholder
+has been removed from the snapshot; see [control policy](control-policy.md) and
+the [source review](preflight-source-review.md). Evidence-health bit 2 remains
+reserved, with no consent meaning; all other mask positions are unchanged.
 
 Device info must be the successful, complete 19-byte layout observed in an
 earlier saved response: result, four-byte product family, four-byte chip model,
@@ -76,7 +74,7 @@ key discovery or account/bootstrap mechanism changes.
 
 Five-second validity is deliberately stricter than the normal twenty-second
 poll interval. A future operational adapter must acquire fresh correlated
-preflight data, including a defined operating-permission source,
+preflight data, alongside an independently enabled local owner policy,
 before handing over a command. This change does not add that complete exchange
 or unlock either release flag. Alternating periodic extra reads do not supply
 all preflight fields within the five-second window; an on-demand acquisition
@@ -86,7 +84,7 @@ or assuming the missing values.
 ## Native checks
 
 `tests/test_preflight_evidence.py` runs actual C++ evidence and transaction code
-with synthetic observations. It covers permission denial, wrong/read-only
+with synthetic observations. It covers owner-policy refusal, wrong/read-only
 descriptors, replacement/revocation, malformed lists, alarm bits, offered
 subsets, fractional limits, stale/future data, clock rollover, reconnection and
 the dispatch recheck. Receiver tests separately feed complete synthetic frames
@@ -96,7 +94,7 @@ supplied material for wrong kind/sequence, timeouts, duplicates, malformed and
 replacement lists, expiry and reconnection. `tests/test_read_cycle.py` checks
 the actual bounded scheduler, including lost replies, expired opportunities and
 clock rollover. Neither those tests nor a compiled image prove a real BLE
-metadata/info exchange or operating permission. Info tests also check unsupported
+metadata/info exchange or owner consent. Info tests also check unsupported
 models, every truncated layout, network flags that cannot grant permission,
 and the absence of telemetry/energy freshness updates.
 

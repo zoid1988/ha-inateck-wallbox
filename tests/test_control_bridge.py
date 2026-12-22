@@ -8,6 +8,9 @@ import pytest
 
 CASES = (
     "locked",
+    "owner_disabled",
+    "policy_revocation",
+    "policy_dispatch_recheck",
     "start",
     "same_id",
     "identity",

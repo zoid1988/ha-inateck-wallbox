@@ -267,7 +267,15 @@ async def test_saved_installation_survives_package_transition(
                     "auth_id": "synthetic-auth",
                 },
             },
-            options={"data_mode": "local_preferred", "cloud_fallback": False},
+            options={
+                "data_mode": "local_preferred",
+                "cloud_fallback": False,
+                **(
+                    {"local_control_enabled": True}
+                    if scenario == "local_control"
+                    else {}
+                ),
+            },
         )
         entry.add_to_hass(hass)
     for entity_id, state in source_states.items():
@@ -367,6 +375,7 @@ async def test_saved_installation_survives_package_transition(
         assert entry.options == {
             "data_mode": "local_preferred",
             "cloud_fallback": False,
+            **({"local_control_enabled": True} if scenario == "local_control" else {}),
         }
         assert entry.data["origin"]["token"] == "synthetic-transition-session"
         assert entry.data["receiver_binding"] == {
@@ -401,6 +410,8 @@ async def test_saved_installation_survives_package_transition(
             else:
                 assert control.supported and not control.available
                 assert control.diagnostic_summary()["release_locked"]
+                if "owner_enabled" in control.diagnostic_summary():
+                    assert control.diagnostic_summary()["owner_enabled"] is True
                 assert all(
                     "control_" + key in fields
                     for key in ("start", "stop", "current", "status")

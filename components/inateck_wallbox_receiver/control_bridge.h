@@ -21,7 +21,7 @@ inline const char *phase_name(ChargePhase phase) {
   const auto i = unsigned(phase); return i < sizeof(names)/sizeof(*names) ? names[i] : "unconfirmed";
 }
 inline const char *reason_name(ChargeReason reason) {
-  static const char *const names[] = {"none", "disabled", "no_link", "busy", "stale", "unsupported", "bad_state", "alarm", "already_target", "invalid_limit", "installation_limit", "write_timeout", "write_failed", "ack_rejected", "feedback_timeout", "ack_missing", "cancelled", "link_changed", "preparation_expired"};
+  static const char *const names[] = {"none", "disabled", "no_link", "busy", "stale", "unsupported", "bad_state", "alarm", "already_target", "invalid_limit", "installation_limit", "write_timeout", "write_failed", "ack_rejected", "feedback_timeout", "ack_missing", "cancelled", "link_changed", "preparation_expired", "policy_changed"};
   const auto i = unsigned(reason); return i < sizeof(names)/sizeof(*names) ? names[i] : "unsupported";
 }
 struct BridgeReply {
@@ -31,11 +31,14 @@ struct BridgeReply {
 class ControlBridge {
  public:
   static constexpr uint32_t QUERY_TIMEOUT_MS = 2500, QUERY_INTERVAL_MS = 2000;
-  ControlBridge(inateck_link::BleWriteGate &gate, ControlTransport &io, uint8_t ceiling = 0, bool accepted = false)
-    : gate_(gate), io_(io), transaction_(gate, ceiling, accepted), ceiling_(ceiling), accepted_(accepted) {}
+  ControlBridge(inateck_link::BleWriteGate &gate, ControlTransport &io, ControlPolicy policy = {}, bool accepted = false)
+    : gate_(gate), io_(io), transaction_(gate, policy, accepted), accepted_(accepted) {}
   void identity(const std::string &target, const std::string &boot) { target_ = target; boot_ = boot; }
   bool accepted() const { return accepted_; }
-  uint8_t ceiling() const { return ceiling_; }
+  uint8_t ceiling() const { return transaction_.policy().installation_limit; }
+  bool owner_enabled() const { return transaction_.policy().owner_enabled; }
+  // Local configuration only. No RPC/packet operation changes owner consent.
+  void set_policy(ControlPolicy policy) { transaction_.set_policy(policy, io_.now()); }
   const std::string &boot() const { return boot_; }
   const std::string &target() const { return target_; }
   const std::string &request_id() const { return request_; }
@@ -46,7 +49,8 @@ class ControlBridge {
                       const std::string &target, const std::string &boot,
                       const std::string &action, int amps) {
     if (!hex_(id, 32)) return failure_("invalid_request");
-    if (operation == "inspect" && (target.empty() || target == target_)) return accepted_ ? state_() : BridgeReply{};
+    if (operation == "inspect" && (target.empty() || target == target_))
+      return !accepted_ ? BridgeReply{} : !owner_enabled() ? failure_("disabled") : state_();
     if (target != target_) return failure_("target_mismatch");
     if (boot != boot_) return failure_("boot_changed");
     if (!accepted_) return {};
@@ -145,7 +149,7 @@ class ControlBridge {
   inateck_link::BleWriteGate &gate_;
   ControlTransport &io_;
   ChargeTransaction transaction_;
-  uint8_t ceiling_{0}, control_sequence_{4}, query_sequence_{0};
+  uint8_t control_sequence_{4}, query_sequence_{0};
   bool accepted_{false}, control_write_{false}, query_waiting_{false}, queried_{false};
   int amps_{0};
   std::string target_{}, boot_{}, request_{}, action_{};

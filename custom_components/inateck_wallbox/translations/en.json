@@ -274,7 +274,9 @@
           "invalid_reply": "Invalid response",
           "invalid_limit": "Invalid current limit",
           "installation_limit": "Installation ceiling not approved",
-          "busy": "Another request pending"
+          "busy": "Another request pending",
+          "disabled": "Disabled by the owner",
+          "policy_changed": "Control policy changed"
         }
       }
     },
@@ -477,6 +479,12 @@
     },
     "control_failed": {
       "message": "Charging request was not executed or confirmed."
+    },
+    "control_disabled": {
+      "message": "The owner has not enabled local charging controls."
+    },
+    "control_policy_changed": {
+      "message": "Control settings changed while the request was being prepared. Check the current state and issue a new request if needed."
     }
   }
 }

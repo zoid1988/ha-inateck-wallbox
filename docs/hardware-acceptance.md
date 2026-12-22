@@ -39,7 +39,7 @@ aus. Für die spätere Gerätephase wird ein eigenes Wartungsfenster vereinbart.
 | --- | --- |
 | B1 Lesepfad | FFE0/FFE1-Verbindung und neue korrelierte Read-Antworten bestätigen. Schreibabschluss, ACK und Telemetrie getrennt beurteilen. Ein grünes Verbindungsflag allein genügt nicht. |
 | B2 Zustände | C300/C20A/C310/C30A sowie passende 11-Geräteinfo- und 55-Metadatenantworten tatsächlich beobachtet und plausibel; fehlende Felder bleiben fehlend. Geräteinfo/Metadaten dürfen weder Messwerte aktualisieren noch einen Ladeauftrag bestätigen. |
-| B3 Fehlende Quellen | Betriebsfreigabe als lokale Anforderung sauber definieren und ihre Quelle belegen; ein entsprechendes Herstellerfeld ist bisher nicht nachgewiesen. Geräteinfo und Metadaten brauchen noch die BLE-Geräteabnahme. Solange diese Voraussetzungen fehlen, endet die Freigabe hier; Namen, Netzwerkflag, Einstellungen und vorhandene Schlüssel ersetzen sie nicht. |
+| B3 Freigaben | Lokale Benutzerfreigabe und Installations-Stromgrenze unabhängig von Messwerten prüfen. Beide Veröffentlichungssperren bleiben aktiv. Geräteinfo/Metadaten und ein vollständiger frischer Preflight brauchen noch die Geräteabnahme; Namen, Netzwerkflag und vorhandene Schlüssel ersetzen keine Zustimmung oder Zustandsprüfung. |
 | B4 Unterbrechung | Wallbox aus/ein und Funkverlust getrennt prüfen. Alte Antworten dürfen keine neue Verbindung bestätigen. Read-Versuche bleiben begrenzt; kein wiederholter SET-Auftrag. |
 | B5 Zähler | Vorher-/Nachherstand und Datenqualitätswarnung über ESP-Neustart vergleichen. Keine Übernahme eines alten Gesamtzählers oder lückenlosen Intervalls behaupten. |
 | B6 Stabilität | Mit aktiver BLE-Last mindestens ein festes 24-Stunden-Fenster beobachten. Uptime, neue Read-Antworten und Ressourcen müssen fortschreiten; eingefrorene Flags zählen nicht als Beleg. |
@@ -79,7 +79,7 @@ Der Empfänger erzeugt beim Booten eine reduzierte `diag boot`-Zeile und alle
 - Betriebszeit `t` und lokale Verbindungsgeneration `gen`, Link, Writer-Belegung,
   Quarantäne sowie aktuelle Transaktionsphase und Grund.
 - Masken `missing`, `stale`, `unsupported`: Bit 0 Produkt, 1 Arbeitszustand,
-  2 Betriebsfreigabe, 3 Alarm, 4 Lade-Schreibrecht, 5 Strom-Schreibrecht,
+  2 reserviert (keine Benutzerfreigabe), 3 Alarm, 4 Lade-Schreibrecht, 5 Strom-Schreibrecht,
   6 Stromstufen, 7 aktueller Grenzwert. Summen sind Bitmasken. `unsupported`
   beschreibt auch blockierende Werte wie einen aktiven Alarm; es ist keine
   pauschale Entscheidung für jede Aktion, insbesondere nicht für Stopp.

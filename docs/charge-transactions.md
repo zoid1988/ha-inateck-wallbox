@@ -25,18 +25,23 @@ flowchart LR
     E --> H
 ```
 
-The constructor is disabled by default. A future adapter must opt in explicitly
-and provide an installation current ceiling for start/current requests. No
+The constructor is disabled by default. Hardware acceptance and a separate
+`ControlPolicy` with explicit owner consent are required; that policy must
+provide an installation current ceiling for start/current requests. No
 ceiling is inferred from the charger's offered maximum. Stop still needs a
 supported, fresh, writable charger state but does not require a current ceiling.
 
 Preflight requires a connected, nonzero connection generation and valid recent
-observations of the examined product, work state, permitted operating setting,
-and blocking-alarm status. Start/current additionally need the reported current
+observations of the examined product, work state and blocking-alarm status.
+Start/current additionally need the reported current
 limit and offered levels. Write capability must be observed for the requested
 action. Unknown, unsupported, stale and previous-connection data fail closed.
 The adapter must actually validate/decode these sources; setting a validity flag
 on an old cache is not a substitute.
+
+Owner consent is local configuration, not a decoded device flag. A policy change
+invalidates a pending intent without an inverse command or automatic replay.
+See [owner policy and revocation behavior](control-policy.md).
 
 The accepted levels are 6/8/10/13/16/20/24/32 A, intersected with the device's
 observed offered levels and the configured installation ceiling. Start is

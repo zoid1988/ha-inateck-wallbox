@@ -211,7 +211,7 @@ class Receiver {
     if (update.has_work) evidence.work(update.work, now, generation_);
     if (update.mask & (1U << LIMIT)) evidence.limit(update.limit, now, generation_);
     evidence_ = evidence;
-    // Operating permission still needs a defined and verified source.
+    // Local owner policy lives outside these observed device values.
     // Apply only after the complete packet has passed framing, CRC and tags.
     if (update.has_work) {
       if (update.work == 4 && c300_valid_ && uint32_t(now - c300_seen_) <= FRESH_MS &&

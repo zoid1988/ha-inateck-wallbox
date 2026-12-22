@@ -9,7 +9,7 @@ import pytest
 CASES = (
     "ready",
     "missing_identity",
-    "denied_permission",
+    "owner_disabled",
     "read_only_descriptor",
     "metadata_replacement",
     "zero_metadata_tail",

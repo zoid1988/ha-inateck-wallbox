@@ -78,7 +78,7 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   inateck_wallbox::ReadCycle read_cycle_{};
   inateck_link::BleWriteGate gate_{};
   // Compile-time release lock. No YAML/RPC/HA option can enable real controls.
-  inateck_wallbox::ControlBridge control_{gate_, *this, 0, HARDWARE_CONTROL_ACCEPTED};
+  inateck_wallbox::ControlBridge control_{gate_, *this, inateck_wallbox::ControlPolicy{}, HARDWARE_CONTROL_ACCEPTED};
   ReceiverWriterNode writer_node_{};
   uint16_t writer_handle_{0}, writer_connection_{0};
   uint32_t writer_ticket_{0}, writer_generation_{0}, connection_generation_{0};

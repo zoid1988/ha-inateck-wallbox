@@ -46,14 +46,20 @@ locks. Native/HA tests explicitly inject acceptance into synthetic instances;
 that is not a consumer activation option.
 
 The reader supplies observed work/limit/alarm/offer evidence, bounded metadata
-reads and correlated device-info product-family responses. Operating permission
-is still an unresolved local policy input, with no verified vendor field; see
-the [source review](preflight-source-review.md). The BLE info/metadata exchanges
+reads and correlated device-info product-family responses. Owner consent and
+the installation ceiling are separate local configuration, never telemetry;
+see [control policy](control-policy.md) and the [source review](preflight-source-review.md).
+The BLE info/metadata exchanges
 are implemented but not physically accepted. See [preflight sources](preflight-evidence.md).
 A release flag must never fabricate those observations.
 **Physical acceptance and completion of those validated preflight sources are
 both still required.** Merely changing the release constants is insufficient and
 is not an installation procedure.
+
+The public receiver also has a disabled default owner policy. HA separately
+requires explicit owner consent in its prepared adapter; this refactor adds no
+public activation UI. Consent cannot override either release lock, receiver
+refusal, installation ceiling or stale/unsupported device evidence.
 
 Until then, ordinary telemetry remains read-only. The locked HA client checks
 cached ESPHome interface metadata only, without control RPC polling or extra

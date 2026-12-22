@@ -71,7 +71,7 @@ int main() {
       uint32_t now; std::cin >> now;
       const auto s = receiver.control_snapshot(); const auto h = receiver.evidence_health(now);
       std::cout << "E " << unsigned(h.missing) << ' ' << unsigned(h.stale) << ' ' << unsigned(h.unsupported);
-      for (const auto &v : {s.product,s.work,s.allowed,s.alarm,s.charge_writable,s.current_writable,s.offered_levels,s.limit})
+      for (const auto &v : {s.product,s.work,s.alarm,s.charge_writable,s.current_writable,s.offered_levels,s.limit})
         std::cout << ' ' << v.value << ' ' << v.seen << ' ' << v.generation << ' ' << v.valid;
       std::cout << '\n';
     } else if (action == 'B') {

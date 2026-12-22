@@ -116,7 +116,6 @@ def evidence(row):
     fields = (
         "product",
         "work",
-        "permission",
         "alarm",
         "charge_access",
         "current_access",
@@ -193,7 +192,7 @@ def test_correlated_info_supplies_product_but_never_permission(
     assert rows[1] == ["A", "7"]
     cache = evidence(rows[2])
     assert cache["product"] == (0x500021, 101, 1, 1)
-    assert cache["permission"][3] == 0 and cache["missing"] == 255 & ~1
+    assert "permission" not in cache and cache["missing"] == 251 & ~1
     assert all(math.isnan(value) for value in snapshot(rows[3])["values"])
     assert rows[4] == ["H", "0", "0", "0"]
 
@@ -208,7 +207,7 @@ def test_other_reported_product_is_not_coerced_to_supported_family(
     )
     cache = evidence(rows[-1])
     assert cache["product"] == (product, 101, 1, 1)
-    assert cache["unsupported"] & 1 and cache["permission"][3] == 0
+    assert cache["unsupported"] & 1 and "permission" not in cache
 
 
 @pytest.mark.parametrize(
@@ -223,7 +222,7 @@ def test_info_requires_the_complete_successful_observed_layout(
         native_receiver,
         setup() + [info_query(), feed(info_reply(payload), 101), "E 101"],
     )
-    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 255
+    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 251
 
 
 @pytest.mark.parametrize(
@@ -251,7 +250,7 @@ def test_uncorrelated_info_cannot_supply_or_refresh_identity(native_receiver, mo
     if mode == "duplicate":
         assert cache["product"][1] == 101
     else:
-        assert cache["missing"] == 255
+        assert cache["missing"] == 251
 
 
 @pytest.mark.parametrize("now", [0, 100, 0xFFFFFF00])
@@ -292,7 +291,7 @@ def test_metadata_cannot_satisfy_info_and_info_cannot_satisfy_metadata(native_re
     assert rows[1:3] == [["A", "3"], ["A", "7"]]
     assert rows[4:6] == [["A", "3"], ["A", "6"]]
     cache = evidence(rows[-1])
-    assert cache["product"] == (0x500021, 102, 1, 1) and cache["permission"][3] == 0
+    assert cache["product"] == (0x500021, 102, 1, 1) and "permission" not in cache
 
 
 def test_info_does_not_refresh_old_measurements_or_reply_age(native_receiver):
@@ -364,7 +363,7 @@ def test_pending_telemetry_cannot_be_replaced_or_satisfied_by_metadata(native_re
         ],
     )
     assert rows[1:4] == [["M", "-"], ["A", "3"], ["A", "0"]]
-    assert evidence(rows[-1])["missing"] == 255 & ~2
+    assert evidence(rows[-1])["missing"] == 251 & ~2
 
 
 def test_metadata_query_and_reply_supply_access_only(native_receiver):
@@ -379,7 +378,7 @@ def test_metadata_query_and_reply_supply_access_only(native_receiver):
     cache, readings = evidence(rows[2]), snapshot(rows[3])
     assert cache["charge_access"] == (1, 101, 1, 1)
     assert cache["current_access"] == (1, 101, 1, 1)
-    assert cache["missing"] == 255 & ~(16 | 32)
+    assert cache["missing"] == 251 & ~(16 | 32)
     assert all(math.isnan(value) for value in readings["values"])
     assert rows[-1] == ["H", "0", "0", "0"]
 
@@ -414,7 +413,7 @@ def test_unrelated_metadata_cannot_supply_or_refresh_access(native_receiver, mod
     if mode == "duplicate":
         assert cache["charge_access"][1] == 101
     else:
-        assert cache["missing"] == 255
+        assert cache["missing"] == 251
 
 
 @pytest.mark.parametrize("now", [0, 100, 0xFFFFFF00])
@@ -448,7 +447,7 @@ def test_bad_metadata_revokes_access_atomically(native_receiver, payload):
         ],
     )
     assert rows[-2] == ["A", "1"]
-    assert evidence(rows[-1])["missing"] == 255
+    assert evidence(rows[-1])["missing"] == 251
 
 
 def test_metadata_replacement_revokes_omitted_access(native_receiver):
@@ -482,7 +481,7 @@ def test_terminal_zero_metadata_records_do_not_grant_missing_access(
     cache = evidence(rows[-1])
     assert cache["charge_access"] == (1, 101, 1, 1)
     assert cache["current_access"] == (0, 101, 1, 1)
-    assert cache["product"][3] == cache["permission"][3] == 0
+    assert cache["product"][3] == 0 and "permission" not in cache
 
 
 @pytest.mark.parametrize("tail", [b"\0", b"\0\x01", b"\0\0\xc2\x0a\xa1"])
@@ -498,7 +497,7 @@ def test_ambiguous_metadata_tail_is_rejected_without_partial_access(
             "E 101",
         ],
     )
-    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 255
+    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 251
 
 
 def test_metadata_does_not_refresh_telemetry_or_reuse_read_reply(native_receiver):
@@ -545,9 +544,7 @@ def test_real_receiver_supplies_only_observed_preflight_fields(native_receiver):
     )
     assert rows[0] == ["A", "0"]
     live, stale = map(evidence, rows[1:])
-    assert (
-        live["missing"] == 1 | 4 | 16 | 32
-    )  # No fabricated identity/permission/access.
+    assert live["missing"] == 1 | 16 | 32  # No fabricated identity/permission/access.
     assert live["work"] == (1, 100, 1, 1)
     assert live["offers"] == (1 | 4 | 16, 100, 1, 1)
     assert live["alarm"] == (0, 100, 1, 1) and live["limit"] == (10, 100, 1, 1)
@@ -581,7 +578,7 @@ def test_malformed_policy_revokes_control_evidence_without_partial_telemetry(
         setup() + [feed(initial, 100), feed(malformed, 101), "E 101", "S 101"],
     )
     assert rows[1] == ["A", "1"]
-    assert evidence(rows[2])["missing"] == 255
+    assert evidence(rows[2])["missing"] == 251
     assert snapshot(rows[3])["values"][0] == 1
 
 
@@ -613,7 +610,7 @@ def test_c302_and_unrelated_frames_do_not_fill_or_refresh_control_work(native_re
         ],
     )
     assert evidence(rows[2])["stale"] & 2
-    assert evidence(rows[-1])["missing"] == 255
+    assert evidence(rows[-1])["missing"] == 251
 
 
 @pytest.mark.parametrize("layout", [14, 22])

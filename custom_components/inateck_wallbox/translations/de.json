@@ -274,7 +274,9 @@
           "invalid_reply": "Unpassende Rückmeldung",
           "invalid_limit": "Unzulässige Stromvorgabe",
           "installation_limit": "Stromobergrenze nicht freigegeben",
-          "busy": "Anderer Ladeauftrag läuft"
+          "busy": "Anderer Ladeauftrag läuft",
+          "disabled": "Vom Benutzer deaktiviert",
+          "policy_changed": "Freigabeeinstellungen geändert"
         }
       }
     },
@@ -477,6 +479,12 @@
     },
     "control_failed": {
       "message": "Ladeauftrag nicht ausgeführt oder nicht bestätigt."
+    },
+    "control_disabled": {
+      "message": "Die lokale Ladesteuerung ist vom Benutzer nicht freigegeben."
+    },
+    "control_policy_changed": {
+      "message": "Die Freigabeeinstellungen wurden während der Vorbereitung geändert. Bitte den Zustand prüfen und den Auftrag bei Bedarf neu auslösen."
     }
   }
 }

@@ -16,6 +16,7 @@ from homeassistant.exceptions import HomeAssistantError
 from custom_components.inateck_wallbox.button import ChargeButton
 from custom_components.inateck_wallbox.control import (
     ACTION,
+    OWNER_ENABLED,
     ControlError,
     LocalControls,
 )
@@ -119,10 +120,118 @@ async def node(hass, source):
 
 async def ready(hass, source, node):
     entry = await setup_entry(hass, source)
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+    await hass.async_block_till_done()
     client = LocalControls(hass, entry, accepted=True, poll_seconds=0)
     node.accepted = True
     await client.async_refresh()
     return entry, client
+
+
+@pytest.mark.parametrize("value", [None, False, 0, 1, "true"])
+async def test_missing_or_nonboolean_owner_consent_blocks_all_rpc(
+    hass, source, node, value
+):
+    entry = await setup_entry(hass, source)
+    if value is not None:
+        hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: value})
+        await hass.async_block_till_done()
+    client = LocalControls(hass, entry, accepted=True)
+    node.accepted = True
+    await client.async_refresh()
+    assert client.supported and not client.available and client.status == "disabled"
+    for action, amps in (("start", 0), ("stop", 0), ("set_current", 6)):
+        with pytest.raises(ControlError, match="disabled"):
+            await client.execute(action, amps)
+    assert node.calls == [] and not client.owner_enabled
+
+
+async def test_saved_owner_consent_cannot_unlock_public_build(hass, source, node):
+    entry = await setup_entry(hass, source)
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+    await hass.async_block_till_done()
+    client = entry.runtime_data.control
+    node.accepted = True
+    await client.async_refresh()
+    assert client.owner_enabled and not client.available and client.status == "locked"
+    with pytest.raises(ControlError, match="locked"):
+        await client.execute("start")
+    assert node.calls == []
+
+
+@pytest.mark.parametrize("restore", [False, True])
+async def test_policy_change_during_inspection_sends_no_submit(
+    hass, source, node, restore
+):
+    entry, client = await ready(hass, source, node)
+
+    async def revoke(service, data, **kwargs):
+        result = await node.execute(service, data, **kwargs)
+        hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: False})
+        if restore:
+            hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+        return result
+
+    node.runtime.client.execute_service.side_effect = revoke
+    with pytest.raises(ControlError, match="policy_changed"):
+        await client.execute("start")
+    assert all(call["operation"] == "inspect" for call in node.calls)
+    assert not client.available and client.status == "policy_changed"
+    await hass.async_block_till_done()
+
+
+async def test_owner_revocation_after_submit_is_uncertain_without_inverse_or_retry(
+    hass, source, node
+):
+    entry, client = await ready(hass, source, node)
+
+    async def revoke(service, data, **kwargs):
+        result = await node.execute(service, data, **kwargs)
+        if data["operation"] == "submit":
+            hass.config_entries.async_update_entry(
+                entry, options={OWNER_ENABLED: False}
+            )
+        return result
+
+    node.runtime.client.execute_service.side_effect = revoke
+    with pytest.raises(ControlError, match="unconfirmed"):
+        await client.execute("start")
+    assert client.status == "unconfirmed" and not client.available
+    assert [
+        call["operation"] for call in node.calls if call["operation"] != "inspect"
+    ] == ["submit"]
+    await hass.async_block_till_done()
+
+
+async def test_reenabling_owner_consent_refreshes_without_replaying(hass, source, node):
+    entry, client = await ready(hass, source, node)
+    assert client.available
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: False})
+    assert not client.available
+    await client.async_refresh()
+    assert client.status == "disabled" and client.options == []
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+    await hass.async_block_till_done()
+    await client.async_refresh()
+    assert client.available
+    assert all(call["operation"] == "inspect" for call in node.calls)
+
+
+async def test_ha_consent_cannot_override_receiver_owner_policy(hass, source, node):
+    _, client = await ready(hass, source, node)
+
+    async def receiver_disabled(service, data, **kwargs):
+        response = await node.execute(service, data, **kwargs)
+        payload = json.loads(response.response_data)
+        payload.update(phase="rejected", reason="disabled", pending=False)
+        return replace(response, response_data=json.dumps(payload).encode())
+
+    node.runtime.client.execute_service.side_effect = receiver_disabled
+    await client.async_refresh()
+    assert client.status == "disabled" and not client.available
+    with pytest.raises(ControlError, match="disabled"):
+        await client.execute("start")
+    assert all(call["operation"] == "inspect" for call in node.calls)
 
 
 async def test_locked_diagnostics_are_passive_and_omit_control_identity(
@@ -133,6 +242,7 @@ async def test_locked_diagnostics_are_passive_and_omit_control_identity(
     summary = report["local_control"]
     assert summary == {
         "release_locked": True,
+        "owner_enabled": False,
         "interface_seen": True,
         "status": "locked",
         "monitoring": False,
@@ -185,6 +295,8 @@ async def test_public_release_lock_sends_no_rpc_even_for_direct_handler(
 
 async def test_receiver_lock_is_independent_of_ha_lock(hass, source, node):
     entry = await setup_entry(hass, source)
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+    await hass.async_block_till_done()
     client = LocalControls(hass, entry, accepted=True, poll_seconds=0)
     with pytest.raises(ControlError, match="locked"):
         await client.execute("start")
@@ -450,6 +562,8 @@ async def test_ha_handler_through_actual_native_bridge(
         stderr=asyncio.subprocess.PIPE,
     )
     entry = await setup_entry(hass, source)
+    hass.config_entries.async_update_entry(entry, options={OWNER_ENABLED: True})
+    await hass.async_block_till_done()
     original = entry.runtime_data.control
     client = LocalControls(hass, entry, accepted=True, poll_seconds=0)
     calls = []

@@ -17,6 +17,9 @@ ACTION = "inateck_receiver_control_v1"
 LEVELS = (6, 8, 10, 13, 16, 20, 24, 32)
 # Hardware acceptance is deliberately not a HA option or persisted setting.
 HARDWARE_ACCEPTED = False
+# Prepared owner opt-in, independent of hardware acceptance and device reports.
+# No public setup UI enables this while the control adapter is release-locked.
+OWNER_ENABLED = "local_control_enabled"
 PHASES = {
     "locked",
     "idle",
@@ -67,6 +70,7 @@ REASONS = {
     "not_found",
     "request_conflict",
     "encoding_unavailable",
+    "policy_changed",
 }
 FIELDS = {
     "schema",
@@ -164,6 +168,7 @@ class LocalControls:
         self.status = "locked" if not accepted else "offline"
         self.options = []
         self._caps = None
+        self._caps_policy = None
         self._bound_target = None
         self._bound_context = None
         self._last_context = None
@@ -185,9 +190,12 @@ class LocalControls:
             "installation_limit",
             "invalid_reply",
             "control_failed",
+            "disabled",
+            "policy_changed",
         }
         return {
             "release_locked": not self._accepted,
+            "owner_enabled": self.owner_enabled,
             "interface_seen": self.supported,
             "status": self.status if self.status in statuses else "unsupported",
             "monitoring": bool(self._tasks),
@@ -215,13 +223,28 @@ class LocalControls:
         return self._stopped
 
     @property
+    def owner_enabled(self):
+        return self.entry.options.get(OWNER_ENABLED) is True
+
+    def _check_policy(self, policy):
+        # Config-entry options are immutable objects. A replacement invalidates
+        # the pending intent even if consent was revoked and then restored.
+        if self.entry.options is not policy:
+            raise ControlError("policy_changed")
+        if policy.get(OWNER_ENABLED) is not True:
+            raise ControlError("disabled")
+
+    @property
     def available(self):
         if (
             self._stopped
             or self._lock.locked()
             or not self._accepted
+            or not self.owner_enabled
             or not self._caps
+            or self._caps_policy is not self.entry.options
             or not self._caps["hardware_accepted"]
+            or self._caps["reason"] == "disabled"
             or self._caps["pending"]
         ):
             return False
@@ -254,6 +277,7 @@ class LocalControls:
         if jobs:
             await asyncio.gather(*jobs, return_exceptions=True)
         self._caps = None
+        self._caps_policy = None
         self.options = []
 
     async def async_refresh(self):
@@ -266,20 +290,32 @@ class LocalControls:
                 self.status = (
                     "locked"  # Metadata-only check; no RPC while release locked.
                 )
+            elif not self.owner_enabled:
+                self._caps = self._caps_policy = None
+                self.options = []
+                self.status = "disabled"
             elif not self._lock.locked():
                 await self._probe()
         except ControlError as error:
             self._caps = None
+            self._caps_policy = None
             self.options = []
             self.status = error.reason
         except AttributeError, TypeError, ImportError:
             # Optional adapter-version mismatch must not break read-only setup.
             self._caps = None
+            self._caps_policy = None
             self.options = []
             self.status = "unsupported"
         self._notify()
 
-    async def _rpc(self, operation, request_id, action="", amps=0, caps=None):
+    async def _rpc(
+        self, operation, request_id, action="", amps=0, caps=None, policy=None
+    ):
+        if not self._accepted:
+            raise ControlError("locked")
+        policy = self.entry.options if policy is None else policy
+        self._check_policy(policy)
         source = self.entry.data.get(CONF_SOURCE_DEVICE)
         runtime, service = endpoint(self.hass, source)
         if caps and (
@@ -291,6 +327,7 @@ class LocalControls:
         expected = caps or {}
         target = expected.get("target_mac", self._bound_target or "")
         try:
+            self._check_policy(policy)
             if operation in self._rpc_counts:
                 self._rpc_counts[operation] = min(
                     self._rpc_counts[operation] + 1, 0xFFFFFFFF
@@ -324,6 +361,7 @@ class LocalControls:
             raise ControlError("unconfirmed") from None
         if self._stopped:
             raise ControlError("offline")
+        self._check_policy(policy)
         if (
             self.entry.data.get(CONF_SOURCE_DEVICE) != source
             or endpoint(self.hass, source)[0] is not runtime
@@ -384,22 +422,32 @@ class LocalControls:
         self._last_context = (source, runtime)
         return data
 
-    async def _probe(self):
-        caps = await self._rpc("inspect", secrets.token_hex(16))
+    async def _probe(self, policy=None):
+        policy = self.entry.options if policy is None else policy
+        caps = await self._rpc("inspect", secrets.token_hex(16), policy=policy)
         if self._bound_target and caps["target_mac"] != self._bound_target:
             raise ControlError("unconfirmed")
         self._bound_target = caps["target_mac"]
         self._caps = caps
+        self._caps_policy = policy
         self._bound_context = self._last_context
         self.options = [
             v for v in LEVELS if v in caps["offered"] and v <= caps["ceiling"]
         ]
-        self.status = caps["phase"] if caps["hardware_accepted"] else "locked"
+        self.status = (
+            "locked"
+            if not caps["hardware_accepted"]
+            else "disabled"
+            if caps["reason"] == "disabled"
+            else caps["phase"]
+        )
         return caps
 
     async def execute(self, action, amps=0):
         if not self._accepted:
             raise ControlError("locked")
+        policy = self.entry.options
+        self._check_policy(policy)
         if self._stopped:
             raise ControlError("offline")
         if (
@@ -416,9 +464,11 @@ class LocalControls:
         dispatched = False
         try:
             async with self._lock, asyncio.timeout(self._timeout_seconds):
-                caps = await self._probe()
+                caps = await self._probe(policy)
                 if not caps["hardware_accepted"]:
                     raise ControlError("locked")
+                if caps["reason"] == "disabled":
+                    raise ControlError("disabled")
                 if caps["pending"]:
                     raise ControlError("busy")
                 if (
@@ -434,10 +484,14 @@ class LocalControls:
                 dispatched = (
                     True  # After this boundary, loss of confirmation is uncertain.
                 )
-                reply = await self._rpc("submit", identifier, action, amps, caps)
+                reply = await self._rpc(
+                    "submit", identifier, action, amps, caps, policy
+                )
                 while reply["pending"]:
                     await asyncio.sleep(self._poll_seconds)
-                    reply = await self._rpc("status", identifier, caps=caps)
+                    reply = await self._rpc(
+                        "status", identifier, caps=caps, policy=policy
+                    )
                 self.status = reply["phase"]
                 self._notify()
                 if reply["phase"] not in {"confirmed", "no_change"}:

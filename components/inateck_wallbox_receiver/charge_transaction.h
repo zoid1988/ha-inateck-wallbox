@@ -15,7 +15,7 @@ enum class ChargeReason : uint8_t {
   NONE, DISABLED, NO_LINK, BUSY, STALE, UNSUPPORTED, BAD_STATE, ALARM,
   ALREADY_TARGET, INVALID_LIMIT, INSTALLATION_LIMIT, WRITE_TIMEOUT,
   WRITE_FAILED, ACK_REJECTED, FEEDBACK_TIMEOUT, ACK_MISSING, CANCELLED,
-  LINK_CHANGED, PREPARATION_EXPIRED
+  LINK_CHANGED, PREPARATION_EXPIRED, POLICY_CHANGED
 };
 struct ControlSample {
   uint32_t value{0}, seen{0}, generation{0};
@@ -24,8 +24,15 @@ struct ControlSample {
 struct ControlSnapshot {
   bool connected{false};
   uint32_t generation{0};
-  ControlSample product{}, work{}, allowed{}, alarm{}, charge_writable{},
+  ControlSample product{}, work{}, alarm{}, charge_writable{},
                 current_writable{}, offered_levels{}, limit{};
+};
+// Local operator configuration, never a measured/decoded device field. There
+// is no implicit opt-in or default installation ceiling. Hardware acceptance
+// remains a separate constructor input and cannot be changed by this policy.
+struct ControlPolicy {
+  bool owner_enabled{false};
+  uint8_t installation_limit{0};
 };
 struct ControlFeedback {
   ControlSample work{}, power_w{}, limit{};
@@ -41,8 +48,22 @@ class ChargeTransaction {
   static constexpr uint32_t START_MIN_W = 100, STOP_MAX_W = 50;
 
   explicit ChargeTransaction(inateck_link::BleWriteGate &writer,
-                             uint8_t installation_limit = 0, bool enabled = false)
-      : writer_(writer), ceiling_(installation_limit), enabled_(enabled) {}
+                             ControlPolicy policy = {}, bool hardware_accepted = false)
+      : writer_(writer), policy_(policy), hardware_accepted_(hardware_accepted) {}
+
+  ControlPolicy policy() const { return policy_; }
+  void set_policy(ControlPolicy policy, uint32_t now) {
+    tick(now);
+    if (policy.owner_enabled == policy_.owner_enabled &&
+        policy.installation_limit == policy_.installation_limit) return;
+    policy_ = policy;
+    if (pending()) {
+      if (!dispatched_) writer_.complete(ticket_, now);
+      // A sent command cannot be undone. Retain its outstanding completion
+      // ownership, stop monitoring and never dispatch an inverse/retry.
+      finish_(ChargePhase::CANCELLED, ChargeReason::POLICY_CHANGED, now);
+    }
+  }
 
   ChargePhase phase() const { return phase_; }
   ChargeReason reason() const { return reason_; }
@@ -200,27 +221,28 @@ class ChargeTransaction {
       int32_t(value.seen - query_started) >= 0;
   }
   ChargeReason validate_(ChargeAction action, uint8_t amps, const ControlSnapshot &s, uint32_t now) const {
-    if (!enabled_) return ChargeReason::DISABLED;
+    if (!hardware_accepted_ || !policy_.owner_enabled) return ChargeReason::DISABLED;
     if (!s.connected || !s.generation) return ChargeReason::NO_LINK;
     if (action != ChargeAction::START && action != ChargeAction::STOP && action != ChargeAction::SET_CURRENT) return ChargeReason::UNSUPPORTED;
     if (action != ChargeAction::SET_CURRENT && amps != 0) return ChargeReason::INVALID_LIMIT;
     if (!fresh_(s.product, s.generation, now) || !fresh_(s.work, s.generation, now) ||
-        !fresh_(s.allowed, s.generation, now) || !fresh_(s.alarm, s.generation, now)) return ChargeReason::STALE;
-    if (s.product.value != 0x500021 || s.allowed.value != 1 || s.alarm.value > 1) return ChargeReason::UNSUPPORTED;
+        !fresh_(s.alarm, s.generation, now)) return ChargeReason::STALE;
+    if (s.product.value != 0x500021 || s.alarm.value > 1) return ChargeReason::UNSUPPORTED;
     if (s.work.value > 7 || s.work.value == 2 || s.work.value == 7) return ChargeReason::BAD_STATE;
     if (action == ChargeAction::STOP) {
       if (!fresh_(s.charge_writable, s.generation, now) || s.charge_writable.value != 1) return ChargeReason::UNSUPPORTED;
       if (s.work.value == 5) return ChargeReason::ALREADY_TARGET;
       return s.work.value == 3 || s.work.value == 4 ? ChargeReason::NONE : ChargeReason::BAD_STATE;
     }
-    if (ceiling_ < 6 || ceiling_ > 32) return ChargeReason::INSTALLATION_LIMIT;
+    const auto ceiling = policy_.installation_limit;
+    if (ceiling < 6 || ceiling > 32) return ChargeReason::INSTALLATION_LIMIT;
     if (!fresh_(s.limit, s.generation, now) || !fresh_(s.offered_levels, s.generation, now)) return ChargeReason::STALE;
     const int current = s.limit.value <= 32 ? level_index_(uint8_t(s.limit.value)) : -1;
     if (!s.offered_levels.value || s.offered_levels.value > 255 || current < 0 ||
         !(s.offered_levels.value & (1U << current))) return ChargeReason::UNSUPPORTED;
     if (action == ChargeAction::START) {
       if (!fresh_(s.charge_writable, s.generation, now) || s.charge_writable.value != 1) return ChargeReason::UNSUPPORTED;
-      if (s.limit.value > ceiling_) return ChargeReason::INSTALLATION_LIMIT;
+      if (s.limit.value > ceiling) return ChargeReason::INSTALLATION_LIMIT;
       if (s.alarm.value) return ChargeReason::ALARM;
       if (s.work.value == 4) return ChargeReason::ALREADY_TARGET;
       return s.work.value == 1 || s.work.value == 3 || s.work.value == 5 ? ChargeReason::NONE : ChargeReason::BAD_STATE;
@@ -228,7 +250,7 @@ class ChargeTransaction {
     if (!fresh_(s.current_writable, s.generation, now) || s.current_writable.value != 1) return ChargeReason::UNSUPPORTED;
     const int requested = level_index_(amps);
     if (requested < 0 || !(s.offered_levels.value & (1U << requested))) return ChargeReason::INVALID_LIMIT;
-    if (amps > ceiling_) return ChargeReason::INSTALLATION_LIMIT;
+    if (amps > ceiling) return ChargeReason::INSTALLATION_LIMIT;
     if (s.alarm.value && amps > s.limit.value) return ChargeReason::ALARM;
     return amps == s.limit.value ? ChargeReason::ALREADY_TARGET : ChargeReason::NONE;
   }
@@ -242,8 +264,9 @@ class ChargeTransaction {
     else phase_ = ack_ok_ ? ChargePhase::ACK_ONLY : ChargePhase::AWAITING_EVIDENCE;
   }
   inateck_link::BleWriteGate &writer_;
-  uint8_t ceiling_{0}, amps_{0}, sequence_{0};
-  bool enabled_{false}, ack_ok_{false}, target_{false}, effect_{false}, dispatched_{false},
+  ControlPolicy policy_{};
+  uint8_t amps_{0}, sequence_{0};
+  bool hardware_accepted_{false}, ack_ok_{false}, target_{false}, effect_{false}, dispatched_{false},
        stop_first_{false}, barrier_{false}, have_feedback_{false}, write_outstanding_{false};
   ChargeAction action_{ChargeAction::STOP};
   ChargePhase phase_{ChargePhase::IDLE};

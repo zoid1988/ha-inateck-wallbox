@@ -349,7 +349,7 @@ control fixtures, including real C++ transaction code behind a test-only stdio
 API boundary. These tests cover acknowledgement/effect separation, single-submit
 semantics, boot/target changes, late callbacks, cancellation/unload, default
 release locks and absence of optimistic current/energy updates. The public
-firmware/client remain locked; live identity/operating-permission sources and
+firmware/client remain locked; fresh on-demand preflight acquisition and
 real ESP/vehicle acceptance are still open. No account/bootstrap tests are
 needed for this path.
 
@@ -377,12 +377,21 @@ no test here opens a device or transfers firmware.
 Device-info cases exercise the fixed 10 request and matching 11 reply with the
 examined complete 19-byte layout, unsupported product values, every truncation,
 late/duplicate/abandoned replies, reconnect, rollover and unchanged telemetry
-freshness. All network-flag values tested leave operating permission missing.
+freshness. All network-flag values tested leave owner policy untouched and out
+of the observed snapshot.
 The scheduler alternates metadata/info extras without increasing the number of
 requests per cycle. Descriptor tests also accept only opaque even-length zero
 tails, without deriving access from them, and reject mixed/odd tails and actual
 duplicate tags. See the [source review](preflight-source-review.md) for what the
 historical observations establish and what remains a policy/acceptance boundary.
+
+The separate [owner-policy tests](control-policy.md) cover default opt-out,
+independent release locks, ceiling changes, native dispatch rechecks, revocation
+after handoff, and no replay on re-enabling. HA tests require an actual boolean
+opt-in, block control RPCs while disabled, invalidate an intent when config-entry
+options change (including revoke/restore), and keep possible post-submit effects
+unconfirmed instead of issuing inverse commands. The recorded evidence mask
+reserves bit 2; consent is reported separately in HA diagnostics.
 
 HA tests check that diagnostic
 downloads are passive, count attempts without asserting delivery and omit
