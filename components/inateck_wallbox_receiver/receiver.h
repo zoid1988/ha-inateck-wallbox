@@ -92,8 +92,8 @@ class ReceiverComponent : public Component, public inateck_wallbox::ControlTrans
   uint32_t ticket_{0}, last_publish_{0}, last_save_{0};
   uint32_t last_diagnostics_{0}, connections_{0}, disconnects_{0}, writes_{0},
            command_writes_{0}, write_failures_{0}, write_timeouts_{0},
-           acknowledgements_{0}, read_replies_{0}, metadata_replies_{0};
-  uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0}, metadata_sequence_{0};
+           acknowledgements_{0}, read_replies_{0}, metadata_replies_{0}, info_replies_{0};
+  uint8_t poll_key_{0}, configured_poll_key_{0}, sequence_{0}, extra_sequence_{0};
   bool connected_{false}, aes_ok_{false}, missing_material_{false};
 };
 }  // namespace esphome::inateck_wallbox_receiver

@@ -73,6 +73,14 @@ class PreflightEvidence {
     uint16_t tags[64]{}; size_t count = 0, pos = 1;
     bool charge = false, current = false;
     while (pos < size) {
+      // Saved descriptor replies contain terminal 00/00 records. Treat only
+      // an entirely zero, even-length suffix as opaque tail data. It grants
+      // no capability; a zero tag before nonzero data is still invalid.
+      if (data[pos] == 0) {
+        if ((size - pos) % 2) return false;
+        for (size_t i = pos; i < size; ++i) if (data[i] != 0) return false;
+        break;
+      }
       uint16_t tag = data[pos++];
       if (tag >= 0xC0) { if (pos == size) return false; tag = tag << 8 | data[pos++]; }
       if (pos == size || count == 64) return false;

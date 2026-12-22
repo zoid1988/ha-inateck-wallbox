@@ -41,6 +41,24 @@ int main(int argc, char **argv) {
     assert(f.evidence.descriptors(data,sizeof(data),101,1));
     assert(!f.control.begin(ChargeAction::SET_CURRENT,6,f.evidence.snapshot(),101));
     assert(f.control.reason()==ChargeReason::UNSUPPORTED);
+  } else if(test=="zero_metadata_tail") {
+    for (size_t count : {2,4,8}) {
+      Fixture f; std::vector<uint8_t> data{0,0xC2,0x0F,0xA0,0xC2,0x0A,0xA1};
+      data.insert(data.end(),count,0);
+      assert(f.evidence.descriptors(data.data(),data.size(),101,1));
+      assert(f.evidence.snapshot().charge_writable.value == 1);
+      assert(f.evidence.snapshot().current_writable.value == 1);
+    }
+    Fixture f; const uint8_t empty[]={0,0,0,0,0};
+    assert(f.evidence.descriptors(empty,sizeof(empty),101,1));
+    assert(!f.evidence.snapshot().charge_writable.value && !f.evidence.snapshot().current_writable.value);
+  } else if(test=="malformed_metadata_tail") {
+    for (const auto &data : std::vector<std::vector<uint8_t>>{
+      {0,0}, {0,0,1}, {0,0,0,0xC2,0x0F,0xA0},
+      {0,0xC2,0x0F,0xA0,0xC2,0x0F,0xA0,0,0}}) {
+      Fixture f; assert(!f.evidence.descriptors(data.data(),data.size(),101,1));
+      assert(!f.evidence.snapshot().charge_writable.valid && !f.evidence.snapshot().current_writable.valid);
+    }
   } else if(test=="bad_metadata") {
     for (const auto &data : std::vector<std::vector<uint8_t>>{{},{1},{0,0xC2},{0,0xC2,0x0F},{0,0xC2,0x0F,0xA0,0xC2,0x0F,0xA0}}) {
       Fixture f; assert(!f.evidence.descriptors(data.data(),data.size(),101,1));

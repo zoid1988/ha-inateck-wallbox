@@ -22,6 +22,24 @@ int main(int argc, char **argv) {
     assert(!cycle.telemetry_reply(0, 3011));
     for (uint32_t t = 3011; t < 23000; ++t) assert(cycle.next(t) == ReadKind::NONE);
     assert(cycle.next(23000) == ReadKind::TELEMETRY);
+  } else if (test == "alternating_extras") {
+    cycle.connection(true, 0);
+    for (uint32_t i = 0; i < 40; ++i) {
+      const auto now = 3000 + 20000 * i;
+      assert(cycle.sent(ReadKind::TELEMETRY, i % 4, now));
+      assert(cycle.telemetry_reply(i % 4, now + 10));
+      const auto expected = i % 2 ? ReadKind::DEVICE_INFO : ReadKind::METADATA;
+      assert(cycle.next(now + 10) == expected);
+      const auto other = i % 2 ? ReadKind::METADATA : ReadKind::DEVICE_INFO;
+      assert(!cycle.sent(other, 28 + i % 4, now + 10));
+      assert(cycle.sent(expected, 28 + i % 4, now + 10));
+      // No extra-reply event is needed; even a lost reply gets no retry.
+      assert(cycle.next(now + 11) == ReadKind::NONE);
+    }
+    cycle.connection(false, 803000); cycle.connection(true, 803001);
+    assert(cycle.sent(ReadKind::TELEMETRY, 0, 806001));
+    assert(cycle.telemetry_reply(0, 806002));
+    assert(cycle.next(806002) == ReadKind::METADATA);
   } else if (test == "lost_reply") {
     cycle.connection(true, 0); assert(cycle.sent(ReadKind::TELEMETRY, 1, 3000));
     assert(!cycle.telemetry_reply(2, 3001));

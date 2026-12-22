@@ -16,9 +16,10 @@ charger. Other ESP variants and firmware are not verified.
   mappings; the extra receiver-state and duration entities remain ESPHome sources.
 - Fixed READ_TAGS requests, including alarm groups and offered levels, with
   at least 20 seconds between telemetry polls after a three-second connection warmup.
-  Each matched reply permits at most one additional fixed READ_METADATA request,
-  sharing the writer; lost reads do not trigger immediate retries. Valid metadata
-  supplies charge/current capability descriptors, not operating permission.
+  Each matched reply permits at most one additional fixed read, alternating
+  READ_METADATA and device info, sharing the writer. Lost reads do not trigger
+  immediate retries. Valid metadata supplies charge/current capability descriptors;
+  info supplies the reported product family. Neither grants operating permission.
   Prepared current/start/stop actions remain independently hardware-locked in
   firmware and HA; there is no operational control, pairing, reset or generic
   write-command interface. Read polls still write protocol
@@ -96,7 +97,7 @@ the whole packet. Structured tags not published as measurements are skipped only
 when their recognized lengths are valid.
 
 Telemetry read replies must match the pending kind/sequence and arrive within
-12 seconds; metadata uses a separate pending kind and 2.5-second deadline. A
+12 seconds; metadata and info use separate pending kinds and 2.5-second deadlines. A
 completed GATT write alone is not a reply. Unsolicited validated notifications
 are accepted too. The vendor format's CRC/CBC is not authenticated encryption;
 notification validity does not prove cryptographic freshness or reject every
@@ -110,7 +111,9 @@ A fresh unrelated tag can keep that overall reply indicator alive while another
 measurement is unavailable: map both required status/power and optional BLE/reply
 age in the HA integration. See [HA local availability](local-availability.md).
 Raw notification bytes are internal and are not published as HA text entities.
-Metadata replies never refresh the telemetry reply-age or confirm charging.
+Metadata/info replies never refresh the telemetry reply-age or confirm charging.
+The [source review](preflight-source-review.md) explains the examined info layout,
+opaque zero-only metadata tail and the remaining operating-policy requirement.
 
 ## Energy and replacing firmware
 

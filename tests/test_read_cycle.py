@@ -9,6 +9,7 @@ import pytest
 CASES = (
     "startup",
     "bounded_pair",
+    "alternating_extras",
     "lost_reply",
     "reconnect",
     "expired_window",

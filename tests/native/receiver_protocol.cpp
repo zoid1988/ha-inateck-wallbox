@@ -32,18 +32,18 @@ int main() {
       bool connected; std::cin >> connected; receiver.connected(connected);
     } else if (action == 'X') {
       unsigned sequence; std::cin >> sequence; receiver.abandon_read(uint8_t(sequence));
-    } else if (action == 'A' || action == 'R' || action == 'W' || action == 'M') {
+    } else if (action == 'A' || action == 'R' || action == 'W' || action == 'M' || action == 'I') {
       uint32_t now; unsigned slot = 0, sequence = 0, nonce = 0, current = 0, value = 0;
       std::string frame, key, iv, plain, cipher;
       std::cin >> now;
-      if (action == 'R' || action == 'M') std::cin >> slot >> sequence >> nonce;
+      if (action == 'R' || action == 'M' || action == 'I') std::cin >> slot >> sequence >> nonce;
       else if (action == 'W') std::cin >> current >> value >> slot >> sequence >> nonce;
       else std::cin >> frame;
       std::cin >> key >> iv >> plain >> cipher;
       const auto k = bytes(key), v = bytes(iv), p = bytes(plain), c = bytes(cipher);
       auto aes = [&](bool encrypt, const uint8_t *actual_key, uint8_t *actual_iv,
           const uint8_t *input, size_t length, uint8_t *output) -> bool {
-        assert(encrypt == (action == 'R' || action == 'W' || action == 'M'));
+        assert(encrypt == (action == 'R' || action == 'W' || action == 'M' || action == 'I'));
         assert(k.size() == 16 && v.size() == 16 && length == p.size() && length == c.size());
         assert(std::equal(k.begin(), k.end(), actual_key));
         assert(std::equal(v.begin(), v.end(), actual_iv));
@@ -52,7 +52,8 @@ int main() {
         std::copy(result.begin(), result.end(), output);
         return true;
       };
-      if (action == 'M') { const auto out = receiver.metadata_request(uint8_t(slot), uint8_t(sequence), uint16_t(nonce), now, aes); std::cout << "M "; hex(out); std::cout << '\n'; }
+      if (action == 'I') { const auto out = receiver.info_request(uint8_t(slot), uint8_t(sequence), uint16_t(nonce), now, aes); std::cout << "I "; hex(out); std::cout << '\n'; }
+      else if (action == 'M') { const auto out = receiver.metadata_request(uint8_t(slot), uint8_t(sequence), uint16_t(nonce), now, aes); std::cout << "M "; hex(out); std::cout << '\n'; }
       else if (action == 'W') { const auto out = receiver.control_request(current, uint8_t(value), uint8_t(slot), uint8_t(sequence), uint16_t(nonce), aes); std::cout << "W "; hex(out); std::cout << '\n'; }
       else if (action == 'R') { const auto out = receiver.request(uint8_t(slot), uint8_t(sequence), uint16_t(nonce), now, aes); std::cout << "R "; hex(out); std::cout << '\n'; }
       else { const auto data = bytes(frame); auto result = receiver.accept(data.data(), data.size(), now, aes); std::cout << "A " << unsigned(result) << '\n'; }

@@ -374,6 +374,16 @@ pairs, lost replies, reconnect, sequence ranges, expired windows and rollover.
 They verify no product/operating permission is manufactured from descriptors;
 no test here opens a device or transfers firmware.
 
+Device-info cases exercise the fixed 10 request and matching 11 reply with the
+examined complete 19-byte layout, unsupported product values, every truncation,
+late/duplicate/abandoned replies, reconnect, rollover and unchanged telemetry
+freshness. All network-flag values tested leave operating permission missing.
+The scheduler alternates metadata/info extras without increasing the number of
+requests per cycle. Descriptor tests also accept only opaque even-length zero
+tails, without deriving access from them, and reject mixed/odd tails and actual
+duplicate tags. See the [source review](preflight-source-review.md) for what the
+historical observations establish and what remains a policy/acceptance boundary.
+
 HA tests check that diagnostic
 downloads are passive, count attempts without asserting delivery and omit
 control identifiers. The [upgrade rehearsal](upgrade-rehearsal.md) also tests a

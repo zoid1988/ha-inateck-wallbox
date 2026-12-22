@@ -132,16 +132,22 @@ bool ReceiverComponent::can_poll() const {
 uint32_t ReceiverComponent::start_poll() {
   if (!can_poll()) return 0;
   const uint32_t now = millis();
+  const auto kind = read_cycle_.next(now);
+  if (kind == inateck_wallbox::ReadKind::NONE) return 0;
   const uint32_t ticket = gate_.begin(now);
   if (!ticket) return 0;
-  const auto kind = read_cycle_.next(now);
-  const bool metadata = kind == inateck_wallbox::ReadKind::METADATA;
-  const auto sequence = uint8_t(metadata ? 28 + (metadata_sequence_++ % 4) : sequence_++ % 4);
-  pending_frame_ = metadata
-    ? receiver_.metadata_request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_)
-    : receiver_.request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_);
+  const bool telemetry = kind == inateck_wallbox::ReadKind::TELEMETRY;
+  const auto sequence = uint8_t(telemetry ? sequence_++ % 4 : 28 + (extra_sequence_++ % 4));
+  if (kind == inateck_wallbox::ReadKind::DEVICE_INFO)
+    pending_frame_ = receiver_.info_request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_);
+  else if (kind == inateck_wallbox::ReadKind::METADATA)
+    pending_frame_ = receiver_.metadata_request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_);
+  else
+    pending_frame_ = receiver_.request(poll_key_, sequence, uint16_t(random_uint32()), now, aes_);
   if (pending_frame_.empty()) { gate_.complete(ticket, now); return 0; }
-  read_cycle_.sent(kind, sequence, now);
+  if (!read_cycle_.sent(kind, sequence, now)) {
+    receiver_.abandon_read(sequence); pending_frame_.clear(); gate_.complete(ticket, now); return 0;
+  }
   ticket_ = ticket;
   return ticket;
 }
@@ -174,10 +180,12 @@ void ReceiverComponent::receive(const uint8_t *data, size_t size) {
   const auto received_at = millis();
   const auto result = receiver_.accept(data, size, received_at, aes_);
   if (result == inateck_receiver::Result::MISSING_KEY) missing_material_ = true;
-  if (result == inateck_receiver::Result::ACCEPTED || result == inateck_receiver::Result::METADATA_REPLY) {
+  if (result == inateck_receiver::Result::ACCEPTED || result == inateck_receiver::Result::METADATA_REPLY ||
+      result == inateck_receiver::Result::DEVICE_INFO_REPLY) {
     missing_material_ = false; gate_.valid_frame(received_at);
   }
   if (result == inateck_receiver::Result::METADATA_REPLY) count_(metadata_replies_);
+  if (result == inateck_receiver::Result::DEVICE_INFO_REPLY) count_(info_replies_);
   if (result == inateck_receiver::Result::CONTROL_ACK) {
     count_(acknowledgements_);
     control_.ack(connection_generation_, receiver_.ack.sequence, receiver_.ack.result);
@@ -225,9 +233,9 @@ void ReceiverComponent::log_diagnostics_() {
   ESP_LOGI(TAG, "diag t=%u gen=%u link=%u busy=%u quarantine=%u phase=%s reason=%s missing=%u stale=%u unsupported=%u",
     unsigned(millis()), unsigned(connection_generation_), connected_, gate_.busy(), gate_.quarantined(), status.phase, status.reason,
     health.missing, health.stale, health.unsupported);
-  ESP_LOGI(TAG, "diag conn=%u loss=%u writes=%u commands=%u failed=%u timeouts=%u ack=%u reads=%u metadata=%u accepted=%u rejected=%u missing_keys=%u heap=%u block=%u min_heap=%u",
+  ESP_LOGI(TAG, "diag conn=%u loss=%u writes=%u commands=%u failed=%u timeouts=%u ack=%u reads=%u metadata=%u info=%u accepted=%u rejected=%u missing_keys=%u heap=%u block=%u min_heap=%u",
     unsigned(connections_), unsigned(disconnects_), unsigned(writes_), unsigned(command_writes_),
-    unsigned(write_failures_), unsigned(write_timeouts_), unsigned(acknowledgements_), unsigned(read_replies_), unsigned(metadata_replies_),
+    unsigned(write_failures_), unsigned(write_timeouts_), unsigned(acknowledgements_), unsigned(read_replies_), unsigned(metadata_replies_), unsigned(info_replies_),
     unsigned(receiver_.accepted), unsigned(receiver_.rejected), unsigned(receiver_.missing_keys),
     unsigned(heap_caps_get_free_size(caps)), unsigned(heap_caps_get_largest_free_block(caps)),
     unsigned(heap_caps_get_minimum_free_size(caps)));

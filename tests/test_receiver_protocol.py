@@ -134,13 +134,182 @@ def evidence(row):
     }
 
 
-def metadata_query(now=100, sequence=28, slot=0):
+def fixed_query(action, opcode, now=100, sequence=28, slot=0):
     nonce = 321
     key, iv = derive_keys(KEY, IV, nonce)
-    plain = b"\x54" + b"\x0f" * 15
+    plain = bytes([opcode]) + b"\x0f" * 15
     encrypt = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
     cipher = encrypt.update(plain) + encrypt.finalize()
-    return f"M {now} {slot} {sequence} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
+    return f"{action} {now} {slot} {sequence} {nonce} {key.hex()} {iv.hex()} {plain.hex()} {cipher.hex()}"
+
+
+def metadata_query(now=100, sequence=28, slot=0):
+    return fixed_query("M", 0x54, now, sequence, slot)
+
+
+def info_query(now=100, sequence=28, slot=0):
+    return fixed_query("I", 0x10, now, sequence, slot)
+
+
+def info_payload(product=0x500021, network=1):
+    return (
+        b"\0"
+        + product.to_bytes(4, "big")
+        + b"\x12\x34\x56\x78"
+        + bytes(range(1, 10))
+        + bytes([network])
+    )
+
+
+def info_reply(payload=None, sequence=28, **kwargs):
+    return encode_packet(
+        0x11,
+        info_payload() if payload is None else payload,
+        sequence=sequence,
+        nonce=73,
+        keys=KEYS,
+        key_id=0,
+        **kwargs,
+    )
+
+
+@pytest.mark.parametrize("network", [0, 1, 128, 255])
+def test_correlated_info_supplies_product_but_never_permission(
+    native_receiver, network
+):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            info_query(),
+            feed(info_reply(info_payload(network=network)), 101),
+            "E 101",
+            "S 101",
+            "H 101",
+        ],
+    )
+    query = decode_packet(bytes.fromhex(rows[0][1]), KEYS)
+    assert query.command == 0x10 and query.payload == b"" and query.sequence == 28
+    assert rows[1] == ["A", "7"]
+    cache = evidence(rows[2])
+    assert cache["product"] == (0x500021, 101, 1, 1)
+    assert cache["permission"][3] == 0 and cache["missing"] == 255 & ~1
+    assert all(math.isnan(value) for value in snapshot(rows[3])["values"])
+    assert rows[4] == ["H", "0", "0", "0"]
+
+
+@pytest.mark.parametrize("product", [0, 0x500022, 0xFFFFFFFF])
+def test_other_reported_product_is_not_coerced_to_supported_family(
+    native_receiver, product
+):
+    rows = run(
+        native_receiver,
+        setup() + [info_query(), feed(info_reply(info_payload(product)), 101), "E 101"],
+    )
+    cache = evidence(rows[-1])
+    assert cache["product"] == (product, 101, 1, 1)
+    assert cache["unsupported"] & 1 and cache["permission"][3] == 0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [info_payload()[:n] for n in range(19)]
+    + [info_payload() + b"\0", b"\x01" + info_payload()[1:]],
+)
+def test_info_requires_the_complete_successful_observed_layout(
+    native_receiver, payload
+):
+    rows = run(
+        native_receiver,
+        setup() + [info_query(), feed(info_reply(payload), 101), "E 101"],
+    )
+    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 255
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["unsolicited", "wrong_sequence", "late", "duplicate", "reconnect", "abandoned"],
+)
+def test_uncorrelated_info_cannot_supply_or_refresh_identity(native_receiver, mode):
+    commands = setup()
+    if mode != "unsolicited":
+        commands += [info_query()]
+    if mode == "duplicate":
+        commands += [feed(info_reply(), 101)]
+    if mode == "reconnect":
+        commands += ["C 0", "C 1"]
+    if mode == "abandoned":
+        commands += ["X 28"]
+    when = 2601 if mode == "late" else 200
+    commands += [
+        feed(info_reply(sequence=29 if mode == "wrong_sequence" else 28), when),
+        f"E {when}",
+    ]
+    rows = run(native_receiver, commands)
+    assert rows[-2] == ["A", "3"]
+    cache = evidence(rows[-1])
+    if mode == "duplicate":
+        assert cache["product"][1] == 101
+    else:
+        assert cache["missing"] == 255
+
+
+@pytest.mark.parametrize("now", [0, 100, 0xFFFFFF00])
+def test_info_deadline_and_identity_expiry_at_rollover(native_receiver, now):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            info_query(now),
+            feed(info_reply(), (now + 2500) & 0xFFFFFFFF),
+            f"E {(now + 7501) & 0xFFFFFFFF}",
+        ],
+    )
+    assert rows[1] == ["A", "7"] and evidence(rows[2])["stale"] == 1
+
+
+@pytest.mark.parametrize("sequence", [0, 3, 4, 27, 32, 224, 255])
+def test_info_read_rejects_nonreserved_sequences(native_receiver, sequence):
+    assert run(native_receiver, setup() + [info_query(sequence=sequence)]) == [
+        ["I", "-"]
+    ]
+
+
+def test_metadata_cannot_satisfy_info_and_info_cannot_satisfy_metadata(native_receiver):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            info_query(),
+            feed(metadata_reply(), 101),
+            feed(info_reply(), 102),
+            metadata_query(103, 29),
+            feed(info_reply(sequence=29), 104),
+            feed(metadata_reply(sequence=29), 105),
+            "E 105",
+        ],
+    )
+    assert rows[1:3] == [["A", "3"], ["A", "7"]]
+    assert rows[4:6] == [["A", "3"], ["A", "6"]]
+    cache = evidence(rows[-1])
+    assert cache["product"] == (0x500021, 102, 1, 1) and cache["permission"][3] == 0
+
+
+def test_info_does_not_refresh_old_measurements_or_reply_age(native_receiver):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            feed(measurement(measure()), 0),
+            info_query(59000),
+            feed(info_reply(), 59001),
+            "S 60001",
+            "H 60001",
+        ],
+    )
+    assert rows[-3] == ["A", "7"]
+    assert all(math.isnan(value) for value in snapshot(rows[-2])["values"])
+    assert rows[-1] == ["H", "1", "0", "60001"]
 
 
 def metadata_reply(payload=b"\0\xc2\x0f\xa0\xc2\x0a\xa1", sequence=28, **kwargs):
@@ -298,6 +467,38 @@ def test_metadata_replacement_revokes_omitted_access(native_receiver):
     assert cache["charge_access"] == (0, 103, 1, 1)
     assert cache["current_access"] == (0, 103, 1, 1)
     assert cache["unsupported"] == 16 | 32
+
+
+@pytest.mark.parametrize("count", [2, 4, 8])
+def test_terminal_zero_metadata_records_do_not_grant_missing_access(
+    native_receiver, count
+):
+    payload = b"\0\xc2\x0f\xa0" + b"\0" * count
+    rows = run(
+        native_receiver,
+        setup() + [metadata_query(), feed(metadata_reply(payload), 101), "E 101"],
+    )
+    assert rows[-2] == ["A", "6"]
+    cache = evidence(rows[-1])
+    assert cache["charge_access"] == (1, 101, 1, 1)
+    assert cache["current_access"] == (0, 101, 1, 1)
+    assert cache["product"][3] == cache["permission"][3] == 0
+
+
+@pytest.mark.parametrize("tail", [b"\0", b"\0\x01", b"\0\0\xc2\x0a\xa1"])
+def test_ambiguous_metadata_tail_is_rejected_without_partial_access(
+    native_receiver, tail
+):
+    rows = run(
+        native_receiver,
+        setup()
+        + [
+            metadata_query(),
+            feed(metadata_reply(b"\0\xc2\x0f\xa0" + tail), 101),
+            "E 101",
+        ],
+    )
+    assert rows[-2] == ["A", "1"] and evidence(rows[-1])["missing"] == 255
 
 
 def test_metadata_does_not_refresh_telemetry_or_reuse_read_reply(native_receiver):

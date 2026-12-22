@@ -12,6 +12,8 @@ CASES = (
     "denied_permission",
     "read_only_descriptor",
     "metadata_replacement",
+    "zero_metadata_tail",
+    "malformed_metadata_tail",
     "bad_metadata",
     "unknown_descriptor",
     "bad_offers",
