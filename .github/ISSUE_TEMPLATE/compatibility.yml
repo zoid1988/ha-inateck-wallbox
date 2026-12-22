@@ -1,0 +1,37 @@
+name: Compatibility observation
+description: Share existing observations for a charger or receiver variant.
+title: "Compatibility: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Observations from other setups are useful even when something does not
+        work. No new charging tests are requested. Public charging controls remain
+        hardware-locked; a report does not imply support or acceptance of a model.
+  - type: input
+    id: model
+    attributes:
+      label: Charger model and firmware
+      description: Model/variant and known firmware version; omit serial numbers and device identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Existing setup
+      description: HA/integration versions, cloud or local path, and ESP board/ESPHome version if used.
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What you actually observed
+      description: Separate account/broker access, fresh device replies and physical behavior. Approximate observation duration and known failures are useful.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Reduced diagnostics (optional)
+      description: Use the diagnostic snapshot blueprint and review its output. No credentials, account responses, MACs, raw frames or firmware uploads.
+      render: json

@@ -1,0 +1,186 @@
+blueprint:
+  name: Inateck Wallbox - diagnostic snapshot
+  description: >-
+    Display a reduced JSON report in Home Assistant notifications using only
+    existing HA states. No device requests, sign-in, charging commands or restarts.
+    All sources are optional. Select only sensors you actually have; unassigned,
+    invalid or unavailable numeric sources become null. Review before sharing.
+  domain: script
+  author: zoid1988
+  source_url: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/blueprints/script/diagnostic_snapshot.yaml
+  homeassistant:
+    min_version: "2026.12.0"
+  input:
+    local_link:
+      name: Local connection (optional)
+      input:
+        receiver_api:
+          name: Receiver API connection
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: binary_sensor
+        ble_link:
+          name: Bluetooth connection to the wallbox
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: binary_sensor
+        confirmed_exchange:
+          name: Confirmed HA-receiver exchange flag
+          description: A round-trip flag, if available; a generic online flag is not equivalent.
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: binary_sensor
+        reply_age:
+          name: Age of the last valid wallbox reply
+          description: Must report seconds with unit s. The report also checks its HA report timestamp.
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+    receiver:
+      name: Receiver diagnostics (optional)
+      collapsed: true
+      input:
+        wifi_signal:
+          name: WiFi signal (dBm)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+        uptime:
+          name: Uptime (s)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+        internal_free:
+          name: Free internal heap (B)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+        internal_block:
+          name: Largest free internal heap block (B)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+        ha_disconnects:
+          name: HA disconnect counter (no unit)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+        ble_disconnects:
+          name: BLE disconnect counter (no unit)
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: sensor
+    cloud:
+      name: Cloud diagnostics (optional)
+      collapsed: true
+      input:
+        cloud_broker:
+          name: Cloud broker connection
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: binary_sensor
+        cloud_fresh:
+          name: Cloud measurements current
+          description: A broker connection alone does not confirm fresh wallbox data.
+          default: []
+          selector:
+            entity:
+              filter:
+                domain: binary_sensor
+
+mode: single
+variables:
+  receiver_entity: !input receiver_api
+  ble_entity: !input ble_link
+  exchange_entity: !input confirmed_exchange
+  age_entity: !input reply_age
+  wifi_entity: !input wifi_signal
+  uptime_entity: !input uptime
+  free_entity: !input internal_free
+  block_entity: !input internal_block
+  ha_count_entity: !input ha_disconnects
+  ble_count_entity: !input ble_disconnects
+  broker_entity: !input cloud_broker
+  cloud_fresh_entity: !input cloud_fresh
+sequence:
+  - variables:
+      report: >-
+        {% macro flag(entity) -%}
+          {%- if entity is not string or not entity -%}
+            {{ 'not_assigned' | to_json }}
+          {%- elif states(entity) in ['on', 'off'] -%}
+            {{ states(entity) | to_json }}
+          {%- else -%}
+            {{ 'unknown' | to_json }}
+          {%- endif -%}
+        {%- endmacro %}
+        {% macro numeric(entity, unit, low, high, whole=false) -%}
+          {%- set value = states(entity) | float(none) if entity is string and entity else none -%}
+          {%- set actual_unit = state_attr(entity, 'unit_of_measurement') if entity is string and entity else none -%}
+          {%- set unit_ok = actual_unit == unit if unit is not none else actual_unit in [none, ''] -%}
+          {%- if value is not none and is_number(value) and low <= value <= high and unit_ok and (not whole or value == value | int) -%}
+            {{ (value | int if whole else value) | to_json }}
+          {%- else -%}null{%- endif -%}
+        {%- endmacro %}
+        {% set age = numeric(age_entity, 's', 0, 31536000) | from_json %}
+        {% set age_row = states[age_entity] if age_entity is string and age_entity else none %}
+        {% set reported = as_timestamp(age_row.last_reported, none) if age_row is not none else none %}
+        {% set report_age = as_timestamp(utcnow()) - reported if reported is not none else none %}
+        {% set api = flag(receiver_entity) | from_json %}
+        {% set ble = flag(ble_entity) | from_json %}
+        {% set evidence = 'not_assigned' if age_entity is not string or not age_entity else
+          'recent_reply_reported' if api == 'on' and ble == 'on' and age is not none
+          and age <= 40 and report_age is not none and 0 <= report_age <= 90 else 'not_confirmed' %}
+        {{ dict(
+          report_version=1,
+          receiver_api=api,
+          ble_link=ble,
+          confirmed_exchange_flag=flag(exchange_entity) | from_json,
+          wallbox_reply_evidence=evidence,
+          reply_age_s=age,
+          age_sensor_report_age_s=report_age,
+          wifi_dbm=numeric(wifi_entity, 'dBm', -127, 0) | from_json,
+          uptime_s=numeric(uptime_entity, 's', 0, 9007199254740991) | from_json,
+          internal_free_bytes=numeric(free_entity, 'B', 0, 9007199254740991, true) | from_json,
+          internal_block_bytes=numeric(block_entity, 'B', 0, 9007199254740991, true) | from_json,
+          ha_disconnects=numeric(ha_count_entity, none, 0, 9007199254740991, true) | from_json,
+          ble_disconnects=numeric(ble_count_entity, none, 0, 9007199254740991, true) | from_json,
+          cloud_broker_flag=flag(broker_entity) | from_json,
+          cloud_measurements_current_flag=flag(cloud_fresh_entity) | from_json
+        ) | to_json(pretty_print=true) }}
+  - action: persistent_notification.create
+    data:
+      notification_id: inateck_wallbox_community_diagnostics
+      title: Inateck Wallbox - diagnostic snapshot
+      message: |-
+        Existing HA states only; no device request was sent.
+        This snapshot does not prove a continuous connection or identify a fault's cause.
+        Flags are reported observations; a broker connection is not fresh device data.
+
+        ```json
+        {{ report | to_json(pretty_print=true) if report is mapping else report }}
+        ```
+
+        null = unassigned, unavailable, invalid or wrong unit. Review before sharing.

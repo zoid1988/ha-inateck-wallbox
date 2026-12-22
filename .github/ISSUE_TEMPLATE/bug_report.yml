@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a reproducible integration, receiver or diagnostic-helper problem.
+title: "Bug: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Include existing observations; no new charging tests are required.
+        Please omit credentials, account responses, network/device identifiers,
+        raw telegrams and firmware images. The optional diagnostic snapshot
+        blueprint produces a smaller report: see docs/community-diagnostics.md.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Home Assistant setup or login
+        - Local receiver or connection
+        - Cloud measurements
+        - Energy accounting
+        - Community blueprints
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Data mode
+      options:
+        - Local readings
+        - Local preferred without cloud fallback
+        - Local preferred with cloud fallback
+        - Cloud only
+        - Not applicable or not known
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and hardware
+      description: HA, integration version or commit, ESPHome if used, and charger model/firmware. No serial numbers or MAC addresses.
+      placeholder: "HA: ...; integration: ...; ESPHome: ...; model/firmware: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What happened and how to reproduce it
+      description: Include expected behavior and whether it worked previously. Distinguish stale values, unavailable entities and a device-confirmed result.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Existing test context
+      description: If relevant, approximate duration, intentional moves/power changes, car connected or not, app/BLE use and whether USB was opened. Do not start a new test just to fill this in.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Reduced diagnostics (optional)
+      description: Review the diagnostic-snapshot JSON before pasting. Do not paste raw protocol bytes or full Origin/HA account responses.
+      render: json

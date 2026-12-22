@@ -16,6 +16,17 @@ truncation marker and their full byte count; every displayed state stays
 within HA's limit. The receiver schema check also validates this example.
 These are synthetic display checks, not BLE or charger acceptance.
 
+## Community script blueprints
+
+`tests_ha/test_community_blueprints.py` copies the actual published YAML into a
+fresh HA blueprint directory, creates script instances through HA and executes
+them with synthetic states. It checks normalized, reduced notification output,
+local and cloud-only sources, empty optional selectors, invalid values/units and
+frozen age-source timestamps. Marker tests cover optional context, default notes
+and explicit bounded test notes. Only notification/logbook services are provided;
+the existing HA 2026.12.0/2026.12.2 CI matrix runs these cases without devices or
+accounts. See the [usage guide](community-diagnostics.md).
+
 ## Installed diagnostic package
 
 The [installed-package rehearsal](diagnostic-package-rehearsal.md) exercises the

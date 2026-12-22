@@ -1,0 +1,48 @@
+blueprint:
+  name: Inateck Wallbox - planned test marker
+  description: >-
+    Record an announcement of a planned move, power interruption or test in HA's
+    activity log. No device action and no suppression of faults or warnings.
+    Actual stop, disconnect and return times must still be recorded separately.
+  domain: script
+  author: zoid1988
+  source_url: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/blueprints/script/planned_test_marker.yaml
+  homeassistant:
+    min_version: "2026.12.0"
+  input:
+    context_entity:
+      name: Activity context (optional)
+      description: Attach the log entry to a diagnostic sensor, not a control.
+      default: []
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+            - domain: binary_sensor
+
+mode: single
+fields:
+  note:
+    name: Note
+    description: Local activity-log text; do not enter credentials or raw frames.
+    default: Planned move or power interruption announced
+    selector:
+      text: {}
+variables:
+  context_entity: !input context_entity
+sequence:
+  - variables:
+      marker_message: "{{ note | default('Planned move or power interruption announced', true) | string | truncate(240, true, '') }}"
+  - choose:
+      - conditions: "{{ context_entity is string and context_entity | length > 0 }}"
+        sequence:
+          - action: logbook.log
+            data:
+              name: Inateck Wallbox test marker
+              message: "{{ marker_message }}"
+              entity_id: "{{ context_entity }}"
+    default:
+      - action: logbook.log
+        data:
+          name: Inateck Wallbox test marker
+          message: "{{ marker_message }}"

@@ -54,6 +54,18 @@ not change the wallbox's own network use.
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
 No tagged release or downloadable release asset has been published yet.
 
+## Community diagnostic helpers
+
+Two optional, importable **HA script blueprints** provide a reduced diagnostic
+snapshot and a planned-test marker. They work with existing HA sensors, need no
+account or development tools and send no device or charging commands. See the
+[import and usage guide](docs/community-diagnostics.md). They are separate from
+the integration ZIP and do not change the installed receiver firmware.
+
+Bug reports and observations from other setups are welcome through the guided
+[GitHub issue forms](https://github.com/zoid1988/ha-inateck-wallbox/issues/new/choose).
+See [contributing](CONTRIBUTING.md) for useful evidence and review boundaries.
+
 ## Protocol library
 
 The Python codecs, parsers and portable C++ state logic below perform no network

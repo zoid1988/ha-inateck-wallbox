@@ -1,4 +1,37 @@
-# Development
+# Contributing
+
+Reproducible bug reports, documentation fixes and observations from other
+setups are welcome. Use the issue forms and, when useful, the optional
+[community diagnostic blueprints](docs/community-diagnostics.md).
+
+Keep the observed path clear: local receiver, cloud-only or local preferred with
+or without fallback. A broker connection, a fresh reply and physical charging
+behavior are different observations. Record intentional moves, power changes
+and USB opening separately from unexplained failures. No new charging experiment
+is needed to report a problem.
+
+Do not commit real credentials, key material, account responses, packet captures,
+raw device frames, private HA exports or firmware images. Keep original evidence
+privately; review reduced reports before posting. For security concerns, follow
+[SECURITY.md](SECURITY.md).
+
+For a change, explain the trigger, resulting behavior and how it was verified.
+Include relevant regression tests for a real failure; keep fixtures synthetic
+and independent of hardware, accounts and private files. AI-assisted contributions
+are welcome; the resulting behavior and evidence still need review.
+
+The [testing guide](docs/testing.md) describes the standalone, HA and ESPHome
+checks. Blueprint changes belong in `blueprints/script/`, with execution tests
+in `tests_ha/test_community_blueprints.py`. Those tests are automatically included
+in the existing HA workflow. Blueprint helpers ship separately from the HA
+integration ZIP and must remain free of device/control actions.
+
+Preserve the public hardware release locks and the distinction between synthetic
+verification, private prototype observations and public receiver acceptance.
+Documentation or a successful simulated test must not silently unlock controls
+or turn an untested device variant into a supported model.
+
+## Development
 
 Keep tests transport-free and self-contained. Use generated synthetic keys and
 payloads, never a developer's real account or local configuration. Network or
