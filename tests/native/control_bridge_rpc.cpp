@@ -9,7 +9,9 @@ int main() {
   while(std::cin>>op){
     if(op=="stats"){std::cout<<command_count<<std::endl;continue;}
     std::cin>>id>>target>>boot>>action>>amps>>scenario;
-    if(target=="-")target.clear();if(boot=="-")boot.clear();if(action=="-")action.clear();
+    if (target == "-") { target.clear(); }
+    if (boot == "-") { boot.clear(); }
+    if (action == "-") { action.clear(); }
     auto &f=*fixture;
     if(op=="status" && running){
       ++status_calls;
