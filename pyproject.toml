@@ -22,3 +22,11 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.per-file-target-version]
+"custom_components/**/*.py" = "py314"
+"tests_ha/**/*.py" = "py314"
+"tests_release/**/*.py" = "py314"

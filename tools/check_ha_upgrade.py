@@ -64,7 +64,7 @@ def read_archive(path: Path) -> tuple[dict[str, bytes], dict]:
             or PREFIX + "__init__.py" not in members
         ):
             raise ValueError()
-    except KeyError, TypeError, ValueError:
+    except (KeyError, TypeError, ValueError):
         raise ValueError("Invalid component manifest") from None
     return members, manifest
 
@@ -126,6 +126,7 @@ def check_transition(baseline: Path, candidate: Path, python: str) -> dict:
                     "--tb=short",
                     "tests_ha/test_stage.py",
                 ],
+                check=False,
                 cwd=install,
                 env=environment,
                 capture_output=True,

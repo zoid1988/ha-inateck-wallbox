@@ -1,4 +1,4 @@
-# Official fixture package pins the matching Home Assistant release.
-pytest-homeassistant==2026.12.2
+# Include the matching Bluetooth fixture dependencies, also on Linux runners.
+pytest-homeassistant[bluetooth]==2026.12.2
 aiomqtt==2.5.0
 aioesphomeapi==46.30.0

@@ -56,6 +56,11 @@ stable source bindings, live/offline/rapid renames and deletion/name reuse.
 Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
 CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
+Install the official fixture package's `bluetooth` extra as declared in
+`requirements-ha-test.txt`, including on Linux. Its automatic adapter mocks
+need the matching Bluetooth dependency versions even though the wallbox tests
+do not use a physical Bluetooth adapter. An unpinned transitive version can
+break fixture setup before any integration code runs.
 The CI job also builds the HA ZIP and exercises three cold processes with saved
 synthetic storage. [Upgrade rehearsal](upgrade-rehearsal.md) describes the two
 scenarios and how to test actual older/current archives. With one current ZIP
