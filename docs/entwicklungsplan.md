@@ -132,6 +132,15 @@ vorhandener lokaler Quelle und unbestätigter Ersteinrichtung wird im deutschen
 und englischen Einrichtungsdialog erklärt. Das ist eine Darstellungskorrektur,
 keine zusätzliche Datenquellen- oder Gerätefreigabe.
 
+Diese Nacharbeit ist in `5bc5846` abgeschlossen: Warnung außerhalb beider
+README-Ausnahmen, Featuretabelle präzisiert, vier Beschreibungstexte angepasst.
+Menüoptionen und Ablauf blieben gleich. Bestehende 60 Einrichtungs-/Zuordnungstests
+bestanden jeweils auf HA .0/.3, ebenso 1.234 Python-/C++-Tests. Die GitHub-
+Prüfungen für Repository/Marketplace/hassfest, die vollständige HA-Matrix und
+Python/native waren erfolgreich. Die Prüfung der Textkorrektur erfolgte an
+Quellen/Struktur und vorhandenen Tests; eine neue Live-GUI-Probe wurde nicht
+als zusätzlicher Nachweis behauptet.
+
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
 Den vorhandenen Einstieg einmal unter sauberen Bedingungen prüfen: Einwilligung,
