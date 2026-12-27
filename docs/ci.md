@@ -64,3 +64,11 @@ The report describes synthetic saved-state checks, with
 These are temporary development review artifacts, not published releases or
 automatic installations. Version numbers, HACS source installation, device
 acceptance requirements and charging-control locks remain unchanged.
+
+Verified on commit `e05ee38f313994092039878e71fc254ccf98177e`:
+[all three HA jobs passed](https://github.com/zoid1988/ha-inateck-wallbox/actions/runs/52118360118)
+and created the three named artifacts. The HA 2026.12.3 download was checked:
+exactly the two documented outer members, all 38 inner component files matching
+the source bytes, normalized ZIP metadata, and the same component SHA-256 in
+all three report phases. The report confirms synthetic checks only and no
+version change. This evidence concerns the review download, not device behavior.

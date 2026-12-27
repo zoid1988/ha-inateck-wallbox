@@ -271,6 +271,12 @@ Bericht; ZIP-Metadaten unabhängig von Checkout-Zeit und Dateirechten. Abnahme
 dieser Vorbereitung: CI grün und einen tatsächlichen Download auf Inhalt und
 Hash geprüft. Dies ist kein Release und ersetzt keine der folgenden Abnahmen.
 
+Vorbereitung auf `e05ee38` geprüft: alle drei HA-CI-Jobs bestanden, drei
+Prüfdownloads erzeugt; das Archiv für HA 2026.12.3 tatsächlich heruntergeladen.
+Zwei erwartete äußere Dateien, 38 unveränderte Komponentendateien und passende
+Berichts-Prüfsummen bestätigt; siehe [CI-Nachweis](ci.md#downloadable-ha-review-packages).
+Die reguläre Freigabe und Hardwareabnahmen bleiben offen.
+
 Den bestandenen Commit und gegebenenfalls das zugehörige Empfängerimage
 festhalten. Installationsweg, beide Datenquellen und Grenzen in einer kurzen
 Endnutzeranleitung zusammenführen. Versionsnummern und Paketinhalt abgleichen;
@@ -362,7 +368,7 @@ Entwicklungszeit einplanen.
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
-| C1 | Wartet auf Abnahmen; technische Vorbereitung der CI-Prüfdownloads läuft | Tatsächlichen Artefakt-Download prüfen; reguläre Freigabe weiterhin erst nach vollständiger lesender Erstnutzerstrecke |
+| C1 | Wartet auf Abnahmen; CI-Prüfdownloads technisch bestätigt | Reguläre Freigabe weiterhin erst nach vollständiger lesender Erstnutzerstrecke |
 | D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
 
 **Nächster konkreter Schritt:** A0/A1 sind abgeschlossen. A2 bleibt am oben
