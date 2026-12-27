@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import shutil
 import struct
 import subprocess
@@ -99,12 +100,30 @@ def test_ha_zip_keeps_brand_assets_and_rejects_unreviewed_binaries(tmp_path):
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    with zipfile.ZipFile(tmp_path / "dist/inateck-wallbox-ha-test.zip") as archive:
+    package = tmp_path / "dist/inateck-wallbox-ha-test.zip"
+    first_build = package.read_bytes()
+    with zipfile.ZipFile(package) as archive:
         for name in ("icon.png", "icon@2x.png"):
             assert (
                 archive.read("custom_components/inateck_wallbox/brand/" + name)
                 == (target / name).read_bytes()
             )
+        assert all(
+            info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist()
+        )
+        assert all(info.external_attr >> 16 == 0o100644 for info in archive.infolist())
+    for path in component.rglob("*"):
+        if path.is_file():
+            os.utime(path, (1700000000, 1700000000))
+            path.chmod(0o600)
+    result = subprocess.run(
+        [sys.executable, str(tools / "build_ha_alpha.py")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert package.read_bytes() == first_build
     (component / "unreviewed.png").write_bytes((target / "icon.png").read_bytes())
     result = subprocess.run(
         [sys.executable, str(tools / "build_ha_alpha.py")],

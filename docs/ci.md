@@ -35,3 +35,32 @@ should trigger only Repository validation. Record actual runs separately from
 this expected behavior.
 
 [GitHub path-filter semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
+## Downloadable HA review packages
+
+Each successful HA matrix job uploads its component ZIP and synthetic
+`inateck-storage-rehearsal.json` report. The artifact name contains the tested HA
+version, full source commit and run attempt; retention is 30 days. Upload happens
+only after that job's integration tests, archive build and cold-process rehearsal
+pass. Check the other required jobs before accepting a commit: an artifact from
+one successful matrix job does not mean the entire workflow passed.
+
+Open [HA integration tests](https://github.com/zoid1988/ha-inateck-wallbox/actions/workflows/ha-tests.yml),
+choose the intended commit's run, and download `ha-review-<HA version>-<commit>-<attempt>`
+under **Artifacts**. GitHub requires a signed-in account for this download.
+Extract the outer artifact ZIP first. It contains the component review ZIP and
+the JSON report, without private HA storage, account data or firmware. The
+component ZIP retains `custom_components/inateck_wallbox/`; it is not the
+direct-root archive required by HACS `zip_release`, which remains disabled.
+
+The report's `sha256` in the `upgrade` phase identifies the exact inner component ZIP used in
+the rehearsal. Checkout timestamps and permissions are normalized in that ZIP,
+so unchanged sources produce identical bytes with the same Python/zlib build
+environment. Cross-version compressor output is not guaranteed identical.
+The report describes synthetic saved-state checks, with
+`version_change: false` for the default same-version CI run; see the
+[upgrade rehearsal guide](upgrade-rehearsal.md) for its limits.
+
+These are temporary development review artifacts, not published releases or
+automatic installations. Version numbers, HACS source installation, device
+acceptance requirements and charging-control locks remain unchanged.

@@ -77,6 +77,8 @@ ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
 `python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.11.zip`.
+Successful HA jobs also provide temporary [CI review downloads](ci.md#downloadable-ha-review-packages)
+of this archive and its synthetic test report.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 

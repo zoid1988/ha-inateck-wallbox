@@ -263,6 +263,14 @@ sind unser Freigabekriterium, keine Marketplace-Vorschrift.
 
 ### C1 — Erste reguläre lesende Version
 
+**Abgegrenzte Vorbereitung ohne Geräte:** Die bereits gebauten HA-Prüfarchive
+und synthetischen Speicher-Probeberichte aus erfolgreichen Matrix-Jobs als
+GitHub-Actions-Artefakte 30 Tage bereitstellen. Commit, HA-Version und Laufversuch
+im Artefaktnamen, SHA-256 des tatsächlichen Komponentenarchivs im vorhandenen
+Bericht; ZIP-Metadaten unabhängig von Checkout-Zeit und Dateirechten. Abnahme
+dieser Vorbereitung: CI grün und einen tatsächlichen Download auf Inhalt und
+Hash geprüft. Dies ist kein Release und ersetzt keine der folgenden Abnahmen.
+
 Den bestandenen Commit und gegebenenfalls das zugehörige Empfängerimage
 festhalten. Installationsweg, beide Datenquellen und Grenzen in einer kurzen
 Endnutzeranleitung zusammenführen. Versionsnummern und Paketinhalt abgleichen;
@@ -354,7 +362,7 @@ Entwicklungszeit einplanen.
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
-| C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
+| C1 | Wartet auf Abnahmen; technische Vorbereitung der CI-Prüfdownloads läuft | Tatsächlichen Artefakt-Download prüfen; reguläre Freigabe weiterhin erst nach vollständiger lesender Erstnutzerstrecke |
 | D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
 
 **Nächster konkreter Schritt:** A0/A1 sind abgeschlossen. A2 bleibt am oben

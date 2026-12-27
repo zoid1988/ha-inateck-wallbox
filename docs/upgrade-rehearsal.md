@@ -70,6 +70,11 @@ integration tests. Release review should also supply the actual previous ZIP.
 Separate runs against HA 2026.12.0, 2026.12.2 and 2026.12.3 keep the core version fixed
 within each baseline/candidate/rollback sequence.
 
+Successful HA jobs keep the exact component ZIP and their synthetic JSON report
+as downloadable [CI review artifacts](ci.md#downloadable-ha-review-packages).
+Match the report's candidate SHA-256 to the inner ZIP, not the outer GitHub
+artifact container. The download does not add a previous-version comparison.
+
 ## Limits
 
 This exercises actual component archives and HA storage readers in isolated

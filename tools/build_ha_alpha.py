@@ -30,7 +30,14 @@ def main():
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            archive.write(path, path.relative_to(root))
+            # Checkout timestamps and local permissions are not source changes.
+            entry = zipfile.ZipInfo(
+                path.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0)
+            )
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(entry, path.read_bytes())
     print(
         f"Built {target.name}: {len(files)} component files. Not deployed or published."
     )
