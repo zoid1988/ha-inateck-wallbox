@@ -15,6 +15,18 @@ This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
 release and is not included in the HACS/Marketplace default catalog.
 
+<!-- ha-marketplace:exclude-start -->
+
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zoid1988&repository=ha-inateck-wallbox&category=integration)
+
+Testers can add this repository through **Settings → Marketplace → Add from
+link**, without waiting for catalog inclusion. Read the
+[installation steps and current first-time setup limits](docs/marketplace.md)
+before installing. This remains an experimental alpha; a fresh Origin cloud
+setup is not yet a verified end-to-end installation path.
+
+<!-- ha-marketplace:exclude-end -->
+
 | Feature | Available now |
 | --- | --- |
 | Existing ESPHome wallbox values | Yes, selected in the HA setup UI; local data stays primary. |
@@ -30,10 +42,8 @@ release and is not included in the HACS/Marketplace default catalog.
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
 **Start with [the HA installation and setup guide](docs/ha-alpha.md).** For local sensor
-assignment and connection messages, see the [German setup and troubleshooting guide](docs/local-setup.md). Download
-this repository's source archive or clone it, copy
-`custom_components/inateck_wallbox` into HA's configuration directory, restart HA
-and add **Inateck Wallbox** under Devices & services. Choose local ESPHome or
+assignment and connection messages, see the [German setup and troubleshooting guide](docs/local-setup.md).
+Install the integration, then add **Inateck Wallbox** under Devices & services. Choose local ESPHome or
 Origin cloud; no receiver is required for cloud setup. Python development tools
 and the protocol package are not needed on HA. Local setup requires an existing
 receiver with decoded status/power entities. The new [public receiver prototype](docs/decoded-receiver.md)

@@ -36,7 +36,23 @@ firmware. Physical BLE acceptance and whether these slots alone suffice for
 first setup remain pending. See [receiver provisioning](receiver-provisioning.md). Owners without usable keys/receiver can use the Origin setup
 path instead.
 
-## Install
+## Install through the Marketplace
+
+On Home Assistant 2026.12.0 or later, testers can already install this public
+repository through **Settings → Marketplace → Add from link**. A GitHub
+connection in the Marketplace is needed for repositories added from links.
+See the [step-by-step guide and first-time setup limitations](marketplace.md).
+Catalog inclusion is not needed for this route. No tagged release exists yet,
+so the Marketplace installs the current default branch rather than a fixed
+release. Back up HA before an installation or update.
+
+After installation, follow any restart request shown by the Marketplace, then
+add **Inateck Wallbox** under Devices & services and configure its source as
+described below. Existing decoded ESPHome status/power sensors can be assigned
+without an Origin account. A fresh Origin setup remains subject to the known
+bootstrap download limitation; installation alone does not verify cloud access.
+
+## Manual installation and source setup
 
 1. Back up HA and keep the previous component folder when updating.
 2. Clone this repository or use GitHub's **Code → Download ZIP** and extract it.
