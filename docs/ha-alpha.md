@@ -1,18 +1,22 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.10** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.11** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
-Alpha.10 prepares disabled local start/stop/current entities for a compatible
+Alpha.11 adds a native HA Repairs warning for missing, disabled or replaced local
+source assignments, with an explicit hand-off to reconfiguration. See the
+[repair guide](local-setup.md#hinweis-unter-reparaturen) and [change notes](release-notes-alpha11.md).
+
+Since alpha.10, disabled local start/stop/current entities are prepared for a compatible
 new receiver. Independent firmware and HA release locks keep them unavailable;
 enabling an entity does not enable charging commands. See the
 [adapter scope, tests and remaining hardware checks](control-adapter.md).
 
 ## Requirements
 
-Home Assistant 2026.12.0 or later (CI-tested with 2026.12.0 and 2026.12.2).
+Home Assistant 2026.12.0 or later (test matrix: 2026.12.0, 2026.12.2 and 2026.12.3).
 For cloud setup, an Origin account with a supported charger and Internet access
 are sufficient. For local setup, first configure an ESPHome receiver that exposes
 wallbox status and power entities; other readings are optional.
@@ -56,7 +60,7 @@ developer files, compiler or phone backup. Building the separate experimental
 ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.10.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.11.zip`.
 No tagged release asset is published yet. Public source visibility and passing
 HACS validation do not imply inclusion in a default catalog.
 

@@ -486,5 +486,24 @@
     "control_policy_changed": {
       "message": "Control settings changed while the request was being prepared. Check the current state and issue a new request if needed."
     }
+  },
+  "issues": {
+    "local_source": {
+      "title": "Local receiver needs configuration: {name}",
+      "description": "The configured ESPHome device or an assigned sensor is missing, disabled, or no longer the same source. Review the source assignments or explicitly select a replacement receiver. Keep this integration entry to preserve its entity identities and history. Temporary WiFi or Bluetooth loss alone does not require changing the source assignments.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Review local source for {name}",
+            "description": "Continue to the existing reconfiguration dialog. Choose the correct sensors, or confirm a replacement receiver if the original device was removed. No device command is sent. The notice stays until the source assignment is usable again."
+          }
+        },
+        "abort": {
+          "reconfigure": "Continue in the source reconfiguration dialog.",
+          "entry_missing": "This integration entry or repair no longer exists.",
+          "reconfigure_unavailable": "Source reconfiguration could not be opened. Open the integration entry and choose Reconfigure."
+        }
+      }
+    }
   }
 }

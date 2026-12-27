@@ -486,5 +486,24 @@
     "control_policy_changed": {
       "message": "Die Freigabeeinstellungen wurden während der Vorbereitung geändert. Bitte den Zustand prüfen und den Auftrag bei Bedarf neu auslösen."
     }
+  },
+  "issues": {
+    "local_source": {
+      "title": "Lokalen Empfänger neu zuordnen: {name}",
+      "description": "Das konfigurierte ESPHome-Gerät oder ein zugeordneter Sensor fehlt, ist deaktiviert oder gehört nicht mehr zur ursprünglichen Quelle. Prüfe die Zuordnung oder wähle ausdrücklich einen Ersatzempfänger aus. Behalte diesen Integrationseintrag, damit Entitätskennungen und Verlauf erhalten bleiben. Ein vorübergehender WLAN- oder Bluetooth-Ausfall allein erfordert keine neue Zuordnung.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Lokale Quelle für {name} prüfen",
+            "description": "Öffne den vorhandenen Dialog zur Neukonfiguration. Wähle die passenden Sensoren aus oder bestätige einen Ersatzempfänger, wenn das ursprüngliche Gerät entfernt wurde. Dabei wird kein Gerätebefehl gesendet. Der Hinweis bleibt bestehen, bis die Zuordnung wieder nutzbar ist."
+          }
+        },
+        "abort": {
+          "reconfigure": "Im Dialog zur Neukonfiguration der Quelle fortfahren.",
+          "entry_missing": "Dieser Integrationseintrag oder Reparaturhinweis existiert nicht mehr.",
+          "reconfigure_unavailable": "Die Neukonfiguration konnte nicht geöffnet werden. Öffne den Integrationseintrag und wähle „Neu konfigurieren“."
+        }
+      }
+    }
   }
 }

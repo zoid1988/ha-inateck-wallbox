@@ -47,6 +47,34 @@ Sie kann beispielsweise zwei verschieden benannte Leistungssensoren desselben
 Geräts nicht fachlich voneinander unterscheiden. Prüfe deshalb, ob die ausgewählte
 Quelle tatsächlich die Wallbox beschreibt.
 
+## Hinweis unter Reparaturen
+
+Ab alpha.11 erscheint unter **Einstellungen → System → Reparaturen** ein Hinweis,
+wenn das gespeicherte ESPHome-Gerät oder eine zugeordnete Entität entfernt,
+deaktiviert oder durch eine andere Registrierung ersetzt wurde. Auch eine
+optionale, weiterhin gespeicherte Zuordnung kann diesen Hinweis auslösen.
+
+Öffne den Hinweis und bestätige den Wechsel in den vorhandenen Dialog zur
+Neukonfiguration. Wähle die passenden Sensoren; eine nicht mehr benötigte
+optionale Zuordnung kannst du dort ausdrücklich entfernen. Bei einem entfernten
+Empfänger folgt der unten beschriebene Austausch. Das bloße Öffnen oder
+Abbrechen übernimmt keine Auswahl und löscht den Hinweis nicht. Ein bereits
+geöffneter Neukonfigurationsdialog wird wiederverwendet.
+
+Der Hinweis verschwindet, sobald die gespeicherte Zuordnung wieder gültig ist,
+etwa nach dem erneuten Aktivieren einer Quelle oder erfolgreicher Neukonfiguration.
+Bei einem bereits mit Einrichtungsfehler angehaltenen Eintrag prüft auch ein
+erneutes Laden oder Öffnen der Reparatur die Zuordnung. Ignorierte Hinweise
+werden durch erneute Prüfungen nicht wieder eingeblendet. Jeder Wallbox-Eintrag
+hat seinen eigenen Hinweis; das Entfernen des Eintrags entfernt auch den Hinweis.
+
+Ein vorübergehender WLAN-/Bluetooth-Ausfall oder der Zustand „nicht verfügbar“
+allein erzeugt diesen Hinweis nicht. Dafür gibt es den lokalen Verbindungsstatus.
+Im bewusst gewählten Modus **Cloud** wird keine lokale Zuordnung verlangt;
+bei **Lokal bevorzugt** bleibt eine beschädigte lokale Zuordnung auch mit
+Cloud-Fallback relevant. Die Reparatur sendet keine Ladebefehle und installiert
+keine Firmware.
+
 ## Entfernten ESPHome-Empfänger ersetzen
 
 Ist der alte ESPHome-Empfänger aus Home Assistant entfernt worden, kannst du

@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.10
+## Home Assistant alpha — 0.1.0-alpha.11
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -25,6 +25,7 @@ release and is not included in the HACS/Marketplace default catalog.
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Replace a removed local receiver | Reconfigure the existing entry, assign the replacement sensors and confirm the same charger; entity identities are kept. See [local setup](docs/local-setup.md#entfernten-esphome-empfänger-ersetzen). |
+| Missing or replaced local source | HA Repairs explains damaged saved assignments and opens explicit reconfiguration; ordinary radio outages do not require rebinding. See [repair help](docs/local-setup.md#hinweis-unter-reparaturen). |
 | Charge start/stop and current controls | Prepared local entities are disabled and hardware-locked; no operational charging controls are released. See [adapter scope](docs/control-adapter.md). |
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
@@ -53,6 +54,7 @@ not change the wallbox's own network use.
 
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
 No tagged release or downloadable release asset has been published yet.
+See [alpha.11 changes and verification limits](docs/release-notes-alpha11.md).
 
 ## Community diagnostic helpers
 

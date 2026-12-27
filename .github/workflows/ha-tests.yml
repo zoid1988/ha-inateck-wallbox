@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ha_version: ['2026.12.0', '2026.12.2']
+        ha_version: ['2026.12.0', '2026.12.2', '2026.12.3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

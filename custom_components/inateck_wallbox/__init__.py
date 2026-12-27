@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .cloud import CloudSource
@@ -34,6 +35,7 @@ from .source import (
     mapping_bindings,
     resolve_mapping,
 )
+from .source_issue import async_update_source_issue
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SELECT]
 RECOVERY_CHECKPOINTS = f"{DOMAIN}_local_recovery"
@@ -67,6 +69,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
             hass.config_entries.async_update_entry(
                 entry, data={**entry.data, CONF_IDENTITY: identity}
             )
+    async_update_source_issue(hass, entry)
     device_id = entry.data.get(CONF_SOURCE_DEVICE)
     local = None
     mapping, bindings = {}, {}
@@ -123,7 +126,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     registry = er.async_get(hass)
     active_ids = {f"{entry.entry_id}_{key}" for key in source.fields}
     active_ids.update(
-        f"{entry.entry_id}_control_{key}" for key in ("start", "stop", "current", "status")
+        f"{entry.entry_id}_control_{key}"
+        for key in ("start", "stop", "current", "status")
     )
     active_ids.update(f"{entry.entry_id}_cloud_{field.key}" for field in CLOUD_FIELDS)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
@@ -132,7 +136,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     @callback
-    def renamed(event):
+    def registry_updated(event):
+        async_update_source_issue(hass, entry)
         if event.data.get("action") != "update" or "old_entity_id" not in event.data:
             return
         entity = registry.async_get(event.data["entity_id"])
@@ -149,10 +154,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     # Registry IDs also resolve a rename made while this listener was unloaded.
     # Filter by stable identity, so rapid repeated renames cannot be missed.
     entry.async_on_unload(
-        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, renamed)
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, registry_updated)
+    )
+    entry.async_on_unload(
+        hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, registry_updated)
     )
 
     async def updated(hass, entry):
+        async_update_source_issue(hass, entry)
         await entry.runtime_data.source.async_refresh()
         if entry.runtime_data.control:
             await entry.runtime_data.control.async_refresh()

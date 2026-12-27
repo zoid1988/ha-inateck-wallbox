@@ -24,7 +24,7 @@ them with synthetic states. It checks normalized, reduced notification output,
 local and cloud-only sources, empty optional selectors, invalid values/units and
 frozen age-source timestamps. Marker tests cover optional context, default notes
 and explicit bounded test notes. Only notification/logbook services are provided;
-the existing HA 2026.12.0/2026.12.2 CI matrix runs these cases without devices or
+the HA 2026.12.0/2026.12.2/2026.12.3 CI matrix runs these cases without devices or
 accounts. See the [usage guide](community-diagnostics.md).
 
 ## Installed diagnostic package
@@ -76,12 +76,21 @@ warnings across BLE loss, strict binary states, restored-state rejection,
 stable source bindings, live/offline/rapid renames and deletion/name reuse.
 Quality status changes must not rewrite energy values. The fixtures use temporary HA config
 directories. They do not connect to a real HA instance, ESP, Origin or charger.
-CI runs the component tests against HA 2026.12.0 and 2026.12.2, plus hassfest.
+CI runs the component tests against HA 2026.12.0, 2026.12.2 and 2026.12.3, plus hassfest.
 Install the official fixture package's `bluetooth` extra as declared in
 `requirements-ha-test.txt`, including on Linux. Its automatic adapter mocks
 need the matching Bluetooth dependency versions even though the wallbox tests
 do not use a physical Bluetooth adapter. An unpinned transitive version can
 break fixture setup before any integration code runs.
+
+`tests_ha/test_source_repairs.py` exercises native issue registration and the
+Repairs manager's hand-off to the existing reconfiguration flow. It checks
+missing devices/entities, disabled sources, stable identity after name reuse,
+explicit optional-source removal, recovery while the form is open, cancellation,
+existing-flow reuse, ignored issues, entry removal and independent entries.
+Transient unavailable states and unit errors alone must not create this
+structural repair. Cloud-only selection clears it without rebinding a source.
+
 The CI job also builds the HA ZIP and exercises three cold processes with saved
 synthetic storage. [Upgrade rehearsal](upgrade-rehearsal.md) describes the two
 scenarios and how to test actual older/current archives. With one current ZIP

@@ -13,7 +13,7 @@ compatibility check, not a sandbox for unknown code.
 ```sh
 python tools/check_ha_upgrade.py \
   --baseline previous-release.zip \
-  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.10.zip \
+  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.11.zip \
   --report rehearsal.json
 ```
 
@@ -67,7 +67,7 @@ python tools/check_ha_upgrade.py
 The report then says `version_change: false`. This verifies saved-state restart
 behavior, not compatibility with an older release. HA CI runs this mode after
 integration tests. Release review should also supply the actual previous ZIP.
-Separate runs against HA 2026.12.0 and 2026.12.2 keep the core version fixed
+Separate runs against HA 2026.12.0, 2026.12.2 and 2026.12.3 keep the core version fixed
 within each baseline/candidate/rollback sequence.
 
 ## Limits
