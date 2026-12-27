@@ -124,6 +124,14 @@ und verschwand im aktualisierten echten Prozess. Der lokale GitHub-Testzugang
 wurde entfernt und die Testinstanz beendet. A1 ist damit für Installation und
 Entfernung abgeschlossen; es ist keine Freigabe der Datenquellen B1/B2.
 
+**Gezielte Software-Nacharbeit:** Die Installationsprobe zeigte, dass der
+Marketplace den README-Abschnitt mit der Warnung zum unbestätigten Cloud-
+Erststart ausblendete. Der Hinweis gehört außerhalb der Installations-Ausnahme
+in die sichtbare Beschreibung. Derselbe Unterschied zwischen Installation,
+vorhandener lokaler Quelle und unbestätigter Ersteinrichtung wird im deutschen
+und englischen Einrichtungsdialog erklärt. Das ist eine Darstellungskorrektur,
+keine zusätzliche Datenquellen- oder Gerätefreigabe.
+
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
 Den vorhandenen Einstieg einmal unter sauberen Bedingungen prüfen: Einwilligung,

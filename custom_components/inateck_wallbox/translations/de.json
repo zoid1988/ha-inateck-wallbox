@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Verbindung wählen",
-        "description": "Lokale Werte mit ESPHome oder Origin-Cloud ohne zusätzlichen Empfänger einrichten.",
+        "description": "Experimentelle Integration zur Messwertanzeige. Lokal werden bereits eingerichtete ESPHome-Messwerte zugeordnet; Empfänger-Firmware wird hier nicht installiert. Eine frische Origin-Cloud-Einrichtung für neue Nutzer ist noch nicht zuverlässig nachgewiesen. Start/Stopp und Änderungen des Ladestroms sind nicht freigegeben.",
         "menu_options": {
           "local": "Lokal bevorzugt · ESPHome",
           "cloud": "Origin-Cloud · ohne ESP"
@@ -74,7 +74,7 @@
       },
       "local": {
         "title": "ESPHome-Empfänger auswählen",
-        "description": "Wähle einen eingerichteten ESPHome-Empfänger mit Wallbox-Status und Leistung. Standardmäßig wird lokal bevorzugt; Cloud-Ausweichbetrieb ist zunächst aus.",
+        "description": "Wähle einen bereits eingerichteten ESPHome-Empfänger mit dekodiertem Wallbox-Status und tatsächlicher Leistung. Die Integration installiert keine Empfänger-Firmware. Für diese lokale Zuordnung ist kein Origin-Konto nötig. Standardmäßig wird lokal bevorzugt; Cloud-Ausweichbetrieb ist zunächst aus.",
         "data": {
           "source_device_id": "ESPHome-Gerät",
           "name": "Name der Wallbox"

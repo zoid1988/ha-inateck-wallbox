@@ -22,18 +22,25 @@ release and is not included in the HACS/Marketplace default catalog.
 Testers can add this repository through **Settings → Marketplace → Add from
 link**, without waiting for catalog inclusion. Read the
 [installation steps and current first-time setup limits](docs/marketplace.md)
-before installing. This remains an experimental alpha; a fresh Origin cloud
-setup is not yet a verified end-to-end installation path.
+before installing.
 
 <!-- ha-marketplace:exclude-end -->
+
+**Current readiness:** Marketplace installation, the setup dialog, update,
+restart and removal have been [verified](docs/marketplace-install-test.md).
+**A fresh Origin cloud setup for new users and the public ESPHome receiver's
+physical setup are not yet verified end to end.** Existing decoded ESPHome
+status/power entities can be assigned without an Origin account. The integration
+does not install receiver firmware. Charging start/stop and current adjustments
+are not released features. See [first-time setup limits](docs/marketplace.md).
 
 | Feature | Available now |
 | --- | --- |
 | Existing ESPHome wallbox values | Yes, selected in the HA setup UI; local data stays primary. |
 | ESP key setup in HA | Explicit transfer/erase of Origin network slots to a compatible encrypted receiver; [guide](docs/receiver-provisioning.md). |
-| Origin login in HA | Yes, through integration Options; no shell login or phone backup. |
+| Origin login in HA | GUI implemented; fresh first-time setup remains unverified. See [setup limits](docs/marketplace.md). |
 | Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
-| Setup without an ESPHome receiver | Yes, sign in to Origin and select the charger in HA. |
+| Setup without an ESPHome receiver | Cloud setup UI implemented; successful fresh setup and current device replies are still required before general acceptance. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Replace a removed local receiver | Reconfigure the existing entry, assign the replacement sensors and confirm the same charger; entity identities are kept. See [local setup](docs/local-setup.md#entfernten-esphome-empfänger-ersetzen). |

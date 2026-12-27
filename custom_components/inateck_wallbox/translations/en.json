@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Choose connection",
-        "description": "Set up local ESPHome readings or Origin cloud without an additional receiver.",
+        "description": "Experimental integration for viewing measurements. Local setup assigns existing ESPHome readings; receiver firmware is not installed here. Fresh Origin cloud setup for new users has not yet been reliably verified. Charging start/stop and current changes are not released.",
         "menu_options": {
           "local": "Local preferred · ESPHome",
           "cloud": "Origin cloud · no ESP"
@@ -74,7 +74,7 @@
       },
       "local": {
         "title": "Select ESPHome receiver",
-        "description": "Select a configured ESPHome receiver with charger status and power. Local preferred is the default; cloud fallback starts off.",
+        "description": "Select an already configured ESPHome receiver with decoded charger status and actual power. The integration does not install receiver firmware. This local assignment needs no Origin account. Local preferred is the default; cloud fallback starts off.",
         "data": {
           "source_device_id": "ESPHome device",
           "name": "Wallbox name"
