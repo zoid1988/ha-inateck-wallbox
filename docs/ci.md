@@ -12,7 +12,7 @@ All four workflows keep `workflow_dispatch`, so every suite can be run manually.
 | Blueprints | Yes | No | No |
 | Shared `src`/`include` protocol code | Yes | Yes | Yes |
 | Receiver `components` or `examples` | No | Yes | Yes |
-| Standalone `tests` | No | Yes | Yes, conservatively |
+| Standalone `tests` | Native bridge fixtures: yes; other tests: no | Yes | Yes, conservatively |
 | Any workflow or shared dependency lock | Yes | Yes | Yes |
 | HA/release tools | Yes | Yes | Only receiver/public-tree tools |
 
