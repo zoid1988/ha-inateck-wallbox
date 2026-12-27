@@ -156,12 +156,18 @@ Es wurde kein Bootstrap-Download und keine Schlüsselextraktion ausgeführt.
 A2 bleibt blockiert; funktionierende Anmeldung oder Geräteauswahl werden nicht
 behauptet.
 
-Eine anschließende begrenzte Suche nach einer offiziell dokumentierten externen
-Schnittstelle lieferte keinen belastbaren Einstieg. Das ist kein Nachweis ihrer
-Nichtexistenz. Die [konkrete Herstelleranfrage](origin-vendor-request.md) ist als
-Entwurf vorbereitet und wurde nicht versendet. Nächste fehlende Eingabe ist eine
-verwendbare Herstellerdokumentation zum regulären Erstzugang; weitere wiederholte
-Suchen ohne neue Quelle werden nicht vorgezogen.
+**Korrektur nach Nutzerangabe 27.12.2026:** Der Projektinhaber hatte bereits
+Kontakt mit dem Support. Nach seiner Auskunft bestätigte dieser, dass es keine
+offiziellen Schnittstellen/APIs gibt und auch keine geplant sind. Die
+zusätzlich vorbereitete Anfrage ist zurückgezogen und wurde nie versendet;
+ihr Nachrichtentext ist entfernt. Siehe [Zugangsstatus](origin-vendor-request.md).
+Es wird weder erneut nach derselben offiziellen API gesucht noch auf eine
+weitere Herstellerantwort gewartet.
+
+Eine offizielle API ist keine notwendige Voraussetzung einer Community-
+Integration. A2 bleibt wegen des nicht nachgewiesenen reproduzierbaren
+Erstzugangs und der oben beschriebenen Grenze offen, nicht allein wegen
+fehlender offizieller Dokumentation. A0/A1 und ihre Nachweise bleiben gültig.
 
 ### B1 — Cloud allein verifizieren, ohne Auto
 
@@ -328,7 +334,7 @@ Entwicklungszeit einplanen.
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
 | A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
 | A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
-| A2 | Vorprüfung beendet, blockiert; Herstelleranfrage vorbereitet, nicht versendet | Dokumentation eines regulär bereitgestellten Erstzugangs ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
+| A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
 | C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
@@ -336,6 +342,7 @@ Entwicklungszeit einplanen.
 
 **Nächster konkreter Schritt:** A0/A1 sind abgeschlossen. A2 bleibt am oben
 benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
+Die zusätzliche Herstelleranfrage ist geschlossen und keine weitere Abhängigkeit.
 B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
 Es wird kein weiteres unabhängiges Pflichtpaket durch zusätzliche Werkzeuge
 oder Funktionen erfunden. C1 erhält keine vorgezogene Freigabe. Private
