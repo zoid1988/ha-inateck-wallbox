@@ -1,0 +1,310 @@
+# Verbindlicher Entwicklungsplan
+
+Stand: 27. Dezember 2026. Ausgangspunkt: `fdf50aa`, Integration
+`0.1.0-alpha.11`. Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
+als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
+
+## 1. Das nächste Produktziel
+
+**Ein neuer Nutzer kann die Integration über einen GitHub-Link im Marketplace
+installieren und die untersuchte Inateck VCS-Z4-22S zuverlässig auslesen.**
+
+Zwei Wege gehören zum Ziel: Origin ohne ESP und ein öffentlicher ESPHome-Empfänger.
+Nach der bewussten Einrichtung soll der lokale Weg ohne laufende Cloud-Nutzung
+arbeiten können. Die Wallbox selbst kann unabhängig davon Herstellerdienste nutzen.
+
+Die erste reguläre Version ist als **0.1.0, lesend** vorgesehen. Das ist eine
+Zielversion, keine bereits vergebene Freigabe. Start/Stopp und Stromänderungen
+kommen nach einer eigenen Abnahme. Eine allgemeine Katalogaufnahme ist für das
+aktuelle Nutzerziel nicht erforderlich.
+
+Erfolgreich heißt: Installation, Einrichtung, echte aktuelle Messwerte,
+Wiederverbindung und nachvollziehbare Fehlerbehandlung funktionieren ohne private
+Entwicklerdateien. Ein Broker-Login, ein grünes BLE-Symbol und bestandene
+Simulationen reichen dafür jeweils allein nicht aus.
+
+## 2. Belegter Ausgangsstand
+
+| Bereich | Bereits vorhanden | Noch nicht nachgewiesen |
+| --- | --- | --- |
+| Verteilung | Öffentliches Repo, Marketplace-Link, Manifest, Bilder, Lizenz, Anleitung | Echte Erstinstallation über den Marketplace in einer sauberen HA-Umgebung |
+| HA | GUI, lokale Zuordnung, Datenquellenwahl, Reparaturen, Diagnose, stabile Entitätsbindungen | Vollständiger Erstnutzerablauf mit realen Geräten |
+| Tests | 297 HA-Tests; Zielmatrix 2026.12.0/.2/.3; 1.234 Python-/C++-Tests; synthetische Upgrade-/Rollback-Proben | Reale Betriebsfreigabe folgt daraus nicht |
+| Origin | GUI-Anmeldung, vorhandene Implementierung für Konto und lesende Cloud-Daten | Verlässlicher Erststart ohne vorhandenen Bootstrap-Cache; letzter dokumentierter frischer Download: HTTP 403 |
+| Öffentlicher ESP | Firmware baut, Zuordnung und Provisionierung sind implementiert und simuliert geprüft | Genau dieses Image wurde noch nicht mit realer Wallbox abgenommen |
+| Privater ESP | Einzelne reale Lese-, Strom- und Start/Stopp-Tests erfolgreich | Wiederkehrende Ausfälle nicht abschließend erklärt; kein bestandener ununterbrochener 24-h-Nachweis |
+| Ladesteuerung | Adapter und Tests vorbereitet; unabhängige Freigabesperren aktiv | Öffentlicher Preflight und physische Steuerungsabnahme |
+
+Die vollständigen Workflows auf `6b26adb` waren erfolgreich. Beim Abgleich für
+diesen Plan war auf dem reinen Dokumentationsstand `fdf50aa` der HA-Workflow
+bereits erfolgreich, Protokoll-/ESP-Prüfungen liefen beziehungsweise warteten
+noch. Dies ist ein datierter Stand und kein dauerhaft aktueller CI-Badge.
+
+Wallbox und ESP sind laut Nutzer derzeit nicht für Tests verfügbar. Hardware-
+Arbeit wird als blockiert geführt; sie wird nicht durch weitere Simulationen
+oder wiederholtes Abfragen ausgeschalteter Geräte als erledigt behandelt.
+
+## 3. Reihenfolge und Abhängigkeiten
+
+`A1 Erstinstallation → A2 frischer Origin-Zugang → B1 Cloud-Messwerte →`
+`B2 öffentlicher ESP → B3 Stabilität → C1 lesende Veröffentlichung`
+
+A0 verbessert einmalig den Arbeitsablauf. D1 Ladesteuerung und D2 Katalog sind
+spätere Pakete. Ein belegter Fehler unterbricht diese Reihenfolge für genau
+dessen Behebung; danach geht es zum fehlgeschlagenen Abnahmepunkt zurück.
+
+Zeitangaben unten sind Arbeitsbudgets für einen ersten Durchlauf, keine
+Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
+
+| ID | Priorität | Ergebnis | Voraussetzung | Erstes Arbeitsbudget |
+| --- | --- | --- | --- | --- |
+| A0 | P0, einmalig | Sparsame CI und ein gepflegter Arbeitsstand | Keine Hardware | 30–45 Minuten |
+| A1 | P0 | Installation aus dem Marketplace belegt | Separate HA-Testumgebung, GitHub-Verbindung | 45–60 Minuten |
+| A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
+| B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
+| B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
+| B3 | P1 | Wiederverbindung und Betrieb belastbar geprüft | B2, fester Aufbau | 60–90 Minuten aktiv plus 24 h Beobachtungsfenster |
+| C1 | P1 | Erste lesende reguläre Veröffentlichung | A1/A2/B1/B2/B3 bestanden | 60–90 Minuten |
+| D1 | P2, später | Öffentlich freigegebene Ladesteuerung | Stabile Basis, öffentliche Vorprüfungen, Auto | Eigenes Testfenster nach Vorbereitung |
+| D2 | P3, optional | Allgemeine Auffindbarkeit im Katalog | Veröffentlichtes geeignetes Release | Einreichung kurz; externe Reviewzeit offen |
+
+## 4. Arbeitspakete mit Abnahme und Stoppregel
+
+### A0 — Arbeitsaufwand begrenzen
+
+Einmalig die CI-Auslöser nach Änderungen aufteilen. Dokumentationsänderungen
+sollen keine ESP-Firmware kompilieren. Änderungen an Empfänger, Toolchain oder
+gemeinsamer Protokolllogik müssen die betroffenen Prüfungen weiter auslösen.
+HA-, Release-/Paket- und gemeinsam genutzte Änderungen dürfen nicht unbemerkt
+aus einer notwendigen Prüfung fallen. Manuelle vollständige Prüfung erhalten.
+
+**Abnahme:** Änderungsklassen und zugehörige Checks sind dokumentiert, an einem
+Dokumentations- und einem relevanten Codefall geprüft. Keine Testprüfung wird
+inhaltlich entfernt. Ein einzelner Statusabschnitt unten enthält die nächste
+Aufgabe; keine zusätzliche Projektverwaltung wird programmiert.
+
+**Stopp:** Nach 45 Minuten keine weitere CI-Optimierung. A1 ist wichtiger als
+eine perfekte Pipeline. Der Plan selbst führt dieses Paket noch nicht aus.
+
+### A1 — Einen echten neuen Nutzer nachstellen
+
+Eine getrennte HA-Testumgebung verwenden, ohne vorhandene Inateck-Installation,
+private Dateien oder Origin-Cache. Die produktive HA-Konfiguration nicht dafür
+leeren. Den aktuellen Commit festhalten. Über den Marketplace den GitHub-Link
+hinzufügen, installieren und den Konfigurationsdialog öffnen. Die UI-Sprache,
+gewählte Quelle und tatsächlich installierte Version festhalten. Einmal normales
+Neuladen/Neustarten und Entfernen prüfen.
+
+**Abnahme:** Alle Laufzeitdateien kommen aus dem Repo; kein Kopieren per Shell,
+kein installiertes Entwicklerpaket und keine privaten Imports notwendig. Das
+Formular öffnet sich ohne Import-/Abhängigkeitsfehler. Entfernung beschädigt
+keine ESPHome-Quellen. Der Nachweis nennt Umgebung, Commit und Ergebnis.
+
+**Stopp:** Bei einem Installationsfehler genau diesen reproduzieren und beheben.
+Nicht gleichzeitig Login, Firmware und Marketplace-Verteilung umbauen. Eine
+Fixture-/ZIP-Probe wird nicht als bestandener realer Marketplace-Klickpfad geführt.
+
+### A2 — Den Origin-Erststart als Hauptblocker klären
+
+Den vorhandenen Einstieg einmal unter sauberen Bedingungen prüfen: Einwilligung,
+benötigter Download, Kontoanmeldung und Geräteauswahl getrennt bewerten. Einen
+vorhandenen Entwicklercache ausdrücklich ausschließen. Zugangsdaten über die
+GUI eingeben; keine Passwörter oder Kontoantworten in Chat, Git oder Testfixtures.
+
+Bei einem Fehler die konkrete Grenze festhalten: Download nicht erreichbar,
+Anmeldung abgelehnt, unerwartete Antwort oder Geräteauswahl nicht möglich.
+Nur den belegten Fehler der bestehenden Implementierung bearbeiten. Für die
+Verteilung muss ein regulär zugänglicher, autorisierter Bereitstellungsweg
+vorliegen; private Entwicklerdaten sind keine Installation voraussetzende Lösung.
+
+**Abnahme:** Eine unverbrauchte Umgebung erreicht mit dem veröffentlichten Code
+die unterstützte Geräteauswahl; Abbruch und ein erwarteter Anmeldefehler bleiben
+verständlich und hinterlassen keine angeblich fertige Einrichtung. Eine neue
+HTTP-Fehlerbehandlung allein erfüllt diesen Punkt nicht.
+
+**Stopp:** Höchstens 30 Minuten erste Diagnose; derselbe gesperrte Download wird
+nicht ohne geänderte Bedingung immer wieder versucht. Ist der reguläre Zugang
+extern blockiert, wird A2 mit Grund und benötigtem nächsten Nachweis blockiert.
+Dann keine weiterführende Cloud-/Provisionierungsfreigabe behaupten. Eine
+Änderung des Veröffentlichungsumfangs wird als Produktentscheidung benannt.
+
+### B1 — Cloud allein verifizieren, ohne Auto
+
+Nach A2 die eingeschaltete Wallbox mit dem öffentlichen Code und frischer
+Einrichtung lesen. Zuerst ohne ESP-Abhängigkeit. Status, Stromvorgabe und
+verfügbare Messwerte mit Herstelleranzeige/App vergleichen. Mindestens drei
+aufeinanderfolgende gültige, zugeordnete Antworten über etwa fünf Minuten
+nachweisen. Einen regulären HA-Neustart und die Rückkehr aktueller Daten prüfen.
+
+**Abnahme:** Nicht nur der Broker ist verbunden: echte neue Geräteantworten
+liefern plausible Werte. Ohne aktuelle Antworten werden Werte als nicht
+verfügbar angezeigt. Keine Schalt-/Strombefehle. Zugangsdaten erscheinen nicht
+im reduzierten Bericht. Lokale Energiehistorie bleibt unabhängig.
+
+**Stopp:** Bei ausbleibenden Antworten genau eine Hypothese pro Versuch prüfen:
+Wallbox online, Kontozuordnung, Transport oder Antwortzuordnung. Nach zwei
+erfolglosen Versuchen ohne neue Erkenntnis Versuch beenden und Belege auswerten.
+
+### B2 — Den öffentlichen ESP-Pfad abnehmen
+
+Vor einer Installation bestehende Firmware, Konfiguration, Partitionierung und
+Energie-/Entitätsstände sichern; einen geprüften Rückweg festhalten. Möglichst
+einen separaten ESP verwenden, falls vorhanden. Andernfalls ein geplantes
+Umbaufenster nutzen. Bei fehlendem OTA-Zugang oder ungeeigneter Partitionierung
+einmal klar den benötigten USB-Schritt benennen.
+
+Genau den öffentlichen Build installieren und Commit/Image zuordnen. Über die
+normale ESPHome-Integration anbinden und die bereits implementierte Einrichtung
+prüfen. Neue korrelierte Messwerte müssen mindestens zehn Minuten fortlaufend
+ankommen. Einen normalen ESP-Neustart und anschließend das Laden seiner
+gespeicherten Einrichtung prüfen. Falls vorgesehen, lokale Datenauswahl ohne
+laufende Cloud-Verbindung verifizieren.
+
+**Abnahme:** Öffentliche Firmware und öffentlicher Einrichtungsweg funktionieren
+mit dieser Wallbox. Eine Bestätigung gespeicherter Einrichtung allein genügt
+nicht: danach müssen echte lesbare Antworten ankommen. Keine privaten
+Firmwareteile oder stillschweigend übertragenen alten Zählerstände. Ladesteuerung
+bleibt gesperrt. Abweichende Energieanfänge werden offen dokumentiert.
+
+**Stopp:** Fehlen zur öffentlichen Einrichtung nötige Voraussetzungen oder
+gültige Antworten, ist B2 blockiert. Erfolge des alten privaten ESP dürfen diesen
+Punkt nicht ersetzen. Keine zweite Firmware gleichzeitig weiterentwickeln.
+
+### B3 — Verbindungsfehler gezielt erklären und Betrieb prüfen
+
+Ein Netzteil, ein Kabel, ein fester Standort, eine Firmware. Zunächst 20–30
+Minuten Grundbetrieb prüfen. Danach HA-Neuladen, ESP-Neustart und Wallbox-
+Stromzyklus einzeln mit vorheriger Markierung testen. Als anfängliches
+Projektziel gilt die Rückkehr gültiger Daten innerhalb von drei Minuten nach
+Wiederherstellung der jeweiligen Verbindung; Überschreitungen werden gemessen
+und begründet, nicht durch erfundene Nullwerte kaschiert.
+
+Bei einer Störung nur die vorhandenen Diagnosequellen gemeinsam auswerten:
+WLAN-Ereignis, tatsächlich bestätigte HA–ESP-Kommunikation, BLE-Link, Alter
+gültiger Antworten, Uptime/Bootursache, freier Heap/größter Block und laufender
+Schreib-/Lesezustand. Ziel ist eine Fehlerklasse und ein belegter Auslöser,
+nicht ein weiterer pauschaler Watchdog. USB-Öffnen kann den ESP zurücksetzen;
+das wird als Eingriff markiert und nicht als spontaner Gerätefehler gewertet.
+
+Nach bestandenen Kurzprüfungen ein festes 24-h-Fenster auf unverändertem Aufbau
+aufzeichnen. Nach etwa zwölf Stunden eine Zwischenbilanz, am Ende eine Auswertung.
+Bestehende Aufzeichnung nutzen; dafür muss kein Codex-Dialog dauernd laufen.
+
+**Abnahme:** Keine unerklärten ESP-Resets oder dauerhaft hängenden API-/BLE-
+Verbindungen; gültige Antworten und bestätigte HA-Kommunikation schreiten fort.
+Ressourcen werden unter tatsächlicher Last beobachtet. Geplante Eingriffe und
+fehlende Beobachtung sind separat gekennzeichnet. Es werden keine Ladeaufträge
+automatisch wiederholt. Ein fehlgeschlagener Test bleibt fehlgeschlagen.
+
+**Stopp:** Schon im kurzen Grundbetrieb auftretende Fehler zuerst beheben,
+statt einen aussichtslosen 24-h-Test zu starten. Nach gezielter Korrektur erst den
+fehlgeschlagenen Kurzfall wiederholen; nur danach ein neues Langzeitfenster.
+Ein Umzug/Reset unterbricht den kontinuierlichen Nachweis. Die bisherigen Daten
+bleiben nützlich, sind aber kein bestandener durchgehender Lauf. Die 24 Stunden
+sind unser Freigabekriterium, keine Marketplace-Vorschrift.
+
+### C1 — Erste reguläre lesende Version
+
+Den bestandenen Commit und gegebenenfalls das zugehörige Empfängerimage
+festhalten. Installationsweg, beide Datenquellen und Grenzen in einer kurzen
+Endnutzeranleitung zusammenführen. Versionsnummern und Paketinhalt abgleichen;
+eine synthetische Upgrade-/Rollback-Probe und einen realen Updatefall von der
+getesteten Vorversion prüfen. HA-Historie und Entitätsbindungen erhalten.
+
+**Abnahme:** A1/A2/B1/B2/B3 sind mit Nachweisen abgeschlossen, erforderliche CI
+grün, keine offenen Fehler im versprochenen lesenden Kernumfang. Ein neues
+GitHub-Release trägt dieselbe Versionsnummer wie das Manifest. Es beschreibt
+Messwertanzeige, Voraussetzungen und Grenzen, ohne Ladesteuerung zu versprechen.
+Eine Vorabversion kann zuvor gezielt an einen externen Tester gehen; dessen
+Rückmeldung ist zusätzliche Evidenz und ersetzt unsere eigenen Nachweise nicht.
+
+**Stopp:** Kein reguläres Release nur zur Erfüllung einer Katalogformalität.
+Wenn nur ein Weg bestanden ist, wird dessen engerer Umfang ausdrücklich
+entschieden und dokumentiert; das Gesamtziel beider Wege bleibt sichtbar offen.
+
+### D1 — Ladesteuerung separat freigeben
+
+Erst nach der belastbaren lesenden Basis den vorhandenen öffentlichen
+Steueradapter fertig abnehmen. Tatsächlich verfügbare, frische Vorprüfungen,
+gemeldete Stromstufen, Installationsgrenze und ausdrückliche Benutzerfreigabe
+müssen unabhängig voneinander stimmen. Die beiden Veröffentlichungssperren
+werden nicht als Ersatz für diese Prüfung geändert.
+
+Mit Auto anschließend: niedrige Vorgabe, Start, Stromänderung, Stopp,
+erneuter Start und reguläres Ende. Gerätestatus und elektrische Wirkung müssen
+zusammenpassen; zusätzlich Rückmeldung des Fahrzeugs. Jede Anforderung genau
+einmal; fehlende Bestätigung führt zu „unbestätigt“, nicht zu blindem Wiederholen.
+
+**Abnahme/Stopp:** Maßgeblich ist die vorbereitete
+[Geräteabnahme](hardware-acceptance.md), einschließlich Fehlerfällen und
+Nicht-Wiederholung nach Verbindungsverlust. Bei widersprüchlichem Stoppergebnis
+den Test beenden und regulär über Herstellersteuerung/Auto stoppen. Erst nach
+eigener öffentlicher Abnahme eine gesonderte Steuerungsfreigabe planen.
+
+### D2 — Katalogaufnahme, falls später gewünscht
+
+Nach geeignetem veröffentlichtem Release die Voraussetzungen erneut prüfen,
+die unveränderte Checkliste des Katalogs vollständig ausfüllen und den Eintrag
+in `hacs/default` beantragen. Keine vorgetäuschten Tests, keine angeforderten
+Reviews. Aufnahme und Wartezeit liegen bei den Maintainern. Der GitHub-Link
+bleibt bis dahin der vereinbarte Verteilungsweg. Hierfür aktuell keine aktive
+Entwicklungszeit einplanen.
+
+## 5. Arbeitsregeln gegen unnötigen Aufwand
+
+1. **Ein aktives Paket und eine konkrete Frage.** Vor Beginn Ziel, erforderliche
+   Umgebung und Abnahmepunkt nennen. Fertig ist ein belegtes Ergebnis, nicht eine
+   Sammlung neuer Dateien oder höherer Testzahlen.
+2. **Bekannten Stand zuerst nutzen.** Planstatus, letzten Commit und vorhandene
+   Nachweise lesen. Nur die betroffenen Dateien und Logausschnitte öffnen; keine
+   wiederholte Vollinventur und keine wiederholte Recherche erledigter Fragen.
+3. **Diagnose begrenzen.** Ein begründeter Versuch pro Hypothese; Wiederholung
+   braucht eine geänderte Bedingung oder neue Evidenz. Analysezeit budgetieren,
+   bei externen Blockern früh einen präzisen Befund liefern.
+4. **Blockiert bleibt blockiert.** Ausgeschaltete Geräte nicht wiederholt pingen.
+   Fehlende Hardware nicht mit zusätzlichen Protokoll-Abstraktionen ersetzen.
+   Nur unabhängige, für das Ziel notwendige Arbeit vorziehen.
+5. **Vorhandene Werkzeuge verwenden.** Keine neue Diagnose-App, kein zweiter
+   Monitor und kein zweiter Prototyp, solange ein vorhandenes Werkzeug reicht.
+   Ein neues Hilfsmittel braucht einen konkret fehlenden Nachweis als Begründung.
+6. **Tests passend ausführen.** Während einer Änderung zuerst gezielte Tests;
+   erforderliche Gesamtprüfungen vor dem logischen Abschluss. Regressionstests
+   für echte Fehler, keine Tests allein für höhere Zahlen. Firmware nur nach
+   relevanten Änderungen oder für einen festgelegten Abnahmebuild neu kompilieren.
+7. **Zusammengehörige Änderungen abschließen.** Ein sinnvoller Commit pro Paket
+   oder abgegrenzter Fehlerkorrektur; kein großer ungesicherter Zwischenstand.
+   Keine langen CI-Abfrageschleifen. Nach einem Push Status sinnvoll gebündelt
+   prüfen und ausstehende Prüfungen ausdrücklich benennen.
+8. **Kein Ausbau vor Nutzbarkeit.** Zusätzliche Modelle, neue Dashboards,
+   automatische PV-Ladung, OTA-Komfort, weitere Cloud-Anbieter und die
+   Katalogeinreichung warten. Erst der versprochene Erstnutzerpfad.
+9. **Nach jeder Sitzung kurze Übergabe.** Ergebnis, Commit, Tests, neue Belege,
+   verbleibender Blocker und genau die nächste Aufgabe festhalten. Keine
+   Zugangsdaten oder privaten Mitschnitte ins öffentliche Repository.
+10. **Keine vorgetäuschte Aufwandssicherheit.** Token-/Creditkosten hängen vom
+    Lauf ab und sind nicht verlässlich vorhersagbar. Wir steuern stattdessen
+    Umfang, Versuchszahl und sichtbare Ergebnisse. Einen neuen großen
+    Untersuchungszweig zuerst als Entscheidung benennen.
+
+## 6. Aktueller Arbeitsstand und nächster Auftrag
+
+| Paket | Status | Nächster Nachweis |
+| --- | --- | --- |
+| Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
+| A0 | Offen, ohne Hardware möglich | CI-Pfadfilter und Prüfzuordnung |
+| A1 | Offen, ohne Wallbox/ESP möglich | Echte saubere Marketplace-Installation; verfügbare separate HA-Testumgebung klären |
+| A2 | Offen; begrenzte Vorprüfung ohne Geräte möglich | Regulärer Erstzugang ohne Entwicklercache |
+| B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
+| B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
+| C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
+| D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
+
+**Beim nächsten Entwicklungsauftrag:** A0 einmalig erledigen, anschließend A1.
+Falls keine separate HA-Umgebung verfügbar ist, genau diese fehlende
+Voraussetzung benennen; die vorhandenen Archivtests nicht als Ersatz umetikettieren.
+Danach A2 diagnostizieren. Keine Geräteinstallation und kein Ladetest sind Teil
+des bloßen Planungsauftrags.
+
+Für spätere Statusänderungen je Paket nur ergänzen:
+`Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
+Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

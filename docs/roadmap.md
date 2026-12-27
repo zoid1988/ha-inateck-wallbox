@@ -1,5 +1,10 @@
 # Roadmap
 
+The ordered work plan, acceptance gates and current next task now live in
+[Verbindlicher Entwicklungsplan](entwicklungsplan.md) (German, 27 December 2026).
+Use it to choose the next task. The numbered topics below remain background
+and links to existing implementation evidence, not a second work queue.
+
 1. Keep the clean protocol/guard/counter core independently testable.
    Profile parsing, retry decisions, freshness generations and reduced diagnostic
    summaries are independently available; these helpers perform no I/O.

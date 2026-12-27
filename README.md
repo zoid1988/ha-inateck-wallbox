@@ -78,6 +78,8 @@ Bug reports and observations from other setups are welcome through the guided
 [GitHub issue forms](https://github.com/zoid1988/ha-inateck-wallbox/issues/new/choose).
 See [contributing](CONTRIBUTING.md) for useful evidence and review boundaries.
 
+Development follows the [ordered work plan and acceptance criteria](docs/entwicklungsplan.md).
+
 ## Protocol library
 
 The Python codecs, parsers and portable C++ state logic below perform no network
