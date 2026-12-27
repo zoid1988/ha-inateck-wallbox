@@ -94,6 +94,9 @@ auf `5729687` erfolgreich. Der erste Marketplace-Abruf lieferte keinen Inhalt
 für die unveränderte `hacs.json`; exakt diese öffentliche URL antwortete danach
 mit HTTP 200 und gültigem JSON. Der gezielte Wiederholungslauf bestand ohne
 Schemaänderung oder ignorierte Prüfung. Details zur Zuordnung: [CI](ci.md).
+Der reine Dokumentations-Push `b0ab46f` startete anschließend ausschließlich
+Repository validation und bestand. HA-/Protokolltests und ESP-Kompilierung
+wurden für diesen Push nicht gestartet. A0 ist damit abgeschlossen.
 
 ### A1 — Einen echten neuen Nutzer nachstellen
 
@@ -308,7 +311,7 @@ Entwicklungszeit einplanen.
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
-| A0 | Implementiert; alle vier Workflows auf `5729687` grün | Reinen Dokumentations-Push als abschließenden Auslösernachweis beobachten |
+| A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
 | A1 | Teilweise real geprüft: saubere HA-2026.12.3-Instanz, Marketplace und Repo-Link bis GitHub-Gerätecode | Ausdrückliche Zustimmung zur neuen GitHub-Testverbindung angefragt; Installation/Neustart/Entfernung noch offen |
 | A2 | Vorprüfung beendet, blockiert | Regulär bereitgestellter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
