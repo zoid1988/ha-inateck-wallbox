@@ -40,8 +40,10 @@ Marketplace `zip_release` asset; the current repository layout is used instead.
 
 The repository's Marketplace validation and hassfest checks pass without ignored
 checks. HA tests cover 2026.12.0, .2 and .3; archive upgrade/rollback rehearsals
-use isolated synthetic storage. These are not a live Marketplace GUI install,
-fresh Origin login, public receiver acceptance or charger reliability proof.
+use isolated synthetic storage. A separate [real Marketplace installation probe](marketplace-install-test.md)
+on HA 2026.12.3 verified first installation, the setup dialog, an update, restart
+and removal. This does not establish a fresh Origin login, public receiver
+acceptance or charger reliability.
 See the [bootstrap limitation](release-notes-alpha8.md),
 [receiver scope](decoded-receiver.md) and [hardware record](hardware-test-status.md).
 

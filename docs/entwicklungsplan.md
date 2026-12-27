@@ -116,6 +116,14 @@ keine ESPHome-Quellen. Der Nachweis nennt Umgebung, Commit und Ergebnis.
 Nicht gleichzeitig Login, Firmware und Marketplace-Verteilung umbauen. Eine
 Fixture-/ZIP-Probe wird nicht als bestandener realer Marketplace-Klickpfad geführt.
 
+**Nachweis 27.12.2026:** Die [reale Installationsprobe](marketplace-install-test.md)
+bestand: GitHub-Link, Erstinstallation auf `2e90308`, Assistent, Neustart,
+Marketplace-Update auf `952ba7f`, erneuter Neustart/Assistent und Deinstallation.
+Eine dabei gefundene Registry-Kompatibilitätswarnung wurde gezielt korrigiert
+und verschwand im aktualisierten echten Prozess. Der lokale GitHub-Testzugang
+wurde entfernt und die Testinstanz beendet. A1 ist damit für Installation und
+Entfernung abgeschlossen; es ist keine Freigabe der Datenquellen B1/B2.
+
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
 Den vorhandenen Einstieg einmal unter sauberen Bedingungen prüfen: Einwilligung,
@@ -312,19 +320,19 @@ Entwicklungszeit einplanen.
 | --- | --- | --- |
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
 | A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
-| A1 | Teilweise real geprüft: saubere HA-2026.12.3-Instanz, Marketplace und Repo-Link bis GitHub-Gerätecode | Ausdrückliche Zustimmung zur neuen GitHub-Testverbindung angefragt; Installation/Neustart/Entfernung noch offen |
+| A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
 | A2 | Vorprüfung beendet, blockiert | Regulär bereitgestellter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
 | C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
 | D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
 
-**Nächster konkreter Schritt:** A1 nach der gesonderten Freigabe der
-GitHub-Verknüpfung in der vorhandenen isolierten Testinstanz fortsetzen.
-Erst Installation, Formular, Neustart und Entfernung tatsächlich prüfen.
-Die bisher erreichte Anmeldeseite ist noch kein bestandener Installationsnachweis.
-B1/B2 bleiben ohne eingeschaltete Geräte blockiert; C1 erhält keine vorgezogene
-Freigabe. Private Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
+**Nächster konkreter Schritt:** A0/A1 sind abgeschlossen. A2 bleibt am oben
+benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
+B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
+Es wird kein weiteres unabhängiges Pflichtpaket durch zusätzliche Werkzeuge
+oder Funktionen erfunden. C1 erhält keine vorgezogene Freigabe. Private
+Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
