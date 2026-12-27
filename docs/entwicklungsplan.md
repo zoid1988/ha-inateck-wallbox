@@ -156,6 +156,13 @@ Es wurde kein Bootstrap-Download und keine Schlüsselextraktion ausgeführt.
 A2 bleibt blockiert; funktionierende Anmeldung oder Geräteauswahl werden nicht
 behauptet.
 
+Eine anschließende begrenzte Suche nach einer offiziell dokumentierten externen
+Schnittstelle lieferte keinen belastbaren Einstieg. Das ist kein Nachweis ihrer
+Nichtexistenz. Die [konkrete Herstelleranfrage](origin-vendor-request.md) ist als
+Entwurf vorbereitet und wurde nicht versendet. Nächste fehlende Eingabe ist eine
+verwendbare Herstellerdokumentation zum regulären Erstzugang; weitere wiederholte
+Suchen ohne neue Quelle werden nicht vorgezogen.
+
 ### B1 — Cloud allein verifizieren, ohne Auto
 
 Nach A2 die eingeschaltete Wallbox mit dem öffentlichen Code und frischer
@@ -321,7 +328,7 @@ Entwicklungszeit einplanen.
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
 | A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
 | A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
-| A2 | Vorprüfung beendet, blockiert | Regulär bereitgestellter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
+| A2 | Vorprüfung beendet, blockiert; Herstelleranfrage vorbereitet, nicht versendet | Dokumentation eines regulär bereitgestellten Erstzugangs ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
 | C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
