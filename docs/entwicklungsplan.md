@@ -86,6 +86,15 @@ Aufgabe; keine zusätzliche Projektverwaltung wird programmiert.
 **Stopp:** Nach 45 Minuten keine weitere CI-Optimierung. A1 ist wichtiger als
 eine perfekte Pipeline. Der Plan selbst führt dieses Paket noch nicht aus.
 
+**Nachweis 27.12.2026:** `5b59006` und `5729687` teilen die Workflows auf.
+18 repräsentative Pfadfälle sowie die zusätzliche native HA-Bridge-Abhängigkeit
+wurden geprüft; Push-/PR-Filter stimmen überein, alle vier manuellen Auslöser
+bleiben erhalten. Repository validation, HA, Python/native und ESPHome waren
+auf `5729687` erfolgreich. Der erste Marketplace-Abruf lieferte keinen Inhalt
+für die unveränderte `hacs.json`; exakt diese öffentliche URL antwortete danach
+mit HTTP 200 und gültigem JSON. Der gezielte Wiederholungslauf bestand ohne
+Schemaänderung oder ignorierte Prüfung. Details zur Zuordnung: [CI](ci.md).
+
 ### A1 — Einen echten neuen Nutzer nachstellen
 
 Eine getrennte HA-Testumgebung verwenden, ohne vorhandene Inateck-Installation,
@@ -127,6 +136,14 @@ nicht ohne geänderte Bedingung immer wieder versucht. Ist der reguläre Zugang
 extern blockiert, wird A2 mit Grund und benötigtem nächsten Nachweis blockiert.
 Dann keine weiterführende Cloud-/Provisionierungsfreigabe behaupten. Eine
 Änderung des Veröffentlichungsumfangs wird als Produktentscheidung benannt.
+
+**Abgleich 27.12.2026:** Der vorhandene Bootstrap setzt aus App-Daten gewonnenes
+Entschlüsselungsmaterial voraus. Ein davon unabhängiger regulär bereitgestellter
+Erstzugang ist nicht nachgewiesen. Dieser Arbeitsauftrag endet vor weiterer
+Gewinnung solchen Materials oder dem Umgehen kryptographischer Schutzmaßnahmen.
+Es wurde kein Bootstrap-Download und keine Schlüsselextraktion ausgeführt.
+A2 bleibt blockiert; funktionierende Anmeldung oder Geräteauswahl werden nicht
+behauptet.
 
 ### B1 — Cloud allein verifizieren, ohne Auto
 
@@ -291,19 +308,20 @@ Entwicklungszeit einplanen.
 | Paket | Status | Nächster Nachweis |
 | --- | --- | --- |
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
-| A0 | Offen, ohne Hardware möglich | CI-Pfadfilter und Prüfzuordnung |
-| A1 | Offen, ohne Wallbox/ESP möglich | Echte saubere Marketplace-Installation; verfügbare separate HA-Testumgebung klären |
-| A2 | Offen; begrenzte Vorprüfung ohne Geräte möglich | Regulärer Erstzugang ohne Entwicklercache |
+| A0 | Implementiert; alle vier Workflows auf `5729687` grün | Reinen Dokumentations-Push als abschließenden Auslösernachweis beobachten |
+| A1 | Teilweise real geprüft: saubere HA-2026.12.3-Instanz, Marketplace und Repo-Link bis GitHub-Gerätecode | Ausdrückliche Zustimmung zur neuen GitHub-Testverbindung angefragt; Installation/Neustart/Entfernung noch offen |
+| A2 | Vorprüfung beendet, blockiert | Regulär bereitgestellter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
 | C1 | Wartet auf Abnahmen | Vollständige lesende Erstnutzerstrecke |
 | D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
 
-**Beim nächsten Entwicklungsauftrag:** A0 einmalig erledigen, anschließend A1.
-Falls keine separate HA-Umgebung verfügbar ist, genau diese fehlende
-Voraussetzung benennen; die vorhandenen Archivtests nicht als Ersatz umetikettieren.
-Danach A2 diagnostizieren. Keine Geräteinstallation und kein Ladetest sind Teil
-des bloßen Planungsauftrags.
+**Nächster konkreter Schritt:** A1 nach der gesonderten Freigabe der
+GitHub-Verknüpfung in der vorhandenen isolierten Testinstanz fortsetzen.
+Erst Installation, Formular, Neustart und Entfernung tatsächlich prüfen.
+Die bisher erreichte Anmeldeseite ist noch kein bestandener Installationsnachweis.
+B1/B2 bleiben ohne eingeschaltete Geräte blockiert; C1 erhält keine vorgezogene
+Freigabe. Private Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
