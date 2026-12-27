@@ -1,7 +1,31 @@
 name: ESPHome decoded receiver
 on:
   push:
+    paths:
+      - '.github/workflows/**'
+      - 'components/**'
+      - 'include/**'
+      - 'examples/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/check_receiver_config.py'
+      - 'tools/check_public_tree.py'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'components/**'
+      - 'include/**'
+      - 'examples/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/check_receiver_config.py'
+      - 'tools/check_public_tree.py'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - '!**/*.md'
   workflow_dispatch:
 permissions:
   contents: read

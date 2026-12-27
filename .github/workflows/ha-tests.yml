@@ -1,7 +1,39 @@
 name: HA integration tests
 on:
   push:
+    paths:
+      - '.github/workflows/**'
+      - 'custom_components/**'
+      - 'tests_ha/**'
+      - 'tests_release/**'
+      - 'blueprints/**'
+      - 'include/**'
+      - 'src/**'
+      - 'tools/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - 'pytest*.ini'
+      - 'hacs.json'
+      - 'LICENSE*'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'custom_components/**'
+      - 'tests_ha/**'
+      - 'tests_release/**'
+      - 'blueprints/**'
+      - 'include/**'
+      - 'src/**'
+      - 'tools/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - 'pytest*.ini'
+      - 'hacs.json'
+      - 'LICENSE*'
+      - '!**/*.md'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,22 +62,3 @@ jobs:
         run: python tools/build_ha_alpha.py
       - name: Rehearse cold processes with saved synthetic storage
         run: python tools/check_ha_upgrade.py --report "${{ runner.temp }}/inateck-storage-rehearsal.json"
-  hassfest:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
-  marketplace:
-    # Marketplace reads public repositories. Keep private alpha validation separate.
-    if: github.event.repository.private == false
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
-        with:
-          category: integration
-          comment: false

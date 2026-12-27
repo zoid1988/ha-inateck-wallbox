@@ -1,0 +1,37 @@
+# CI scope
+
+Repository validation runs on every push and pull request: public-tree checks,
+hassfest and Marketplace validation. None of their checks is ignored. The three
+expensive workflows use matching `push.paths` and `pull_request.paths` filters.
+All four workflows keep `workflow_dispatch`, so every suite can be run manually.
+
+| Change | HA tests and archive rehearsal | Python/native tests and package rehearsal | ESPHome validation/compile |
+| --- | --- | --- | --- |
+| README, docs and other Markdown only | No | No | No |
+| HA component or `tests_ha`/`tests_release` | Yes | Component changes: yes; HA fixtures only: no | No |
+| Blueprints | Yes | No | No |
+| Shared `src`/`include` protocol code | Yes | Yes | Yes |
+| Receiver `components` or `examples` | No | Yes | Yes |
+| Standalone `tests` | No | Yes | Yes, conservatively |
+| Any workflow or shared dependency lock | Yes | Yes | Yes |
+| HA/release tools | Yes | Yes | Only receiver/public-tree tools |
+
+Manifest/HACS/package metadata and license changes retain the relevant HA and
+package checks. Markdown exclusions come last, including Markdown under source
+directories. The filters intentionally favor an extra run for shared changes
+over silently missing a required check. No test cases or build steps were removed.
+
+GitHub uses two-dot comparisons for pushes and three-dot comparisons for pull
+requests. Path-filtered workflows must not be made unconditional required checks:
+GitHub can leave a skipped workflow pending. Use the always-triggered repository
+validation checks for unconditional branch requirements, and retain the relevant
+suite evidence for code review. No branch protection settings are changed here.
+
+Verification uses a representative path matrix (docs, HA code, HA fixtures,
+blueprints, shared headers/Python, receiver code, examples, locks and workflows),
+equal push/PR filters and the presence of all four manual triggers. A workflow
+change itself triggers all suites; a later documentation-only status update
+should trigger only Repository validation. Record actual runs separately from
+this expected behavior.
+
+[GitHub path-filter semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)

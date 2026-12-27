@@ -1,7 +1,39 @@
 name: Protocol tests
 on:
   push:
+    paths:
+      - '.github/workflows/**'
+      - 'custom_components/**'
+      - 'src/**'
+      - 'include/**'
+      - 'components/**'
+      - 'examples/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - 'pytest*.ini'
+      - 'hacs.json'
+      - 'LICENSE*'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'custom_components/**'
+      - 'src/**'
+      - 'include/**'
+      - 'components/**'
+      - 'examples/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+      - 'requirements*.lock'
+      - 'pytest*.ini'
+      - 'hacs.json'
+      - 'LICENSE*'
+      - '!**/*.md'
   workflow_dispatch:
 permissions:
   contents: read
