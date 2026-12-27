@@ -46,7 +46,7 @@ def is_esphome_device(hass: HomeAssistant, device_id: str) -> bool:
 def source_entities(hass: HomeAssistant, device_id: str, domain: str) -> list[str]:
     return sorted(
         entity.entity_id
-        for entity in er.async_get(hass).entities.values()
+        for entity in er.async_entries_for_device(er.async_get(hass), device_id)
         if entity.device_id == device_id
         and entity.domain == domain
         and not entity.disabled
@@ -58,7 +58,7 @@ def suggested_mapping(hass: HomeAssistant, device_id: str) -> dict[str, str]:
     for field in FIELDS:
         candidates = [
             entity.entity_id
-            for entity in er.async_get(hass).entities.values()
+            for entity in er.async_entries_for_device(er.async_get(hass), device_id)
             if entity.device_id == device_id
             and entity.domain == field.domain
             and not entity.disabled

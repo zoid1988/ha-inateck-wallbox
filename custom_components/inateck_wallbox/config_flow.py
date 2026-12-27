@@ -62,8 +62,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             return await self.async_step_local(user_input)
         choices = ["cloud"]
         if any(
-            is_esphome_device(self.hass, d.id)
-            for d in dr.async_get(self.hass).devices.values()
+            is_esphome_device(self.hass, d.id) for d in dr.async_get(self.hass).devices
         ):
             choices.insert(0, "local")
         return self.async_show_menu(step_id="user", menu_options=choices)

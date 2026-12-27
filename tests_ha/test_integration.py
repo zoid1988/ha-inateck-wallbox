@@ -73,6 +73,18 @@ async def test_no_local_source_offers_cloud_setup(hass):
     assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["cloud"]
 
 
+async def test_user_menu_accepts_device_entry_collection(
+    hass, source, device_registry, monkeypatch
+):
+    # HA's supported device collection need not expose deprecated dict methods.
+    monkeypatch.setattr(device_registry, "devices", tuple(device_registry.devices))
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["local", "cloud"]
+
+
 async def test_non_esphome_device_is_not_accepted(hass, device_registry):
     other = MockConfigEntry(domain="mqtt")
     other.add_to_hass(hass)
