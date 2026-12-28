@@ -1,4 +1,6 @@
+import asyncio
 import json
+from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.config_entries import (
@@ -268,6 +270,66 @@ async def test_unload_removes_entities_and_listeners(hass, source, entity_regist
     hass.states.async_set(mapping["power"], "2500", {"unit_of_measurement": "W"})
     await hass.async_block_till_done()
     assert hass.states.get(power) is restored
+
+
+@pytest.mark.parametrize("transition", ["unload", "reload"])
+async def test_pending_option_update_stays_with_its_runtime(
+    hass, source, entity_registry, monkeypatch, transition
+):
+    entry = await setup_entry(hass, source)
+    runtime = entry.runtime_data
+    listener = entry.update_listeners[-1]
+    power = bridge_id(entity_registry, entry, "power")
+    entered, release = asyncio.Event(), asyncio.Event()
+    refresh = runtime.source.async_refresh
+
+    async def delayed_refresh(*, force=False):
+        entered.set()
+        await release.wait()
+        await refresh(force=force)
+
+    monkeypatch.setattr(runtime.source, "async_refresh", delayed_refresh)
+    pending = asyncio.create_task(listener(hass, entry))
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        if transition == "reload":
+            assert await asyncio.wait_for(
+                hass.config_entries.async_reload(entry.entry_id), 5
+            )
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.LOADED
+            assert entry.runtime_data is not runtime
+            current_source = AsyncMock(wraps=entry.runtime_data.source.async_refresh)
+            current_control = AsyncMock(wraps=entry.runtime_data.control.async_refresh)
+            monkeypatch.setattr(
+                entry.runtime_data.source, "async_refresh", current_source
+            )
+            monkeypatch.setattr(
+                entry.runtime_data.control, "async_refresh", current_control
+            )
+        else:
+            assert await asyncio.wait_for(
+                hass.config_entries.async_unload(entry.entry_id), 5
+            )
+            assert entry.state is ConfigEntryState.NOT_LOADED
+        release.set()
+        await asyncio.wait_for(pending, 5)
+        # A previously queued callback may also begin after the transition.
+        await listener(hass, entry)
+        if transition == "reload":
+            current_source.assert_not_awaited()
+            current_control.assert_not_awaited()
+        hass.states.async_set(source[1]["power"], "2.5", {"unit_of_measurement": "kW"})
+        await hass.async_block_till_done()
+        assert bridge_id(entity_registry, entry, "power") == power
+        if transition == "reload":
+            assert float(hass.states.get(power).state) == 2500
+        else:
+            assert hass.states.get(power).state == "unavailable"
+            assert hass.states.get(power).attributes["restored"]
+    finally:
+        release.set()
+        await asyncio.gather(pending, return_exceptions=True)
 
 
 async def test_reconfigure_preserves_identity_and_changes_mapping(

@@ -446,6 +446,19 @@ Alle 312 HA-Tests jeweils auf .0/.3 und 1.234 Python-/C++-Tests bestanden lokal;
 Ruff, Public-tree und Diffprüfung ebenfalls. Laufzeit- und Firmwaredateien
 blieben unverändert.
 
+**Optionsrückruf während Entladen/Neuladen, 28.12.2026:** Ein noch laufender
+Optionsrückruf konnte nach dem Entladen auf fehlendes `runtime_data` zugreifen
+oder nach dem Neuladen den neuen Steuerungsadapter aktualisieren. Der Rückruf
+ist nun an die bei seiner Registrierung erzeugte Laufzeit gebunden; vor Beginn
+und nach dem wartenden Quellen-Refresh wird deren Zugehörigkeit geprüft.
+Zwei kontrollierte HA-Abläufe sichern laufende und spät beginnende alte
+Rückrufe ab, einschließlich unveränderter Entitätsidentität, frischer Werte
+nach Reload und weiterhin nicht verfügbarer Werte nach Unload. Vor der
+Korrektur scheiterten beide Fälle, danach bestehen sie. Ausschließlich
+synthetische Quellen; keine Geräte-/Kontozugriffe oder Änderung der Freigaben.
+Alle 314 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal; Ruff, Public-tree und Diffprüfung ebenfalls.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

@@ -121,7 +121,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     cloud = CloudSource(hass, entry)
     source = SelectedSource(hass, entry, local, cloud)
     control = LocalControls(hass, entry) if device_id else None
-    entry.runtime_data = WallboxRuntime(source, device_id, cloud, control)
+    runtime = WallboxRuntime(source, device_id, cloud, control)
+    entry.runtime_data = runtime
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
     active_ids = {f"{entry.entry_id}_{key}" for key in source.fields}
@@ -160,11 +161,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, registry_updated)
     )
 
+    def runtime_is_current() -> bool:
+        return (
+            hass.config_entries.async_get_entry(entry.entry_id) is entry
+            and getattr(entry, "runtime_data", None) is runtime
+        )
+
     async def updated(hass, entry):
+        # A queued or suspended update can outlive unload/reload of this entry.
+        if not runtime_is_current():
+            return
         async_update_source_issue(hass, entry)
-        await entry.runtime_data.source.async_refresh()
-        if entry.runtime_data.control:
-            await entry.runtime_data.control.async_refresh()
+        await runtime.source.async_refresh()
+        if runtime.control and runtime_is_current():
+            await runtime.control.async_refresh()
 
     async def shutdown(event):
         if entry.runtime_data.control:

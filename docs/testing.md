@@ -58,6 +58,15 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+The lifecycle cases in `tests_ha/test_integration.py` suspend the integration's
+registered options-update listener while HA unloads or reloads its entry. They
+then resume it and also invoke a callback that starts late. An obsolete listener
+must not access removed runtime data or refresh the new runtime's source/control
+adapter. Successful reload keeps the derived entity identity and receives fresh
+source values; after unload, derived values remain unavailable. These are
+deterministic HA lifecycle tests with synthetic sources and no network/device
+access, not an ESP or charger reconnection test.
+
 The protocol suite below stays independent of Home Assistant. For the new
 read-only component, use a separate Python 3.14.2+ environment:
 
