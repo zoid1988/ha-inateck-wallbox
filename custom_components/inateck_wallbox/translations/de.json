@@ -128,6 +128,7 @@
     },
     "abort": {
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
+      "entry_missing": "Dieser Integrationseintrag wurde entfernt. Schließe diesen Dialog und starte die Einrichtung bei Bedarf erneut.",
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
       "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",

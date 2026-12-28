@@ -403,6 +403,18 @@ nach; der zweite Dialog muss abbrechen, der erste Eintrag unverändert bleiben.
 Der Test erzeugte vor der Korrektur einen zweiten Eintrag und besteht danach.
 Alle 302 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
+oder neue Freigabe. Die CI auf `1c1b3b6` bestand auch mit dem zunächst wartenden
+macOS-Job vollständig.
+
+**Gelöschter Eintrag bei offenem Dialog, 28.12.2026:** Die lokale
+Neukonfiguration konnte nach dem Löschen ihres Integrationseintrags weiter
+Formulare anzeigen oder beim Speichern `UnknownEntry` auslösen. Eine gemeinsame
+Prüfung beendet den überholten Dialog nun mit einem übersetzten Hinweis.
+Fünf echte HA-Flow-Fälle prüfen lokale Auswahl, Sensorzuordnung und alle Stufen
+des Empfängertauschs: keine Wiederanlage, kein verbliebener Flow und unveränderte
+ESPHome-Quellen. Vorher scheiterten alle fünf Fälle, danach bestehen sie.
+Alle 307 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
 oder neue Freigabe.
 
 Für spätere Statusänderungen je Paket nur ergänzen:

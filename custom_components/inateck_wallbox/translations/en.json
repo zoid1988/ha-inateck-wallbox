@@ -128,6 +128,7 @@
     },
     "abort": {
       "already_configured": "This charger or receiver is already configured.",
+      "entry_missing": "This integration entry was removed. Close this dialog and start setup again if needed.",
       "source_missing": "The configured ESPHome device was not found.",
       "reconfigure_successful": "The source mapping was updated.",
       "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development.",

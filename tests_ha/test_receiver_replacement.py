@@ -114,6 +114,67 @@ async def test_cancel_before_confirmation_keeps_saved_configuration(
     assert entry.data == before
 
 
+@pytest.mark.parametrize(
+    "step",
+    ["local", "entities", "replace_source", "replacement_entities", "confirmation"],
+)
+async def test_deleted_entry_ends_open_local_reconfiguration(
+    hass, source, device_registry, entity_registry, step
+):
+    device, selected = source
+    if step == "local":
+        # A cloud entry can open local assignment without starting an account.
+        entry = MockConfigEntry(domain=DOMAIN, data={"backend": "origin"})
+        entry.add_to_hass(hass)
+        result = await start(hass, entry)
+        user_input = {"source_device_id": device.id}
+    elif step == "entities":
+        entry = await setup_entry(hass, source)
+        result = await start(hass, entry)
+        user_input = selected
+    else:
+        entry = await setup_entry(hass, source)
+        new, selected = replacement(hass, device_registry, entity_registry, selected)
+        device_registry.async_remove_device(device.id)
+        await hass.async_block_till_done()
+        result = await start(hass, entry)
+        assert result["step_id"] == "replace_source"
+        user_input = {"source_device_id": new.id}
+        if step != "replace_source":
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], user_input
+            )
+            assert result["step_id"] == "entities"
+            user_input = selected
+        if step == "confirmation":
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], user_input
+            )
+            assert result["step_id"] == "confirm_source_replacement"
+            user_input = {"confirm": True}
+    saved_data = copy.deepcopy(dict(entry.data))
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_get_entry(entry.entry_id) is None
+    bindings = {
+        entity_id: entity_registry.async_get(entity_id).id
+        for entity_id in selected.values()
+    }
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "entry_missing"
+    await hass.async_block_till_done()
+    assert not hass.config_entries.async_entries(DOMAIN)
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert dict(entry.data) == saved_data
+    assert all(
+        entity_registry.async_get(entity_id).id == binding
+        for entity_id, binding in bindings.items()
+    )
+
+
 async def test_pending_new_setup_cannot_claim_receiver_after_replacement(
     hass, source, device_registry, entity_registry
 ):
@@ -293,3 +354,4 @@ def test_replacement_forms_are_translated():
         assert "source_device_id" in text["config"]["step"]["replace_source"]["data"]
         assert "confirm" in text["config"]["step"]["confirm_source_replacement"]["data"]
         assert text["config"]["error"]["replacement_confirmation_required"]
+        assert text["config"]["abort"]["entry_missing"]

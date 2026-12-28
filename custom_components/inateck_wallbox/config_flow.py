@@ -6,6 +6,7 @@ import probatio as p
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 
@@ -70,7 +71,17 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_cloud(self, user_input=None):
         return await self.async_step_origin_login()
 
+    def _abort_if_reconfigure_entry_removed(self):
+        # Another tab may remove the entry while this local form stays open.
+        if (
+            self.source == "reconfigure"
+            and self.hass.config_entries.async_get_entry(self.context["entry_id"])
+            is None
+        ):
+            raise AbortFlow("entry_missing")
+
     async def async_step_local(self, user_input=None):
+        self._abort_if_reconfigure_entry_removed()
         errors = {}
         if user_input is not None:
             device = user_input[CONF_SOURCE_DEVICE]
@@ -125,6 +136,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_entities(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        self._abort_if_reconfigure_entry_removed()
         errors = {}
         defaults = suggested_mapping(self.hass, self._source_device)
         if user_input is not None:
@@ -153,6 +165,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         )
 
     async def _finish_local_mapping(self, mapping):
+        self._abort_if_reconfigure_entry_removed()
         # Another open flow can claim this receiver after our selection step.
         # Re-check immediately before creating/updating the saved assignment.
         if error := self._source_device_error(self._source_device):
@@ -193,6 +206,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         return None
 
     async def async_step_replace_source(self, user_input=None):
+        self._abort_if_reconfigure_entry_removed()
         if self.source != "reconfigure" or not self._replace_source:
             return self.async_abort(reason="source_missing")
         errors = {}
@@ -221,6 +235,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_confirm_source_replacement(self, user_input=None):
+        self._abort_if_reconfigure_entry_removed()
         if (
             self.source != "reconfigure"
             or not self._replace_source
@@ -272,6 +287,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        self._abort_if_reconfigure_entry_removed()
         entry = self._get_reconfigure_entry()
         if CONF_SOURCE_DEVICE not in entry.data:
             self._name = entry.title

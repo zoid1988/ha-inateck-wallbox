@@ -94,6 +94,12 @@ Sensoren müssen erneut ausgewählt werden. Ein nur vorübergehend offline
 befindlicher, weiterhin registrierter ESP öffnet die normale Sensorzuordnung;
 ein Empfängerwechsel ist dafür nicht nötig.
 
+Wird der Wallbox-Integrationseintrag während eines offenen Dialogs in einem
+anderen Fenster gelöscht, endet der Dialog beim nächsten Schritt mit dem
+Hinweis, dass der Eintrag entfernt wurde. Das gilt auch bei der abschließenden
+Bestätigung eines Empfängertauschs. Die ESPHome-Quellen bleiben erhalten; eine
+erneute Einrichtung beginnt bei Bedarf über **Integration hinzufügen**.
+
 Der bestehende Integrationseintrag, seine abgeleiteten Entitäts-IDs, eigenen
 Entitätsnamen, Optionen und eine vorhandene Origin-Verknüpfung bleiben erhalten.
 Die bisherige HA-Historie bleibt damit den bisherigen Entitäten zugeordnet.
