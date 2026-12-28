@@ -96,7 +96,7 @@
       },
       "local_waiting": {
         "title": "Lokalen Empfänger vorbereiten",
-        "description": "Home Assistant kennt noch kein ESPHome-Gerät. Richte zuerst einen ESPHome-Empfänger ein, der dekodierten Wallbox-Status und tatsächliche Leistung bereitstellt. Ein reiner FFE1-Hexsensor genügt dafür nicht. Diese Integration ordnet vorhandene Sensoren zu; sie installiert keine Firmware und benötigt für diesen lokalen Weg kein Origin-Konto.\n\nWenn das Gerät in HA vorhanden ist, klicke auf Weiter. Es wird nur die HA-Geräteliste erneut geprüft. Anleitung: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/docs/local-setup.md"
+        "description": "Home Assistant kennt noch kein ESPHome-Gerät. Richte zuerst einen ESPHome-Empfänger ein, der dekodierten Wallbox-Status und tatsächliche Leistung bereitstellt. Ein reiner FFE1-Hexsensor genügt dafür nicht. Diese Integration ordnet vorhandene Sensoren zu; sie installiert keine Firmware und benötigt für diesen lokalen Weg kein Origin-Konto.\n\nWenn das Gerät in HA vorhanden ist, klicke auf Weiter. Es wird nur die HA-Geräteliste erneut geprüft. [Anleitung]({setup_url})"
       },
       "local_review": {
         "title": "Zuordnung vor dem Speichern prüfen",

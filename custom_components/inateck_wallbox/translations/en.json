@@ -96,7 +96,7 @@
       },
       "local_waiting": {
         "title": "Prepare a local receiver",
-        "description": "Home Assistant does not yet know an ESPHome device. First set up an ESPHome receiver that provides decoded wallbox status and actual power. An FFE1 hex-only sensor is not sufficient. This integration assigns existing sensors; it does not install firmware and this local path requires no Origin account.\n\nOnce the device exists in HA, select Next. This only rechecks the HA device registry. Guide: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/docs/local-setup.md"
+        "description": "Home Assistant does not yet know an ESPHome device. First set up an ESPHome receiver that provides decoded wallbox status and actual power. An FFE1 hex-only sensor is not sufficient. This integration assigns existing sensors; it does not install firmware and this local path requires no Origin account.\n\nOnce the device exists in HA, select Next. This only rechecks the HA device registry. [Guide]({setup_url})"
       },
       "local_review": {
         "title": "Review assignments before saving",

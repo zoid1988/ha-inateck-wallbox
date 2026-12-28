@@ -45,6 +45,9 @@ async def test_missing_receiver_guidance_rechecks_registry(hass, device_registry
     result = await choose(hass, result, "local")
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "local_waiting"
+    assert result["description_placeholders"]["setup_url"] == (
+        "https://github.com/zoid1988/ha-inateck-wallbox/blob/main/docs/local-setup.md"
+    )
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "local_waiting"
     parent = MockConfigEntry(domain="esphome")
@@ -202,7 +205,11 @@ def test_review_text_and_actions_are_complete_in_both_languages():
     }
     for language in ("de", "en"):
         steps = json.loads((root / (language + ".json")).read_text())["config"]["step"]
-        assert steps["local_waiting"]["description"]
+        guidance = steps["local_waiting"]["description"]
+        assert "https://" not in guidance
+        assert {field for _, field, _, _ in Formatter().parse(guidance) if field} == {
+            "setup_url"
+        }
         for key in (
             "local_review",
             "local_review_waiting",

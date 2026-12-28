@@ -85,7 +85,14 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             for device in dr.async_get(self.hass).devices
         ):
             return self.async_show_form(
-                step_id="local_waiting", data_schema=p.Schema({})
+                step_id="local_waiting",
+                data_schema=p.Schema({}),
+                description_placeholders={
+                    "setup_url": (
+                        "https://github.com/zoid1988/ha-inateck-wallbox/"
+                        "blob/main/docs/local-setup.md"
+                    )
+                },
             )
         errors = {}
         if user_input is not None:
