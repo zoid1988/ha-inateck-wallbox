@@ -13,7 +13,7 @@ compatibility check, not a sandbox for unknown code.
 ```sh
 python tools/check_ha_upgrade.py \
   --baseline previous-release.zip \
-  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.12.zip \
+  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.13.zip \
   --report rehearsal.json
 ```
 

@@ -1,7 +1,7 @@
 # Verbindlicher Entwicklungsplan
 
 Stand: 28. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
-`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 12.
+`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 13.
 Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
 
@@ -68,6 +68,7 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | A0 | P0, einmalig | Sparsame CI und ein gepflegter Arbeitsstand | Keine Hardware | 30–45 Minuten |
 | A1 | P0 | Installation aus dem Marketplace belegt | Separate HA-Testumgebung, GitHub-Verbindung | 45–60 Minuten |
 | L1 | P1, vorgezogen | Geführte lokale Einrichtung mit geprüfter Messwertvorschau | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
+| L2 | P1, vorgezogen | Betrieb und Selbstdiagnose im bestehenden HA-Ablauf | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
 | B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
 | B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
@@ -75,6 +76,12 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | C1 | P1 | Erste lesende reguläre Veröffentlichung | A1/A2/B1/B2/B3 bestanden | 60–90 Minuten |
 | D1 | P2, später | Öffentlich freigegebene Ladesteuerung | Stabile Basis, öffentliche Vorprüfungen, Auto | Eigenes Testfenster nach Vorbereitung |
 | D2 | P3, optional | Allgemeine Auffindbarkeit im Katalog | Veröffentlichtes geeignetes Release | Einreichung kurz; externe Reviewzeit offen |
+
+**Weiterer Nutzerauftrag:** Nach L1 folgt als zusammenhängendes Paket L2 der
+Betrieb nach der Einrichtung: vorhandene Befunde innerhalb der bestehenden
+HA-Einstellungen verständlich erklären und mit dem Diagnose-Download verbinden.
+Es bleibt unabhängig von Geräten und Origin-Erstzugang; reale Abnahmen bleiben
+unverändert offen.
 
 ## 4. Arbeitspakete mit Abnahme und Stoppregel
 
@@ -186,6 +193,30 @@ Cloud-Anmeldung und keine Ladesteuerungsfreigabe gehören zu diesem Paket.
 
 Details und Nachweise: [Alpha 12](release-notes-alpha12.md),
 [lokale Einrichtung](local-setup.md), [Tests](testing.md).
+
+### L2 — Betrieb und Selbstdiagnose für Erstnutzer
+
+**Ziel:** Nach der Einrichtung kann ein Nutzer ohne Rohlogs erkennen, welche
+Beobachtung vorliegt und welche vorhandene Stelle er als Nächstes prüfen soll.
+
+**Lieferumfang Alpha 13:** Diagnosemenü in den vorhandenen Integrationseinstellungen;
+Übersicht der aktiven Quelle; getrennte lokale, Cloud- und Energie-Erklärungen;
+Abdeckung aller lokalen Feldrollen; erneute Auswertung und Rückwege; dieselbe
+begrenzte Beobachtung im normalen HA-Diagnose-Download (Schema 8); Deutsch und
+Englisch, komplette HA-Flow-Tests, Anleitung und Paket-Kompatibilitätsprüfung.
+
+**Abnahme:** Ganze Bedienwege ohne Transportaufrufe oder Änderungen; Verlust und
+Wiederkehr, eingefrorenes Antwortalter, ungültige Einheiten/Werte, entfernte oder
+wiederverwendete Sensoren, Umbenennung, reine Cloud-Konfiguration, Eintragsfehler,
+Entladen und Entfernen bei offenem Dialog. Snapshot enthält nur feste Codes,
+Booleans und Zähler; weder private Entitätsnamen noch Messwerte oder Geheimnisse.
+Broker-Verbindung bleibt von frischen Geräteantworten getrennt. Unbekannte
+Energiequalität ist kein fehlerfreier Zähler. Die UI erklärt ihre Beweisgrenzen.
+
+**Grenze:** Kein neuer Monitor, keine Geräteabfrage, kein Reconnect/Retry/Login,
+keine automatische Reparatur oder Ladesteuerung. Der Check verwendet die
+vorhandenen Quellen und Frischeregeln; er ersetzt keine reale Abnahme.
+[Umfang](release-notes-alpha13.md), [Bedienung](connection-check.md).
 
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
@@ -412,6 +443,7 @@ Entwicklungszeit einplanen.
 | A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
 | A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
 | L1 | Softwareabnahme Alpha 12 bestanden: vollständiger lokaler Assistent, Vorschau und Korrekturwege; HA-Tests, deutsche GUI-Probe und Alpha-11/12-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
+| L2 | Softwareabnahme Alpha 13 bestanden: Diagnoseablauf, Sensorabdeckung und gemeinsamer Snapshot; 372 HA-Tests jeweils .0/.3, deutsche GUI-/HTTP-Probe und Alpha-12/13-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -422,11 +454,11 @@ Entwicklungszeit einplanen.
 benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
 Die zusätzliche Herstelleranfrage ist geschlossen und keine weitere Abhängigkeit.
 B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
-L1 schließt auf Nutzerwunsch den lokalen Einrichtungsablauf in einem größeren
-Softwarepaket ab; Einzelheiten und Prüfumfang stehen in den
-[Alpha-12-Änderungsnotizen](release-notes-alpha12.md). Anschließend gilt wieder
-der nächste fehlende Abnahmepunkt;
-weitere Mini-Erweiterungen werden nicht als Ersatz für Geräteabnahmen angehängt.
+L1 schließt den lokalen Einrichtungsablauf ab; L2 ergänzt auf Nutzerwunsch den
+Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. Beide Softwarepakete
+sind unabhängig von der Gerätepause abgenommen: [Alpha 12](release-notes-alpha12.md),
+[Alpha 13](release-notes-alpha13.md). Danach gilt der nächste fehlende reale
+Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 

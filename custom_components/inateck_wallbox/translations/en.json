@@ -352,7 +352,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Prepare Origin account",
+        "title": "Manage wallbox",
         "description": "Choose local readings, local preferred or cloud. Local preferred closes the cloud connection during normal local operation; fallback requires separate opt-in. All modes only read data.",
         "menu_options": {
           "origin_login": "Sign in / sign in again",
@@ -360,7 +360,8 @@
           "cloud_readings": "Cloud live readings",
           "data_source": "Choose data source",
           "receiver_setup": "ESP · transfer Origin keys",
-          "receiver_remove": "ESP · erase Origin keys"
+          "receiver_remove": "ESP · erase Origin keys",
+          "connection_check": "Check connection and data"
         }
       },
       "origin_prepare": {
@@ -424,6 +425,318 @@
       },
       "receiver_transfer": {
         "title": "Configure receiver"
+      },
+      "check_active_local": {
+        "title": "Check connection and data · overview",
+        "description": "Active measurement source: local. Cloud and energy state can be checked separately; optional sources may be missing.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "connection_check": "Recheck overview",
+          "check_local": "Check local receiver",
+          "check_cloud": "Check cloud path",
+          "check_energy": "Check energy quality",
+          "check_fields": "View sensor coverage",
+          "init": "Back to options"
+        }
+      },
+      "check_active_cloud": {
+        "title": "Check connection and data · overview",
+        "description": "Active measurement source: cloud. Check the local path separately if a receiver is assigned. Local energy and connection diagnostics still do not come from the cloud.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "connection_check": "Recheck overview",
+          "check_local": "Check local receiver",
+          "check_cloud": "Check cloud path",
+          "check_energy": "Check energy quality",
+          "check_fields": "View sensor coverage",
+          "init": "Back to options"
+        }
+      },
+      "check_active_none": {
+        "title": "Check connection and data · overview",
+        "description": "No measurement source is currently selected and readable. Check each path. Existing switchover delays may apply in local-preferred mode; this check does not shorten them.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "connection_check": "Recheck overview",
+          "check_local": "Check local receiver",
+          "check_cloud": "Check cloud path",
+          "check_energy": "Check energy quality",
+          "check_fields": "View sensor coverage",
+          "init": "Back to options"
+        }
+      },
+      "check_active_stopped": {
+        "title": "Check connection and data · overview",
+        "description": "The integration is not running. These pages show existing assignments and the absence of running evidence. This check does not load or restart the entry.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "connection_check": "Recheck overview",
+          "check_local": "Check local receiver",
+          "check_cloud": "Check cloud path",
+          "check_energy": "Check energy quality",
+          "check_fields": "View sensor coverage",
+          "init": "Back to options"
+        }
+      },
+      "check_local_receiver_unavailable": {
+        "title": "Check connection and data · local",
+        "description": "The assigned ESP–HA connection is off or unreadable. Check ESP reachability and its assigned connection entity. This does not establish a power failure or hardware defect.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_receiver_unconfirmed": {
+        "title": "Check connection and data · local",
+        "description": "The assigned HA–ESP communication confirmation is missing. Check this diagnostic on the receiver. Wi-Fi signal or Bluetooth connection alone does not replace that confirmation.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_connection_unknown": {
+        "title": "Check connection and data · local",
+        "description": "The assigned Bluetooth state is unknown. Check the ESPHome source entity and its assignment. A charger connection is not assumed without this state.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_wallbox_disconnected": {
+        "title": "Check connection and data · local",
+        "description": "The receiver reports no Bluetooth connection to the charger. First check charger power, range and whether a phone app occupies its connection. This check starts no connection attempt.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_freshness_unknown": {
+        "title": "Check connection and data · local",
+        "description": "The assigned reply age is unreadable. Check the sensor, its time unit and whether it reports a valid value. This does not make old measurements fresh.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_stale": {
+        "title": "Check connection and data · local",
+        "description": "The last valid charger reply exceeds the freshness limit. Check reply age and reception on the ESP. A connected Bluetooth symbol does not confirm current measurements.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_waiting_for_data": {
+        "title": "Check connection and data · local",
+        "description": "The connection recovered, but new measurement reports are still missing. Wait for fresh status and power reports. This check sends no query and does not release old values early.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_source_unavailable": {
+        "title": "Check connection and data · local",
+        "description": "At least one required local source is unreadable. Open field coverage and check status and power on the ESP. Missing values are not zero readings.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_freshness_unmonitored": {
+        "title": "Check connection and data · local",
+        "description": "Required local values are readable, but reply age is not assigned. This check cannot independently confirm freshness. Assign an existing suitable reply-age sensor through Reconfigure if the receiver provides one.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_receiving": {
+        "title": "Check connection and data · local",
+        "description": "Required local values and assigned freshness diagnostics are currently readable. This does not certify physical charging, metering accuracy or long-term stability. Optional fields may still be missing.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_not_configured": {
+        "title": "Check connection and data · local",
+        "description": "No local receiver is assigned. This is expected for cloud-only operation. This check installs no firmware and adds no sensors.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_not_running": {
+        "title": "Check connection and data · local",
+        "description": "Local assignments exist, but the integration is not running. Only registry assignments are checked; current measurements are not evaluated. Check entry state and HA Repairs as appropriate.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_mapping_problem": {
+        "title": "Check connection and data · local",
+        "description": "The receiver or a sensor assignment is missing, disabled or no longer matches its saved identity. Open field coverage and HA Repairs or Reconfigure. A reused entity name is not automatically accepted as a replacement.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_local_invalid_reading": {
+        "title": "Check connection and data · local",
+        "description": "At least one assigned field reports an incompatible unit or invalid value. Field coverage identifies affected fields. Check its ESPHome source and assignment; this check does not change readings.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_local": "Check local receiver",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_disabled": {
+        "title": "Check connection and data · cloud",
+        "description": "Cloud observation is disabled. This is intentional when local-preferred operation has usable local data. This check enables no fallback and performs no login.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_setup_required": {
+        "title": "Check connection and data · cloud",
+        "description": "The cloud path needs a valid Origin link. Fresh Origin onboarding remains experimental and has not been reliably accepted. Local readings need no account login.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_connecting": {
+        "title": "Check connection and data · cloud",
+        "description": "The existing cloud observer is connecting. Wait for a validated device reply. This check starts no additional login or connection attempt.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_waiting_for_device": {
+        "title": "Check connection and data · cloud",
+        "description": "The cloud observer is waiting for a valid device reply. A broker connection alone does not establish charger reachability or current measurements.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_receiving": {
+        "title": "Check connection and data · cloud",
+        "description": "The cloud currently provides validated fresh required readings. This does not certify physical charging or local Bluetooth reachability. Raw cloud energy does not replace a local total-energy counter.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_no_device_data": {
+        "title": "Check connection and data · cloud",
+        "description": "There is no fresh validated device reply. Check online state in Origin. An old receiving status or broker connection is not sufficient for current readings.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_reconnecting": {
+        "title": "Check connection and data · cloud",
+        "description": "The existing cloud observer is reconnecting. Connection recovery alone does not confirm fresh device data. This check does not trigger a retry.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_reauth_required": {
+        "title": "Check connection and data · cloud",
+        "description": "Origin requires sign-in again. Use the existing account sign-in in integration options. This check reads no passwords and performs no login.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_device_mismatch": {
+        "title": "Check connection and data · cloud",
+        "description": "The existing cloud link does not match the expected device. Check account and device selection through existing setup. This check does not bind another device.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_account_error": {
+        "title": "Check connection and data · cloud",
+        "description": "Account data could not be verified. Check service availability and the existing Origin link. Diagnostic codes cannot distinguish every network or server cause.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_retry_exhausted": {
+        "title": "Check connection and data · cloud",
+        "description": "The cloud observer reached its retry limit. First check service availability and account linking, then use the existing explicit retry path. Rechecking this page only reevaluates existing state.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_internal_error": {
+        "title": "Check connection and data · cloud",
+        "description": "Cloud observation stopped after an internal error. Download integration diagnostics through HA and review them before sharing. This check does not restart the worker.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_unknown": {
+        "title": "Check connection and data · cloud",
+        "description": "The cloud state is unknown. It is not interpreted as successful reception. Check integration diagnostics; unknown state text is not forwarded here.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_cloud_not_running": {
+        "title": "Check connection and data · cloud",
+        "description": "The integration is not running, so no running cloud observer is available for this check. Stored credentials are not proof of connectivity. Check entry state.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_cloud": "Check cloud path",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_energy_not_configured": {
+        "title": "Check connection and data · energy",
+        "description": "No local energy-problem source is assigned. This does not confirm accurate counting. Cloud-only operation does not invent a local total-energy counter.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_energy": "Check energy quality",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_energy_unknown": {
+        "title": "Check connection and data · energy",
+        "description": "The assigned local energy-problem source is currently unreadable. Check that source. Missing energy and unknown quality are not treated as zero or problem-free.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_energy": "Check energy quality",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_energy_reported_problem": {
+        "title": "Check connection and data · energy",
+        "description": "The local receiver reports an energy problem. Check energy recording on the ESP and save diagnostics before making changes. This check repairs no counter and reconstructs no missing history.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_energy": "Check energy quality",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_energy_no_problem_reported": {
+        "title": "Check connection and data · energy",
+        "description": "The local receiver currently reports no energy problem. This does not certify accuracy, complete history or counter continuity. While cloud is active this observation still refers only to the local receiver.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_energy": "Check energy quality",
+          "connection_check": "Recheck overview"
+        }
+      },
+      "check_fields": {
+        "title": "Local sensor coverage",
+        "description": "✓ readable · — unassigned · ? state unavailable · ⏸ not running or awaiting new reports · ⚠ check assignment, unit or value.\n\n- Status: {field_status}\n- Power: {field_power}\n- Current: {field_current}\n- Current limit: {field_current_limit}\n- Reported voltage: {field_voltage}\n- Temperature: {field_temperature}\n- Session energy: {field_session_energy}\n- Total energy: {field_total_energy}\n- Energy recording: {field_energy_status}\n- Energy problem: {field_energy_problem}\n- Bluetooth connection: {field_connection}\n- ESP–HA connection: {field_receiver_connection}\n- Confirmed HA–ESP communication: {field_receiver_confirmed}\n- Reply age: {field_reply_age}\n\nMissing sources: {count_missing}; disabled: {count_disabled}; wrong source: {count_wrong_source}; invalid assignment: {count_invalid_mapping}; wrong unit: {count_invalid_unit}; invalid value: {count_invalid_value}.\n\nCorrect assignments through HA Repairs or Reconfigure. Missing optional sources may stay unassigned. Sensors remain unchanged; no readings or private entity names are shown here.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "menu_options": {
+          "check_fields": "View sensor coverage",
+          "connection_check": "Recheck overview"
+        }
       }
     },
     "error": {
@@ -463,7 +776,8 @@
       "already_configured": "This charger or receiver is already configured.",
       "source_missing": "The configured ESPHome device was not found.",
       "receiver_provisioned": "Origin network keys stored on the ESP. BLE reception still needs verification.",
-      "receiver_erased": "Transferred Origin network keys erased on the ESP."
+      "receiver_erased": "Transferred Origin network keys erased on the ESP.",
+      "check_entry_removed": "The integration entry was removed. Nothing was changed."
     }
   },
   "selector": {

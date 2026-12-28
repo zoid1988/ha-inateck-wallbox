@@ -244,7 +244,7 @@ async def test_diagnostics_without_runtime(hass, source, lifecycle):
         entry.runtime_data = object()
     data_before, options_before = dict(entry.data), dict(entry.options)
     report = await async_get_config_entry_diagnostics(hass, entry)
-    assert report["schema_version"] == 7
+    assert report["schema_version"] == 8
     assert report["entry_state"] == expected_state.value
     assert report["runtime_available"] is False
     assert report["adapter"] == (

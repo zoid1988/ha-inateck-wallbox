@@ -62,3 +62,12 @@ delivery. Targets, request/boot IDs, capabilities payloads and peer exception
 text are omitted. The public locked client performs no control RPCs.
 Reduced ESP operational logs are described in the
 [hardware procedure](hardware-acceptance.md#gezielte-diagnose-statt-rohdaten).
+
+## HA connection-check snapshot (schema 8)
+
+The HA entry download now adds `connection_check`, shared with the existing
+options flow. Fixed local field-role/status codes, selected source, cloud
+status/freshness, local energy-quality state, booleans and counts help separate
+assignment faults from unavailable or stale data. No measurements, names, source
+IDs, credentials or unknown status text are included. Stopped entries report
+no runtime evidence. See [the complete workflow](connection-check.md).

@@ -352,7 +352,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Origin-Konto vorbereiten",
+        "title": "Wallbox verwalten",
         "description": "Wähle lokale Werte, lokal bevorzugt oder Cloud. Lokal bevorzugt hält die Cloud-Verbindung im Normalbetrieb geschlossen; Ausweichbetrieb ist separat freizugeben. Es werden nur Daten gelesen.",
         "menu_options": {
           "origin_login": "Bei Origin anmelden / erneut anmelden",
@@ -360,7 +360,8 @@
           "cloud_readings": "Cloud-Livedaten",
           "data_source": "Datenquelle auswählen",
           "receiver_setup": "ESP · Origin-Schlüssel übertragen",
-          "receiver_remove": "ESP · Origin-Schlüssel entfernen"
+          "receiver_remove": "ESP · Origin-Schlüssel entfernen",
+          "connection_check": "Verbindung und Daten prüfen"
         }
       },
       "origin_prepare": {
@@ -424,6 +425,318 @@
       },
       "receiver_transfer": {
         "title": "Empfänger einrichten"
+      },
+      "check_active_local": {
+        "title": "Verbindung und Daten prüfen · Übersicht",
+        "description": "Aktive Messwertquelle: lokal. Cloud- und Energiezustand lassen sich getrennt prüfen; optionale Quellen können fehlen.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "connection_check": "Übersicht erneut prüfen",
+          "check_local": "Lokalen Empfänger prüfen",
+          "check_cloud": "Cloud-Weg prüfen",
+          "check_energy": "Energie-Datenqualität prüfen",
+          "check_fields": "Sensorabdeckung ansehen",
+          "init": "Zurück zu den Einstellungen"
+        }
+      },
+      "check_active_cloud": {
+        "title": "Verbindung und Daten prüfen · Übersicht",
+        "description": "Aktive Messwertquelle: Cloud. Prüfe den lokalen Weg getrennt, falls ein Empfänger zugeordnet ist. Lokale Energie- und Verbindungsdiagnosen stammen weiterhin nicht aus der Cloud.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "connection_check": "Übersicht erneut prüfen",
+          "check_local": "Lokalen Empfänger prüfen",
+          "check_cloud": "Cloud-Weg prüfen",
+          "check_energy": "Energie-Datenqualität prüfen",
+          "check_fields": "Sensorabdeckung ansehen",
+          "init": "Zurück zu den Einstellungen"
+        }
+      },
+      "check_active_none": {
+        "title": "Verbindung und Daten prüfen · Übersicht",
+        "description": "Derzeit ist keine Messwertquelle ausgewählt und auswertbar. Prüfe die einzelnen Wege. Bei lokal bevorzugtem Betrieb können die vorhandenen Umschaltfristen eine Rolle spielen; dieser Check verkürzt sie nicht.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "connection_check": "Übersicht erneut prüfen",
+          "check_local": "Lokalen Empfänger prüfen",
+          "check_cloud": "Cloud-Weg prüfen",
+          "check_energy": "Energie-Datenqualität prüfen",
+          "check_fields": "Sensorabdeckung ansehen",
+          "init": "Zurück zu den Einstellungen"
+        }
+      },
+      "check_active_stopped": {
+        "title": "Verbindung und Daten prüfen · Übersicht",
+        "description": "Die Integration läuft gerade nicht. Die folgenden Seiten zeigen nur vorhandene Zuordnungen und den fehlenden Laufzeitnachweis. Der Check lädt den Eintrag nicht und startet ihn nicht neu.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "connection_check": "Übersicht erneut prüfen",
+          "check_local": "Lokalen Empfänger prüfen",
+          "check_cloud": "Cloud-Weg prüfen",
+          "check_energy": "Energie-Datenqualität prüfen",
+          "check_fields": "Sensorabdeckung ansehen",
+          "init": "Zurück zu den Einstellungen"
+        }
+      },
+      "check_local_receiver_unavailable": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die konfigurierte ESP–HA-Verbindung ist aus oder nicht auswertbar. Prüfe Erreichbarkeit und die zugeordnete ESP-Verbindungsentität. Daraus folgt noch keine Aussage über Stromversorgung oder Defekt.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_receiver_unconfirmed": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die konfigurierte Bestätigung der HA–ESP-Kommunikation fehlt. Prüfe diesen Diagnosewert am Empfänger. Ein WLAN-Signal oder eine Bluetooth-Verbindung allein ersetzt die Bestätigung nicht.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_connection_unknown": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Der zugeordnete Bluetooth-Status ist unbekannt. Prüfe die Quellentität in ESPHome und ihre Zuordnung. Ohne diesen Status wird eine Verbindung zur Wallbox nicht angenommen.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_wallbox_disconnected": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Der Empfänger meldet keine Bluetooth-Verbindung zur Wallbox. Prüfe zuerst, ob die Wallbox eingeschaltet und in Reichweite ist und ob eine Handy-App die Verbindung belegt. Der Check startet keinen Verbindungsversuch.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_freshness_unknown": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Das zugeordnete Antwortalter ist nicht auswertbar. Prüfe den Sensor, seine Zeiteinheit und ob er einen gültigen Wert meldet. Alte Messwerte werden dadurch nicht frisch.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_stale": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die letzte gültige Wallbox-Antwort ist älter als die erlaubte Frist. Prüfe Antwortalter und Empfang am ESP. Ein verbundenes Bluetooth-Symbol bestätigt keine aktuellen Messwerte.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_waiting_for_data": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die Verbindung hat sich erholt; neue Messwertberichte fehlen noch. Warte auf neue Status- und Leistungsberichte. Dieser Check löst keine Abfrage aus und gibt alte Werte nicht vorzeitig frei.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_source_unavailable": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Mindestens eine erforderliche lokale Quelle ist nicht auswertbar. Öffne die Feldübersicht und prüfe Status und Leistung direkt beim ESP. Fehlende Werte sind keine Nullmessung.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_freshness_unmonitored": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Lokale Pflichtwerte sind auswertbar, aber ein Antwortalter ist nicht zugeordnet. Ihre Aktualität kann dieser Check nicht unabhängig bestätigen. Ordne einen vorhandenen geeigneten Antwortalter-Sensor über Neu konfigurieren zu, falls der Empfänger ihn bereitstellt.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_receiving": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die erforderlichen lokalen Werte und die zugeordneten Frische-Diagnosen sind aktuell auswertbar. Das bestätigt keine physische Ladefunktion, Messgenauigkeit oder Langzeitstabilität. Optionale Felder können trotzdem fehlen.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_not_configured": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Es ist kein lokaler Empfänger zugeordnet. Bei reinem Cloud-Betrieb ist das erwartbar. Dieser Check installiert keine Firmware und ergänzt keine Sensoren.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_not_running": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Die lokale Zuordnung ist vorhanden, aber die Integration läuft gerade nicht. Der Check bewertet nur die Registry-Zuordnung, keine aktuellen Messwerte. Prüfe den Eintragsstatus und gegebenenfalls HAs Reparaturen.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_mapping_problem": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Empfänger oder Sensorzuordnung fehlen, sind deaktiviert oder passen nicht mehr zur gespeicherten Identität. Öffne die Feldübersicht und HAs Reparaturen beziehungsweise Neu konfigurieren. Ein wiederverwendeter Entitätsname wird nicht automatisch als Ersatz akzeptiert.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_local_invalid_reading": {
+        "title": "Verbindung und Daten prüfen · Lokal",
+        "description": "Mindestens ein zugeordnetes Feld meldet eine unpassende Einheit oder einen ungültigen Wert. Die Feldübersicht zeigt die betroffenen Felder. Prüfe die ESPHome-Quelle und ihre Zuordnung; dieser Check ändert keine Messwerte.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_local": "Lokalen Empfänger prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_disabled": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Cloud-Beobachtung ist ausgeschaltet. Bei lokal bevorzugtem Betrieb mit nutzbaren lokalen Daten ist das beabsichtigt. Der Check aktiviert keinen Ausweichbetrieb und meldet sich nicht an.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_setup_required": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Der Cloud-Weg benötigt eine gültige Origin-Verknüpfung. Die frische Origin-Ersteinrichtung bleibt experimentell und ist nicht verlässlich abgenommen. Lokale Daten benötigen dafür keine Anmeldung.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_connecting": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die vorhandene Cloud-Beobachtung baut eine Verbindung auf. Warte auf eine validierte Geräteantwort. Der Check startet keinen zusätzlichen Login oder Verbindungsversuch.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_waiting_for_device": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Cloud-Beobachtung wartet auf eine gültige Geräteantwort. Eine Broker-Verbindung allein bestätigt nicht, dass die Wallbox erreichbar ist oder aktuelle Messwerte liefert.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_receiving": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Cloud liefert derzeit validierte aktuelle Pflichtwerte. Das ist keine Abnahme der physischen Ladefunktion und kein Beleg für lokale Bluetooth-Erreichbarkeit. Cloud-Rohenergie ersetzt keinen lokalen Gesamtzähler.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_no_device_data": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Es liegt keine aktuelle validierte Geräteantwort vor. Prüfe den Online-Status in Origin. Ein alter Empfangsstatus oder eine Broker-Verbindung reicht für aktuelle Werte nicht aus.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_reconnecting": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die vorhandene Cloud-Beobachtung versucht die Verbindung wiederherzustellen. Ihre Rückkehr allein bestätigt noch keine frischen Gerätedaten. Der Check löst keine Wiederholung aus.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_reauth_required": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Origin verlangt eine erneute Anmeldung. Verwende die vorhandene Konto-Anmeldung in den Integrationseinstellungen. Dieser Check liest keine Passwörter und führt keine Anmeldung aus.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_device_mismatch": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die vorhandene Cloud-Verknüpfung passt nicht zum erwarteten Gerät. Prüfe Konto und Geräteauswahl über die vorhandene Einrichtung. Der Check ordnet kein anderes Gerät zu.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_account_error": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Kontodaten konnten nicht geprüft werden. Prüfe Dienstverfügbarkeit und die vorhandene Origin-Verknüpfung. Diagnosecodes unterscheiden nicht jede mögliche Netzwerk- oder Serverursache.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_retry_exhausted": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die begrenzten Wiederholungen der Cloud-Beobachtung sind beendet. Prüfe zuerst den Dienst und die Kontoverknüpfung; verwende danach den vorhandenen bewussten Wiederholungsweg. Erneut prüfen auf dieser Seite startet nur die Zustandsauswertung neu.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_internal_error": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Cloud-Beobachtung wurde nach einem internen Fehler beendet. Lade die Integrationsdiagnose über HA herunter und prüfe sie vor einer Weitergabe. Der Check startet den Worker nicht neu.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_unknown": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Der Cloud-Status ist nicht bekannt. Er wird nicht als erfolgreicher Empfang interpretiert. Prüfe die Integrationsdiagnose; unbekannter Statustext wird hier nicht weitergegeben.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_cloud_not_running": {
+        "title": "Verbindung und Daten prüfen · Cloud",
+        "description": "Die Integration läuft gerade nicht; es gibt keine laufende Cloud-Beobachtung für diese Diagnose. Gespeicherte Zugangsdaten sind kein Verbindungsnachweis. Prüfe den Eintragsstatus.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_cloud": "Cloud-Weg prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_energy_not_configured": {
+        "title": "Verbindung und Daten prüfen · Energie",
+        "description": "Ein lokaler Energie-Problemstatus ist nicht zugeordnet. Das ist keine Bestätigung fehlerfreier Zählung. Im reinen Cloud-Betrieb wird kein lokaler Gesamtzähler ergänzt.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_energy": "Energie-Datenqualität prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_energy_unknown": {
+        "title": "Verbindung und Daten prüfen · Energie",
+        "description": "Der zugeordnete lokale Energie-Problemstatus ist derzeit nicht auswertbar. Prüfe die Quelle. Fehlende Energie und unbekannte Datenqualität werden nicht mit null oder fehlerfrei gleichgesetzt.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_energy": "Energie-Datenqualität prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_energy_reported_problem": {
+        "title": "Verbindung und Daten prüfen · Energie",
+        "description": "Der lokale Empfänger meldet ein Energieproblem. Prüfe die Energie-Erfassung direkt am ESP und sichere Diagnosen vor Eingriffen. Dieser Check korrigiert keinen Zähler und ergänzt keine fehlende Historie.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_energy": "Energie-Datenqualität prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_energy_no_problem_reported": {
+        "title": "Verbindung und Daten prüfen · Energie",
+        "description": "Der lokale Empfänger meldet aktuell kein Energieproblem. Das bestätigt weder Messgenauigkeit noch vollständige Historie oder Zählerkontinuität. Bei aktivem Cloud-Weg bleibt diese Aussage auf den lokalen Empfänger bezogen.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_energy": "Energie-Datenqualität prüfen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
+      },
+      "check_fields": {
+        "title": "Lokale Sensorabdeckung",
+        "description": "✓ auswertbar · — nicht zugeordnet · ? Zustand nicht verfügbar · ⏸ keine laufende Auswertung oder neue Berichte fehlen · ⚠ Zuordnung, Einheit oder Wert prüfen.\n\n- Status: {field_status}\n- Leistung: {field_power}\n- Strom: {field_current}\n- Stromvorgabe: {field_current_limit}\n- Gemeldete Spannung: {field_voltage}\n- Temperatur: {field_temperature}\n- Sitzungsenergie: {field_session_energy}\n- Gesamtenergie: {field_total_energy}\n- Energie-Erfassung: {field_energy_status}\n- Energieproblem: {field_energy_problem}\n- Bluetooth-Verbindung: {field_connection}\n- ESP–HA-Verbindung: {field_receiver_connection}\n- Bestätigte HA–ESP-Kommunikation: {field_receiver_confirmed}\n- Antwortalter: {field_reply_age}\n\nFehlende Quellen: {count_missing}; deaktiviert: {count_disabled}; falsche Quelle: {count_wrong_source}; ungültige Zuordnung: {count_invalid_mapping}; falsche Einheit: {count_invalid_unit}; ungültiger Wert: {count_invalid_value}.\n\nKorrigiere Zuordnungen über HAs Reparaturen oder Neu konfigurieren. Optionale nicht vorhandene Quellen dürfen leer bleiben. Sensoren bleiben unverändert; hier werden keine Messwerte oder privaten Entitätsnamen angezeigt.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "menu_options": {
+          "check_fields": "Sensorabdeckung ansehen",
+          "connection_check": "Übersicht erneut prüfen"
+        }
       }
     },
     "error": {
@@ -463,7 +776,8 @@
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "receiver_provisioned": "Origin-Netzwerkschlüssel auf dem ESP gespeichert. BLE-Empfang muss anschließend geprüft werden.",
-      "receiver_erased": "Übertragene Origin-Netzwerkschlüssel auf dem ESP entfernt."
+      "receiver_erased": "Übertragene Origin-Netzwerkschlüssel auf dem ESP entfernt.",
+      "check_entry_removed": "Der Integrationseintrag wurde entfernt. Es wurde nichts geändert."
     }
   },
   "selector": {

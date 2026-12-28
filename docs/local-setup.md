@@ -173,3 +173,10 @@ nicht durch eine Wiederverbindung repariert.
 Details zu den Beobachtungsgrenzen und zur Wiederverbindung stehen unter
 [Local availability and recovery](local-availability.md). Diese Hilfe verändert
 keine Cloud-Auswahl, Messwerte, Zählerstände oder automatischen Ladeeinstellungen.
+
+## Nach der Einrichtung
+
+Ab Alpha 13 führt **Konfigurieren → Verbindung und Daten prüfen** durch lokale
+Verbindung, Cloud-Zustand, Energiequalität und Sensorabdeckung. Erneut prüfen
+wertet vorhandene Zustände aus und startet keine Geräteabfrage. Details und
+Grenzen: [Verbindungscheck](connection-check.md).

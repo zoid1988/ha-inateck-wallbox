@@ -4,7 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 
 import probatio as p
-from homeassistant.config_entries import OptionsFlow
+from homeassistant.config_entries import OptionsFlow, UnknownEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.helpers import selector
 
@@ -24,6 +24,7 @@ from .const import (
     MODE_LOCAL,
     MODE_LOCAL_PREFERRED,
 )
+from .health_flow import ConnectionCheckSteps
 from .identity import origin_identity, same_wallbox
 from .origin_account import (
     async_cached_secret,
@@ -275,19 +276,21 @@ class OriginSteps:
         )
 
 
-class OriginOptionsFlow(OriginSteps, OptionsFlow):
+class OriginOptionsFlow(ConnectionCheckSteps, OriginSteps, OptionsFlow):
     async def async_step_init(self, user_input=None):
-        choices = ["origin_login"]
-        if self.config_entry.data.get(CONF_SOURCE_DEVICE):
+        try:
+            entry = self.config_entry
+        except UnknownEntry:
+            return self.async_abort(reason="check_entry_removed")
+        choices = ["connection_check", "origin_login"]
+        if entry.data.get(CONF_SOURCE_DEVICE):
             choices.insert(0, "data_source")
             choices.append("receiver_setup")
-            if self.config_entry.data.get(CONF_ORIGIN) or self.config_entry.data.get(
-                BINDING
-            ):
+            if entry.data.get(CONF_ORIGIN) or entry.data.get(BINDING):
                 choices.append("receiver_remove")
-        if self.config_entry.data.get(CONF_ORIGIN):
+        if entry.data.get(CONF_ORIGIN):
             choices.append("origin_remove")
-            if data_mode(self.config_entry) == MODE_LOCAL:
+            if data_mode(entry) == MODE_LOCAL:
                 choices.append("cloud_readings")
         return self.async_show_menu(step_id="init", menu_options=choices)
 

@@ -3,6 +3,7 @@
 from homeassistant.config_entries import ConfigEntryState
 
 from .const import BACKEND_ESPHOME, BACKEND_ORIGIN, CONF_BACKEND, CONF_FALLBACK
+from .health import connection_report
 from .policy import data_mode
 
 
@@ -16,7 +17,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     )
     backend = entry.data.get(CONF_BACKEND)
     summary = {
-        "schema_version": 7,
+        "schema_version": 8,
         "adapter": backend
         if backend in (BACKEND_ESPHOME, BACKEND_ORIGIN)
         else "unsupported",
@@ -25,6 +26,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "data_mode": data_mode(entry),
         "cloud_fallback": bool(entry.options.get(CONF_FALLBACK, False)),
         "read_only": True,
+        "connection_check": connection_report(hass, entry),
         "origin_account": {
             "configured": bool(entry.data.get("origin")),
             "policy": "explicit_opt_in",

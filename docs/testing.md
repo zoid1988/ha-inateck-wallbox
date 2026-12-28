@@ -58,6 +58,14 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+`tests_ha/test_connection_check.py` exercises Alpha 13's complete read-only options
+workflow with synthetic HA sources: overview/detail/recheck/back/cancel,
+no refresh/subscription/configuration change, local faults and recovery, frozen
+reply age, field identity and unit/value problems, cloud freshness and status
+reasons, energy quality, cloud-only and stopped/removed entries. It also checks
+the shared diagnostic snapshot, privacy and bilingual native page handlers.
+
+
 `tests_ha/test_local_wizard.py` exercises the complete Alpha 12 local setup:
 missing-receiver guidance and registry retry, normalized preview, unavailable
 versus zero values, energy warnings, explicit creation, editing/cancellation,
