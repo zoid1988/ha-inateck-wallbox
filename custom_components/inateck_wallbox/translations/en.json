@@ -495,7 +495,7 @@
         "step": {
           "confirm": {
             "title": "Review local source for {name}",
-            "description": "The saved ESPHome device or an assigned sensor is missing, disabled, or no longer the same source. Temporary WiFi or Bluetooth loss alone does not require changing assignments. Continue to reconfiguration to choose the correct sensors or confirm a replacement receiver if the original device was removed. Keep this integration entry to preserve entity identities and history. The notice stays until the assignment is valid. No device command is sent."
+            "description": "Review the saved local source. An ESPHome device or sensor may be missing, disabled, or replaced. After a setup failure, the entry also needs to be reloaded when the source becomes valid again. Continue to reconfiguration to confirm the existing sensors or choose the correct sources; a replacement receiver needs separate confirmation. Keep this integration entry to preserve entity identities and history. Temporary WiFi or Bluetooth loss alone does not require changing assignments. No device command is sent."
           }
         },
         "abort": {

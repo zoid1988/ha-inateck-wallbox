@@ -415,6 +415,20 @@ des Empfängertauschs: keine Wiederanlage, kein verbliebener Flow und unverände
 ESPHome-Quellen. Vorher scheiterten alle fünf Fälle, danach bestehen sie.
 Alle 307 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
+oder neue Freigabe. Die CI auf `04a38ef` bestand einschließlich macOS vollständig.
+
+**Reparatur nach lokalem Startfehler, 28.12.2026:** Die Quellenrückkehr beendete
+eine Reparatur, obwohl der Eintrag weiterhin mit `SETUP_ERROR` angehalten war.
+Für diesen lokalen Zustand führt der Dialog jetzt nach Bestätigung in die
+vorhandene Neukonfiguration. Das Speichern lädt den Eintrag auch bei unveränderter
+Zuordnung neu. Zwei echte HA-Flow-Fälle prüfen Quellenrückkehr vor beziehungsweise
+während der offenen Reparatur bis zu laufender Integration und neuen Messwerten;
+Eintragsidentität, Entitäts-IDs und eigene Namen bleiben erhalten; Energiewert
+und neue Leistungsberichte stammen wieder aus der Quelle. Ein zusätzlicher
+Fall schützt die bewusste Cloud-Wahl vor erzwungener lokaler Neukonfiguration.
+Geladene Einträge behalten den bisherigen Abschluss ohne Neukonfiguration.
+Alle 310 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
 oder neue Freigabe.
 
 Für spätere Statusänderungen je Paket nur ergänzen:

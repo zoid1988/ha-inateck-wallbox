@@ -2,10 +2,11 @@
 
 import probatio as p
 from homeassistant.components.repairs import FlowType, RepairsFlow
-from homeassistant.config_entries import SOURCE_RECONFIGURE
+from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 
-from .const import DOMAIN
+from .const import DOMAIN, MODE_CLOUD
+from .policy import data_mode
 from .source_issue import async_update_source_issue, source_issue_id
 
 
@@ -27,7 +28,14 @@ class LocalSourceRepairFlow(RepairsFlow):
             or self.issue_id != source_issue_id(entry.entry_id)
         ):
             return self.async_abort(reason="entry_missing")
-        if not async_update_source_issue(self.hass, entry):
+        source_problem = async_update_source_issue(self.hass, entry)
+        # A valid assignment does not restart an entry that failed setup.
+        # Keep the explicit reconfiguration path for that local-only problem.
+        needs_restart = (
+            entry.state is ConfigEntryState.SETUP_ERROR
+            and data_mode(entry) != MODE_CLOUD
+        )
+        if not source_problem and not needs_restart:
             return self.async_create_entry(data={})
         if user_input is None:
             return self.async_show_form(

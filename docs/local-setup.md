@@ -57,9 +57,9 @@ optionale, weiterhin gespeicherte Zuordnung kann diesen Hinweis auslösen.
 Öffne den Hinweis und bestätige den Wechsel in den vorhandenen Dialog zur
 Neukonfiguration. Wähle die passenden Sensoren; eine nicht mehr benötigte
 optionale Zuordnung kannst du dort ausdrücklich entfernen. Bei einem entfernten
-Empfänger folgt der unten beschriebene Austausch. Das bloße Öffnen oder
-Abbrechen übernimmt keine Auswahl und löscht den Hinweis nicht. Ein bereits
-geöffneter Neukonfigurationsdialog wird wiederverwendet.
+Empfänger folgt der unten beschriebene Austausch. Gespeicherte Auswahlen werden
+erst nach deiner Bestätigung geändert. Ein bereits geöffneter
+Neukonfigurationsdialog wird wiederverwendet.
 
 Der Hinweis verschwindet, sobald die gespeicherte Zuordnung wieder gültig ist,
 etwa nach dem erneuten Aktivieren einer Quelle oder erfolgreicher Neukonfiguration.
@@ -67,6 +67,13 @@ Bei einem bereits mit Einrichtungsfehler angehaltenen Eintrag prüft auch ein
 erneutes Laden oder Öffnen der Reparatur die Zuordnung. Ignorierte Hinweise
 werden durch erneute Prüfungen nicht wieder eingeblendet. Jeder Wallbox-Eintrag
 hat seinen eigenen Hinweis; das Entfernen des Eintrags entfernt auch den Hinweis.
+
+Ist der lokale Eintrag mit einem Einrichtungsfehler angehalten, führt die
+Reparatur auch bei inzwischen gültiger Quelle zur Neukonfiguration. Bestätige
+dort die vorhandenen Sensoren. Das Speichern lädt den Eintrag erneut, auch wenn
+die Zuordnung unverändert bleibt. So kann er wieder aktuelle Messwerte liefern.
+Eine bereits geladene Integration benötigt bei gültiger Quelle keine solche
+Neukonfiguration. Entitätskennungen und eigene Namen bleiben erhalten.
 
 Ein vorübergehender WLAN-/Bluetooth-Ausfall oder der Zustand „nicht verfügbar“
 allein erzeugt diesen Hinweis nicht. Dafür gibt es den lokalen Verbindungsstatus.

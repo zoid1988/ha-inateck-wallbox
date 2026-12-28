@@ -1,6 +1,7 @@
 """Structural source repairs use HA reconfiguration; no device/account calls."""
 
 import copy
+from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.components.repairs import FlowType, repairs_flow_manager
@@ -158,6 +159,65 @@ async def test_recovery_while_repair_is_open_needs_no_reconfiguration(
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
+@pytest.mark.parametrize("recovery", ["before_open", "while_open"])
+async def test_repair_restarts_failed_setup_after_sources_recover(
+    hass, source, entity_registry, recovery
+):
+    entry = await setup_entry(hass, source)
+    _, mapping = source
+    power = bridge_id(entity_registry, entry, "power")
+    energy = bridge_id(entity_registry, entry, "total_energy")
+    entity_registry.async_update_entity(power, name="Preserved repair-test power")
+    power_binding = entity_registry.async_get(power).id
+    energy_binding = entity_registry.async_get(energy).id
+    saved_data = copy.deepcopy(dict(entry.data))
+    saved_identity = (entry.unique_id, entry.title, dict(entry.options))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    entity_registry.async_update_entity(
+        mapping["power"], disabled_by=RegistryEntryDisabler.USER
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert issue(hass, entry) is not None
+    if recovery == "before_open":
+        entity_registry.async_update_entity(mapping["power"], disabled_by=None)
+        await hass.async_block_till_done()
+    result = await repair(hass, entry)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "confirm"
+    if recovery == "while_open":
+        entity_registry.async_update_entity(mapping["power"], disabled_by=None)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert dict(entry.data) == saved_data
+    result = await repairs_flow_manager(hass).async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure"
+    flow_type, flow_id = result["next_flow"]
+    assert flow_type is FlowType.CONFIG_FLOW
+    assert hass.config_entries.flow.async_get(flow_id)["step_id"] == "entities"
+    result = await hass.config_entries.flow.async_configure(flow_id, mapping)
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert issue(hass, entry) is None
+    assert dict(entry.data) == saved_data
+    assert (entry.unique_id, entry.title, dict(entry.options)) == saved_identity
+    assert bridge_id(entity_registry, entry, "power") == power
+    assert bridge_id(entity_registry, entry, "total_energy") == energy
+    assert entity_registry.async_get(power).id == power_binding
+    assert entity_registry.async_get(energy).id == energy_binding
+    assert entity_registry.async_get(power).name == "Preserved repair-test power"
+    assert float(hass.states.get(power).state) == 1500
+    assert float(hass.states.get(energy).state) == pytest.approx(1.234)
+    hass.states.async_set(mapping["power"], "2.5", {"unit_of_measurement": "kW"})
+    await hass.async_block_till_done()
+    assert float(hass.states.get(power).state) == 2500
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
 async def test_offline_states_and_unit_errors_do_not_create_structural_repairs(
     hass, source
 ):
@@ -261,6 +321,24 @@ async def test_cloud_only_mode_clears_local_repair_without_rebinding(
     assert not async_update_source_issue(hass, entry)
     assert issue(hass, entry) is None
     assert dict(entry.data) == before
+
+
+async def test_failed_setup_repair_respects_switch_to_cloud_mode(hass, monkeypatch):
+    entry = await missing_entry(hass)
+    result = await repair(hass, entry)
+    before = copy.deepcopy(dict(entry.data))
+    reload = AsyncMock(return_value=True)
+    monkeypatch.setattr(hass.config_entries, "async_reload", reload)
+    # Mode policy only: do not start an account or cloud transport.
+    hass.config_entries.async_update_entry(entry, options={"data_mode": "cloud"})
+    result = await repairs_flow_manager(hass).async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert issue(hass, entry) is None
+    assert dict(entry.data) == before
+    assert entry.options["data_mode"] == "cloud"
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    reload.assert_not_awaited()
 
 
 async def test_entry_removal_removes_bound_issue(hass):

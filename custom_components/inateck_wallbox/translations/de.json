@@ -495,7 +495,7 @@
         "step": {
           "confirm": {
             "title": "Lokale Quelle für {name} prüfen",
-            "description": "Das gespeicherte ESPHome-Gerät oder ein zugeordneter Sensor fehlt, ist deaktiviert oder gehört nicht mehr zur ursprünglichen Quelle. Ein vorübergehender WLAN- oder Bluetooth-Ausfall allein erfordert keine neue Zuordnung. Mit Weiter öffnest du die Neukonfiguration: Wähle passende Sensoren oder bestätige einen Ersatzempfänger, wenn das ursprüngliche Gerät entfernt wurde. Behalte diesen Integrationseintrag, damit Entitätskennungen und Verlauf erhalten bleiben. Der Hinweis bleibt bis zu einer gültigen Zuordnung bestehen. Dabei wird kein Gerätebefehl gesendet."
+            "description": "Prüfe die gespeicherte lokale Quelle. Ein ESPHome-Gerät oder Sensor kann fehlen, deaktiviert sein oder ersetzt worden sein. Nach einem Einrichtungsfehler muss der Eintrag auch bei wieder gültiger Quelle erneut geladen werden. Mit Weiter öffnest du die Neukonfiguration: Bestätige die vorhandenen Sensoren oder wähle passende Quellen; ein Ersatzempfänger benötigt eine eigene Bestätigung. Behalte diesen Integrationseintrag, damit Entitätskennungen und Verlauf erhalten bleiben. Ein vorübergehender WLAN- oder Bluetooth-Ausfall allein erfordert keine neue Zuordnung. Dabei wird kein Gerätebefehl gesendet."
           }
         },
         "abort": {
