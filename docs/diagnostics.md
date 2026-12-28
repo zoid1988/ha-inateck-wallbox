@@ -71,3 +71,11 @@ status/freshness, local energy-quality state, booleans and counts help separate
 assignment faults from unavailable or stale data. No measurements, names, source
 IDs, credentials or unknown status text are included. Stopped entries report
 no runtime evidence. See [the complete workflow](connection-check.md).
+
+## Retained local roles (HA schema 9)
+
+Schema 9 keeps the shared connection check and adds its fixed allowlisted
+`retained_local_fields` list. It records inactive local entity roles after
+deliberate detachment, never source IDs, counter values or credentials. Local
+energy quality is unconfigured when no local source is assigned; retained roles
+do not supply a live measurement. See [receiver lifecycle](receiver-management.md).

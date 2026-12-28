@@ -12,6 +12,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.inateck_wallbox.const import DOMAIN
 
+from .flow_helpers import edit_receiver
 from .test_integration import bridge_id, setup_entry
 
 
@@ -42,9 +43,10 @@ def replacement(hass, device_registry, entity_registry, old_mapping):
 
 
 async def start(hass, entry):
-    return await hass.config_entries.flow.async_init(
+    result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+    return await edit_receiver(hass, result)
 
 
 async def stage(hass, source, device_registry, entity_registry):
@@ -319,7 +321,7 @@ async def test_invalid_replacement_selection_has_no_saved_side_effects(
 async def test_account_data_and_options_are_preserved_without_account_request(
     hass, source, device_registry, entity_registry, monkeypatch
 ):
-    entry, _, selected, result = await stage(
+    entry, new, selected, result = await stage(
         hass, source, device_registry, entity_registry
     )
     # Keep this a storage/flow test: no source/account startup on reload.
@@ -332,6 +334,13 @@ async def test_account_data_and_options_are_preserved_without_account_request(
         options={"data_mode": "local_preferred", "cloud_fallback": False},
     )
     options = dict(entry.options)
+    # Saved account/options changed after stage opened its dialog. Reopen using
+    # the current revision; a stale dialog must no longer overwrite it.
+    hass.config_entries.flow.async_abort(result["flow_id"])
+    result = await start(hass, entry)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"source_device_id": new.id}
+    )
     result = await hass.config_entries.flow.async_configure(result["flow_id"], selected)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"confirm": True}

@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 from custom_components.inateck_wallbox.const import DOMAIN
 from custom_components.inateck_wallbox.source import mapping_errors, valid_mapping
 
+from .flow_helpers import edit_receiver
 from .test_integration import bridge_id, setup_entry
 
 
@@ -162,6 +163,7 @@ async def test_invalid_reconfigure_preserves_identity_and_existing_configuration
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+    result = await edit_receiver(hass, result)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], mapping)
     assert result["errors"] == {"power": "mapping_unit_power"}
     assert entry.data == before

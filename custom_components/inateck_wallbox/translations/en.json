@@ -82,7 +82,7 @@
       },
       "replace_source": {
         "title": "Replace ESPHome receiver",
-        "description": "The previous ESPHome receiver is no longer present in Home Assistant. Select the receiver for this wallbox. The existing wallbox entry is kept.",
+        "description": "Select a different ESPHome receiver for the same wallbox. The previous receiver may still be present in Home Assistant and is not deleted. The existing wallbox entry is kept; changes are saved only after reviewing the sensors and explicitly confirming.",
         "data": {
           "source_device_id": "New ESPHome receiver"
         }
@@ -144,6 +144,31 @@
         "data": {
           "confirm": "This receiver reads the same physical charger"
         }
+      },
+      "receiver_manage": {
+        "title": "Manage local receiver",
+        "description": "Edit sensor assignments, replace the receiver or deliberately detach the local assignment. The existing wallbox entry is retained. A receiver can now be replaced while the old ESP still exists in HA. Assignments and devices stay unchanged until the final save.",
+        "menu_options": {
+          "edit_source": "Edit sensor assignments",
+          "replace_existing_source": "Assign another receiver",
+          "detach_local": "Detach local assignment → cloud",
+          "receiver_cancel": "Cancel without changes"
+        }
+      },
+      "detach_unavailable": {
+        "title": "Local assignment is still needed",
+        "description": "No Origin account is linked. The local assignment is therefore not removed: no configured data path would remain. Cancel or return to receiver management. This dialog performs no login and transfers no credentials.",
+        "menu_options": {
+          "receiver_manage": "Back to receiver management",
+          "receiver_cancel": "Cancel without changes"
+        }
+      },
+      "detach_local": {
+        "title": "Deliberately detach local assignment",
+        "description": "After confirmation the same wallbox entry will use cloud. Its existing Origin link is used; that link does not prove working cloud access. The local assignment and its provisioning marker are removed. The ESP and its ESPHome sensors are not deleted or changed.\n\nExisting local wallbox entities retain their registry identities and names. Without a local source they are unavailable; no zeros or cloud energy values are substituted. Those identities can be reused when the same field roles are assigned later. History and long-term statistics are not repaired or merged.\n\nKeys on the ESP are NOT erased. Remove them first using the existing ESP step or firmware configuration if needed. The new cloud mode may start its existing read-only connection. No charging commands are sent.",
+        "data": {
+          "confirm": "Detach local assignment and use cloud operation"
+        }
       }
     },
     "error": {
@@ -176,7 +201,9 @@
       "mapping_unit_energy": "Select energy in Wh, kWh or another supported energy unit.",
       "mapping_unit_duration": "Select duration in s, min or another supported duration unit.",
       "replacement_confirmation_required": "Confirm the receiver replacement.",
-      "attachment_confirmation_required": "Explicitly confirm the same physical charger."
+      "attachment_confirmation_required": "Explicitly confirm the same physical charger.",
+      "choose_different_source": "Choose a different receiver. To keep the same ESP, use Edit sensor assignments.",
+      "detach_confirmation_required": "Explicitly confirm detaching the local assignment."
     },
     "abort": {
       "already_configured": "This charger or receiver is already configured.",
@@ -186,7 +213,9 @@
       "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development.",
       "origin_not_configured": "No Origin account is linked yet.",
       "reauth_successful": "Origin sign-in was renewed.",
-      "attachment_changed": "The saved wallbox configuration changed in the meantime. Nothing was applied. Restart reconfiguration using current settings."
+      "attachment_changed": "The saved wallbox configuration changed in the meantime. Nothing was applied. Restart reconfiguration using current settings.",
+      "receiver_management_cancelled": "Cancelled. The saved assignment remains unchanged.",
+      "receiver_settings_changed": "Saved settings changed in another operation. Nothing was applied. Reopen receiver management."
     },
     "progress": {
       "download_app": "Downloading and verifying Origin app data …"

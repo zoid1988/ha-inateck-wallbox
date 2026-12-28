@@ -58,13 +58,20 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+`tests_ha/test_receiver_management.py` exercises healthy receiver replacement,
+management cancellation, revised/deleted entries, confirmed detachment, unavailable
+retained values, registry/name/disabled-preference preservation, reload and
+reattachment, source removal after detachment, and stale reload callbacks. Sources
+and transports are synthetic. The saved-storage package rehearsal additionally
+runs retained-local registrations through fresh processes with
+`--retained-local`; it is not an older-alpha retained-data downgrade claim.
+
 `tests_ha/test_source_policy_flow.py` exercises Alpha 14's policy review and
 cloud-to-local attachment as complete real HA flows with synthetic transports:
 passive edit/recheck/cancel, explicit Apply/read retry, concurrent saved changes,
 unloaded/removed entries, source roundtrips preserving identity and energy,
 same-charger confirmation and source revalidation. Preview/account data is not
 logged or exported. The existing runtime fallback/recovery tests still apply.
-
 
 `tests_ha/test_connection_check.py` exercises Alpha 13's complete read-only options
 workflow with synthetic HA sources: overview/detail/recheck/back/cancel,

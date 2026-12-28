@@ -19,6 +19,8 @@ from custom_components.inateck_wallbox.diagnostics import (
 )
 from custom_components.inateck_wallbox.source import mapping_bindings, suggested_mapping
 
+from .flow_helpers import edit_receiver
+
 
 async def setup_entry(hass, source):
     device, mapping = source
@@ -244,7 +246,7 @@ async def test_diagnostics_without_runtime(hass, source, lifecycle):
         entry.runtime_data = object()
     data_before, options_before = dict(entry.data), dict(entry.options)
     report = await async_get_config_entry_diagnostics(hass, entry)
-    assert report["schema_version"] == 8
+    assert report["schema_version"] == 9
     assert report["entry_state"] == expected_state.value
     assert report["runtime_available"] is False
     assert report["adapter"] == (
@@ -440,6 +442,7 @@ async def test_reconfigure_preserves_identity_and_changes_mapping(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+    result = await edit_receiver(hass, result)
     assert result["step_id"] == "entities"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], updated)
     assert (
@@ -512,6 +515,7 @@ async def test_optional_mapping_can_be_removed_without_removing_sources(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+    result = await edit_receiver(hass, result)
     updated = {key: value for key, value in mapping.items() if key != "total_energy"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], updated)
     assert result["reason"] == "reconfigure_successful"

@@ -85,7 +85,7 @@ async def test_whole_journey_is_passive_and_matches_download(hass, source):
         assert result["step_id"] == "init"
         hass.config_entries.options.async_abort(result["flow_id"])
         diagnostic = await async_get_config_entry_diagnostics(hass, entry)
-        assert diagnostic["schema_version"] == 8
+        assert diagnostic["schema_version"] == 9
         assert diagnostic["connection_check"] == connection_report(hass, entry)
     assert (
         dict(entry.data),

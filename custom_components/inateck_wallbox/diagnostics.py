@@ -17,7 +17,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     )
     backend = entry.data.get(CONF_BACKEND)
     summary = {
-        "schema_version": 8,
+        "schema_version": 9,
         "adapter": backend
         if backend in (BACKEND_ESPHOME, BACKEND_ORIGIN)
         else "unsupported",
@@ -36,15 +36,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     if runtime is None:
         return summary
     source = runtime.source
-    quality = "not_configured"
-    if "energy_problem" in source.fields:
-        quality = "unknown"
-        if source.available("energy_problem"):
-            quality = (
-                "reported_problem"
-                if source.value("energy_problem")
-                else "no_problem_reported"
-            )
+    quality = summary["connection_check"]["energy"]
     return {
         **summary,
         "active_source": source.active_source,

@@ -81,12 +81,15 @@ def install_archive(path: Path, destination: Path) -> dict:
     }
 
 
-def check_transition(baseline: Path, candidate: Path, python: str) -> dict:
+def check_transition(
+    baseline: Path, candidate: Path, python: str, *, retained_local: bool = False
+) -> dict:
     root = Path(__file__).resolve().parents[1]
     _, old_manifest = read_archive(baseline)
     _, new_manifest = read_archive(candidate)
     report = {
         "synthetic_only": True,
+        "retained_local_check": retained_local,
         "version_change": old_manifest["version"] != new_manifest["version"],
         "phases": [],
     }
@@ -113,6 +116,7 @@ def check_transition(baseline: Path, candidate: Path, python: str) -> dict:
                 "INATECK_TRANSITION_INPUT": str(previous) if previous else "",
                 "INATECK_TRANSITION_OUTPUT": str(output),
                 "INATECK_TRANSITION_VERSION": identity["version"],
+                "INATECK_RETAINED_CHECK": "1" if retained_local else "0",
             }
             result = subprocess.run(
                 [
@@ -154,6 +158,11 @@ def main():
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--report", type=Path)
+    parser.add_argument(
+        "--retained-local",
+        action="store_true",
+        help="Also exercise retained-local entities; both archives must support this format",
+    )
     args = parser.parse_args()
     if args.baseline is None and args.candidate is None:
         root = Path(__file__).resolve().parents[1]
@@ -164,7 +173,10 @@ def main():
     elif args.baseline is None or args.candidate is None:
         parser.error("Supply both --baseline and --candidate, or neither")
     report = check_transition(
-        args.baseline.resolve(), args.candidate.resolve(), args.python
+        args.baseline.resolve(),
+        args.candidate.resolve(),
+        args.python,
+        retained_local=args.retained_local,
     )
     encoded = json.dumps(report, indent=2)
     if args.report:

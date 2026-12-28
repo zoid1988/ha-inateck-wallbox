@@ -58,6 +58,10 @@ class LocalSourceRepairFlow(RepairsFlow):
             DOMAIN,
             context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
         )
+        if result.get("step_id") == "receiver_manage":
+            result = await self.hass.config_entries.flow.async_configure(
+                result["flow_id"], {"next_step_id": "edit_source"}
+            )
         if result["type"] == FlowResultType.ABORT:
             return self.async_abort(reason="reconfigure_unavailable")
         # An abort with next_flow keeps the issue until setup confirms the repair.

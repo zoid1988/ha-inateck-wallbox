@@ -19,6 +19,7 @@ from .const import (
     CONF_ENTITY_BINDINGS,
     CONF_FALLBACK,
     CONF_MODE,
+    CONF_RETAINED_FIELDS,
     CONF_SOURCE_DEVICE,
     DOMAIN,
     FIELDS,
@@ -26,6 +27,7 @@ from .const import (
     MODE_LOCAL_PREFERRED,
 )
 from .origin_flow import OriginOptionsFlow, OriginSteps
+from .receiver_flow import ReceiverManagementSteps
 from .source import (
     LocalSource,
     is_esphome_device,
@@ -37,7 +39,9 @@ from .source import (
 from .source_policy_flow import settings_snapshot
 
 
-class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
+class WallboxConfigFlow(
+    ReceiverManagementSteps, OriginSteps, ConfigFlow, domain=DOMAIN
+):
     VERSION = 1
 
     def __init__(self) -> None:
@@ -51,6 +55,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._local_bindings: dict[str, str] = {}
         self._attach_local = False
         self._attachment_baseline = None
+        self._management_baseline = None
 
     @staticmethod
     @callback
@@ -75,13 +80,31 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         return await self.async_step_origin_login()
 
     def _abort_if_reconfigure_entry_removed(self):
-        # Another tab may remove the entry while this local form stays open.
-        if (
-            self.source == "reconfigure"
-            and self.hass.config_entries.async_get_entry(self.context["entry_id"])
-            is None
-        ):
+        if self.source != "reconfigure":
+            return
+        entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
+        if entry is None:
             raise AbortFlow("entry_missing")
+        if (
+            self._management_baseline is not None
+            and settings_snapshot(entry) != self._management_baseline
+        ):
+            raise AbortFlow("receiver_settings_changed")
+
+    def _commit_receiver_change(self, entry, data, options=None):
+        options = dict(entry.options) if options is None else options
+        runtime = (
+            getattr(entry, "runtime_data", None)
+            if entry.state is ConfigEntryState.LOADED
+            else None
+        )
+        if runtime is not None and runtime.request_reload is not None:
+            changed = dict(entry.data) != data or dict(entry.options) != options
+            result = self.async_update_and_abort(entry, data=data, options=options)
+            if not changed:
+                runtime.request_reload()
+            return result
+        return self.async_update_reload_and_abort(entry, data=data, options=options)
 
     async def async_step_local(self, user_input=None):
         self._abort_if_reconfigure_entry_removed()
@@ -373,23 +396,19 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             CONF_ENTITIES: dict(mapping),
             CONF_ENTITY_BINDINGS: mapping_bindings(self.hass, mapping),
         }
+        data.pop(CONF_RETAINED_FIELDS, None)
         if self.source == "reconfigure":
             entry = self._get_reconfigure_entry()
+            options = dict(entry.options)
             if entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN:
-                options = {
-                    **entry.options,
-                    CONF_MODE: MODE_LOCAL_PREFERRED,
-                    CONF_FALLBACK: False,
-                    CLOUD_ENABLED: False,
-                }
-                if entry.state is ConfigEntryState.LOADED and entry.update_listeners:
-                    return self.async_update_and_abort(
-                        entry, data_updates=data, options=options
-                    )
-                return self.async_update_reload_and_abort(
-                    entry, data_updates=data, options=options
+                options.update(
+                    {
+                        CONF_MODE: MODE_LOCAL_PREFERRED,
+                        CONF_FALLBACK: False,
+                        CLOUD_ENABLED: False,
+                    }
                 )
-            return self.async_update_reload_and_abort(entry, data_updates=data)
+            return self._commit_receiver_change(entry, data, options)
         return self.async_create_entry(
             title=self._name, data=data, options={CONF_MODE: self._setup_mode}
         )
@@ -415,6 +434,10 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             reason = self._source_device_error(device)
             if reason == "already_configured":
                 return self.async_abort(reason=reason)
+            if not reason and device == self._get_reconfigure_entry().data.get(
+                CONF_SOURCE_DEVICE
+            ):
+                reason = "choose_different_source"
             if reason:
                 errors["base"] = reason
             else:
@@ -485,21 +508,12 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         self._abort_if_reconfigure_entry_removed()
         entry = self._get_reconfigure_entry()
-        if CONF_SOURCE_DEVICE not in entry.data:
-            self._attach_local = True
-            if self._attachment_baseline is None:
-                self._attachment_baseline = settings_snapshot(entry)
-            self._name = entry.title
-            return await self.async_step_local(user_input)
-        self._source_device = entry.data[CONF_SOURCE_DEVICE]
         self._name = entry.title
-        if not is_esphome_device(self.hass, self._source_device):
-            if entry.data.get(CONF_BACKEND) == BACKEND_ESPHOME:
-                self._replace_source = True
-                return await self.async_step_replace_source(user_input)
-            return self.async_abort(reason="source_missing")
-        if user_input is None:
-            return self.async_show_form(
-                step_id="entities", data_schema=self._schema(entry.data[CONF_ENTITIES])
-            )
-        return await self.async_step_entities(user_input)
+        if CONF_SOURCE_DEVICE not in entry.data:
+            self._attach_local = entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN
+            if self._attach_local and self._attachment_baseline is None:
+                self._attachment_baseline = settings_snapshot(entry)
+            return await self.async_step_local(user_input)
+        if self._management_baseline is None:
+            self._management_baseline = settings_snapshot(entry)
+        return await self.async_step_receiver_manage()

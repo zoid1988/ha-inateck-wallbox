@@ -13,7 +13,7 @@ compatibility check, not a sandbox for unknown code.
 ```sh
 python tools/check_ha_upgrade.py \
   --baseline previous-release.zip \
-  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.14.zip \
+  --candidate dist/inateck-wallbox-ha-0.1.0-alpha.15.zip \
   --report rehearsal.json
 ```
 
@@ -85,3 +85,17 @@ so preserved energy numbers do not validate metering accuracy or NVS writes.
 Recorder/statistics database contents are not loaded or migrated by this test.
 Keep the documented full HA backup and component rollback procedure for real
 updates. Success does not resolve an ESP or BLE hardware fault.
+
+## Retained local roles from Alpha 15
+
+`python tools/check_ha_upgrade.py --retained-local --report retained.json` uses
+the current built archive for all three processes and adds retained-local storage
+to the existing scenarios. It verifies registry IDs/custom names and refuses
+cached restored readings without a local source. Both selected archives must
+support retained roles if this flag is used with explicit versions. CI includes
+this check in its regular archive rehearsal.
+
+The separate Alpha 14→15→14 check without this flag covers common older-format
+entries, not detachment followed by downgrade. Before downgrading a detached
+entry to an alpha older than 15, restore a pre-detachment HA backup: older code
+can prune inactive registrations it does not recognize.

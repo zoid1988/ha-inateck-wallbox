@@ -35,6 +35,7 @@ from .source import (
     is_esphome_device,
     mapping_bindings,
     resolve_mapping,
+    source_configuration,
 )
 from .source_issue import async_update_source_issue
 
@@ -49,6 +50,7 @@ class WallboxRuntime:
     cloud: CloudSource | None = None
     control: LocalControls | None = None
     unsubscribe: Callable[[], None] | None = None
+    request_reload: Callable[[], None] | None = None
 
 
 type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
@@ -124,6 +126,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     source = SelectedSource(hass, entry, local, cloud)
     control = LocalControls(hass, entry) if device_id else None
     runtime = WallboxRuntime(source, device_id, cloud, control)
+    initial_source_config = source_configuration(entry)
     entry.runtime_data = runtime
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
@@ -152,7 +155,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, CONF_ENTITIES: current}
         )
-        hass.config_entries.async_schedule_reload(entry.entry_id)
 
     # Registry IDs also resolve a rename made while this listener was unloaded.
     # Filter by stable identity, so rapid repeated renames cannot be missed.
@@ -167,14 +169,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
             and getattr(entry, "runtime_data", None) is runtime
         )
 
+    @callback
+    def request_reload():
+        if runtime_is_current():
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    runtime.request_reload = request_reload
+
     async def updated(hass, entry):
         # A queued or suspended update can outlive unload/reload of this entry.
         if not runtime_is_current():
             return
-        if entry.data.get(CONF_BACKEND) != backend:
-            # A confirmed cloud-to-local attachment changes the adapter topology.
-            # HA expects the registered listener to own this reload.
-            hass.config_entries.async_schedule_reload(entry.entry_id)
+        if source_configuration(entry) != initial_source_config:
+            # Source/device/field changes replace the adapter; policy/account
+            # changes only refresh its existing source selection.
+            request_reload()
             return
         async_update_source_issue(hass, entry)
         await runtime.source.async_refresh()

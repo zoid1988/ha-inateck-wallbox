@@ -1,7 +1,7 @@
 # Verbindlicher Entwicklungsplan
 
 Stand: 28. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
-`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 14.
+`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 15.
 Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
 
@@ -70,6 +70,7 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | L1 | P1, vorgezogen | Geführte lokale Einrichtung mit geprüfter Messwertvorschau | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | L2 | P1, vorgezogen | Betrieb und Selbstdiagnose im bestehenden HA-Ablauf | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | L3 | P1, vorgezogen | Quellenwechsel mit Vorschau und bestätigter Cloud→lokal-Zuordnung | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
+| L4 | P1, vorgezogen | Vollständiger Empfänger-Lebenszyklus mit erhaltener Historienzuordnung | Synthetische HA-/Speicherprüfung; keine Hardware | Ein zusammenhängendes Softwarepaket |
 | A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
 | B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
 | B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
@@ -243,6 +244,34 @@ Zählertransfer, kein neuer Cloud-Erstzugang, keine Ladesteuerungsfreigabe. Die
 bestehenden Frische-/Fallbackregeln bleiben unverändert. Dieses Paket ersetzt
 keine reale Datenquellenabnahme. [Umfang](release-notes-alpha14.md),
 [Bedienung](source-switching.md).
+
+### L4 — Vollständiger Empfänger-Lebenszyklus
+
+**Ziel:** Im vorhandenen HA-Eintrag lokale Quellen bearbeiten, einen weiterhin
+vorhandenen ESP ersetzen, lokale Zuordnung bewusst lösen und später wieder
+anbinden können. Historienzuordnung und Nutzerpräferenzen bleiben nachvollziehbar.
+
+**Lieferumfang Alpha 15:** Managementmenü, Ersetzen ohne vorheriges Löschen des
+alten ESP, bestätigtes Lösen nur mit Kontoverknüpfung, inaktive lokale Rollen mit
+stabilen Registrierungen/Namen/Deaktivierungspräferenzen, Wiedereinbindung über
+den bestehenden bestätigten Ablauf, Schutz vor parallelen Revisionen. Einheitlicher
+laufzeitgebundener Reload bei Topologieänderung und unveränderter Neukonfiguration;
+HA Repairs öffnet direkt die passende Bearbeitung. Diagnose-Schema 9 enthält nur
+feste erhaltene Feldrollen. Die vorhandene Paketprobe prüft deren Speicherung
+zusätzlich über getrennte Prozesse; CI verwendet diese Variante.
+
+**Abnahme:** Ganze synthetische HA-Zyklen vom vorhandenen Empfänger über Ersatz,
+Cloud-Umstellung, Reload und Rückkehr. Keine Löschung von ESPHome-Quellen, keine
+Null- oder Cloud-Ersatzenergie für inaktive lokale Rollen, eigene Namen/UUIDs und
+Deaktivierung bleiben erhalten. Konflikte und alte Callbacks dürfen neue Laufzeiten
+nicht ändern. Paket-/GUI-Prüfung, aktuelle Anleitungen und ein gemeinsamer Commit.
+
+**Grenze:** Kein Schlüssel-Löschen auf dem ESP, kein Firmware- oder Zählertransfer,
+keine physische Identifizierung, keine Ladesteuerungsfreigabe. Erhaltene Rollen
+benötigen Alpha 15; vor Downgrade auf ältere Alphas ist eine Sicherung vor dem
+Lösen wiederherzustellen. Die separate ältere Paketprobe deckt gemeinsame
+Alt-Konfigurationen ab, nicht den neuen Retentionszustand auf altem Code.
+[Umfang](release-notes-alpha15.md), [Bedienung](receiver-management.md).
 
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
@@ -471,6 +500,7 @@ Entwicklungszeit einplanen.
 | L1 | Softwareabnahme Alpha 12 bestanden: vollständiger lokaler Assistent, Vorschau und Korrekturwege; HA-Tests, deutsche GUI-Probe und Alpha-11/12-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L2 | Softwareabnahme Alpha 13 bestanden: Diagnoseablauf, Sensorabdeckung und gemeinsamer Snapshot; 372 HA-Tests jeweils .0/.3, deutsche GUI-/HTTP-Probe und Alpha-12/13-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L3 | Softwareabnahme Alpha 14 bestanden: Quellenpolitik-Vorschau, explizites Übernehmen und bestätigte lokale Anbindung; 399 HA-Tests jeweils .0/.3, deutsche GUI, nativer Listener-Reload und Alpha-13/14-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
+| L4 | Softwareabnahme Alpha 15 bestanden: vollständiger Empfängerzyklus, 427 HA-Tests jeweils .0/.3, deutsche GUI, gespeicherte Rollen über frische Prozesse und Alpha-14/15-Altformatprobe; 1.234 Python-/C++-Tests bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -484,7 +514,8 @@ B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
 L1 schließt den lokalen Einrichtungsablauf ab; L2 ergänzt auf Nutzerwunsch den
 Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. L3 ergänzt den bewussten Quellenwechsel auf weiteren Nutzerauftrag. Die
 Softwarepakete bleiben unabhängig von der Gerätepause: [Alpha 12](release-notes-alpha12.md),
-[Alpha 13](release-notes-alpha13.md), [Alpha 14](release-notes-alpha14.md). Danach gilt der nächste fehlende reale
+[Alpha 13](release-notes-alpha13.md), [Alpha 14](release-notes-alpha14.md). L4 ergänzt auf den abschließenden Nutzerauftrag
+den vollständigen Empfänger-Lebenszyklus: [Alpha 15](release-notes-alpha15.md). Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.

@@ -82,7 +82,7 @@
       },
       "replace_source": {
         "title": "ESPHome-Empfänger ersetzen",
-        "description": "Der bisherige ESPHome-Empfänger ist nicht mehr in Home Assistant vorhanden. Wähle den Empfänger für diese Wallbox aus. Der vorhandene Wallbox-Eintrag bleibt bestehen.",
+        "description": "Wähle einen anderen ESPHome-Empfänger für dieselbe Wallbox. Der bisherige Empfänger darf noch in Home Assistant vorhanden sein und wird nicht gelöscht. Der vorhandene Wallbox-Eintrag bleibt bestehen; gespeichert wird erst nach Prüfung der Sensoren und ausdrücklicher Bestätigung.",
         "data": {
           "source_device_id": "Neuer ESPHome-Empfänger"
         }
@@ -144,6 +144,31 @@
         "data": {
           "confirm": "Dieser Empfänger liest dieselbe physische Wallbox aus"
         }
+      },
+      "receiver_manage": {
+        "title": "Lokalen Empfänger verwalten",
+        "description": "Bearbeite die Sensorzuordnung, ersetze den Empfänger oder löse die lokale Zuordnung bewusst. Der vorhandene Wallbox-Eintrag bleibt bestehen. Ein Empfängertausch ist jetzt auch möglich, solange der alte ESP noch in HA vorhanden ist. Bis zum abschließenden Speichern werden weder Zuordnung noch Geräte verändert.",
+        "menu_options": {
+          "edit_source": "Sensorzuordnung bearbeiten",
+          "replace_existing_source": "Anderen Empfänger zuordnen",
+          "detach_local": "Lokale Zuordnung lösen → Cloud",
+          "receiver_cancel": "Abbrechen ohne Änderung"
+        }
+      },
+      "detach_unavailable": {
+        "title": "Lokale Zuordnung wird noch benötigt",
+        "description": "Es ist kein Origin-Konto verknüpft. Die lokale Zuordnung wird daher nicht entfernt: Es gäbe sonst keinen eingerichteten Datenweg. Du kannst abbrechen oder zur Empfängerverwaltung zurückkehren. Dieser Dialog meldet sich nicht an und überträgt keine Zugangsdaten.",
+        "menu_options": {
+          "receiver_manage": "Zur Empfängerverwaltung",
+          "receiver_cancel": "Abbrechen ohne Änderung"
+        }
+      },
+      "detach_local": {
+        "title": "Lokale Zuordnung bewusst lösen",
+        "description": "Nach Bestätigung wird derselbe Wallbox-Eintrag auf Cloud umgestellt. Die bestehende Origin-Verknüpfung wird verwendet; sie bestätigt keinen funktionierenden Cloud-Zugang. Lokale Zuordnung und ihr Provisionierungsvermerk werden entfernt. Der ESP und seine ESPHome-Sensoren werden nicht gelöscht oder verändert.\n\nBisherige lokale Wallbox-Anzeigen bleiben mit ihren Registrierungen und Namen erhalten. Ohne lokale Quelle sind sie nicht verfügbar; es werden keine Nullwerte oder Cloud-Energiewerte eingesetzt. Bei späterer Wiederzuordnung derselben Feldrollen können diese Identitäten weiterverwendet werden. Historie und Langzeitstatistik werden nicht korrigiert oder zusammengeführt.\n\nSchlüssel auf dem ESP werden dabei NICHT gelöscht. Entferne sie bei Bedarf vorher über den vorhandenen ESP-Schritt oder die Firmware-Konfiguration. Der neue Cloud-Betrieb kann seine vorhandene lesende Verbindung starten. Es werden keine Ladebefehle gesendet.",
+        "data": {
+          "confirm": "Lokale Zuordnung lösen und Cloud-Betrieb verwenden"
+        }
       }
     },
     "error": {
@@ -176,7 +201,9 @@
       "mapping_unit_energy": "Hier wird ein Energiewert in Wh, kWh oder einer anderen unterstützten Energieeinheit benötigt.",
       "mapping_unit_duration": "Hier wird ein Zeitwert in s, min oder einer anderen unterstützten Zeiteinheit benötigt.",
       "replacement_confirmation_required": "Bitte den Empfängerwechsel bestätigen.",
-      "attachment_confirmation_required": "Bitte ausdrücklich dieselbe physische Wallbox bestätigen."
+      "attachment_confirmation_required": "Bitte ausdrücklich dieselbe physische Wallbox bestätigen.",
+      "choose_different_source": "Wähle einen anderen Empfänger. Für denselben ESP verwende Sensorzuordnung bearbeiten.",
+      "detach_confirmation_required": "Bitte das Lösen der lokalen Zuordnung ausdrücklich bestätigen."
     },
     "abort": {
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
@@ -186,7 +213,9 @@
       "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",
       "origin_not_configured": "Es ist noch kein Origin-Konto verknüpft.",
       "reauth_successful": "Die Origin-Anmeldung wurde erneuert.",
-      "attachment_changed": "Die gespeicherte Wallbox-Konfiguration wurde inzwischen geändert. Es wurde nichts übernommen. Starte die Neukonfiguration mit dem aktuellen Stand erneut."
+      "attachment_changed": "Die gespeicherte Wallbox-Konfiguration wurde inzwischen geändert. Es wurde nichts übernommen. Starte die Neukonfiguration mit dem aktuellen Stand erneut.",
+      "receiver_management_cancelled": "Abgebrochen. Die gespeicherte Zuordnung bleibt unverändert.",
+      "receiver_settings_changed": "Die gespeicherten Einstellungen wurden in einem anderen Vorgang geändert. Es wurde nichts übernommen. Öffne die Empfängerverwaltung erneut."
     },
     "progress": {
       "download_app": "Origin-Appdaten werden geladen und geprüft …"

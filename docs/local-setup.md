@@ -100,11 +100,11 @@ bei **Lokal bevorzugt** bleibt eine beschädigte lokale Zuordnung auch mit
 Cloud-Fallback relevant. Die Reparatur sendet keine Ladebefehle und installiert
 keine Firmware.
 
-## Entfernten ESPHome-Empfänger ersetzen
+## ESPHome-Empfänger verwalten oder ersetzen
 
-Ist der alte ESPHome-Empfänger aus Home Assistant entfernt worden, kannst du
-den **vorhandenen Wallbox-Eintrag → Neukonfigurieren** öffnen. Wähle dort den
-neuen, bereits in ESPHome eingerichteten Empfänger aus, ordne seine Sensoren zu
+Öffne **vorhandener Wallbox-Eintrag → Neukonfigurieren → Anderen Empfänger
+zuordnen**. Ab Alpha 15 darf der alte ESP dabei weiterhin in HA vorhanden sein.
+Wähle den neuen, bereits in ESPHome eingerichteten Empfänger aus, ordne seine Sensoren zu
 und bestätige ausdrücklich, dass sie zu **derselben physischen Wallbox** gehören.
 Die Bestätigung zeigt ab Alpha.12 die gemeldeten Werte des Ersatzempfängers.
 Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
@@ -140,8 +140,8 @@ Energie und korrigiert keine Langzeitstatistik. Prüfe deshalb insbesondere den
 Gesamtenergiezähler vor der Bestätigung. Für einen prüfbaren alten Zählerstand
 gibt es separat den [Offline-Migrationskandidaten](energy-checkpoint-migration.md).
 
-Dieser Ablauf betrifft lokale Einträge mit entferntem Empfänger. Er installiert
-keine Firmware und überträgt keine Wallbox-Zugangsdaten. Die Prüfung derselben
+Der Austausch betrifft lokale Einträge mit vorhandenem oder entferntem Empfänger.
+Er installiert keine Firmware und überträgt keine Wallbox-Zugangsdaten. Die Prüfung derselben
 physischen Wallbox erfolgt durch deine Bestätigung, nicht durch automatische
 Erkennung. Ein anderer Lader sollte als eigener Wallbox-Eintrag eingerichtet werden.
 
@@ -190,3 +190,12 @@ Speichern möglich. Danach gilt lokal bevorzugt, ohne Cloud-Fallback und ohne
 separate Cloud-Diagnose. Eintrag, Kontoverknüpfung und bestehende Entitätsidentitäten
 bleiben erhalten; Energie wird nicht zwischen Quellen übertragen.
 [Quellenwechsel und Grenzen](source-switching.md).
+
+## Lokale Zuordnung lösen und später wieder verwenden
+
+Ab Alpha 15 bietet die Empfängerverwaltung einen ausdrücklich bestätigten Wechsel
+auf die vorhandene Cloud-Verknüpfung. Lokale Wallbox-Anzeigen bleiben mit ihren
+Registrierungen und Namen erhalten, sind ohne Quelle aber nicht verfügbar. ESP
+und Quellsensoren werden nicht gelöscht; auf dem ESP verbleibende Schlüssel werden
+nicht entfernt. Details, spätere Wiederanbindung und wichtige Grenzen bei einem
+Downgrade: [Empfänger-Lebenszyklus](receiver-management.md).

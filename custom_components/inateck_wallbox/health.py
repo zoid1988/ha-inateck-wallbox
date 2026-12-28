@@ -15,7 +15,7 @@ from .const import (
     LOCAL_STATUSES,
 )
 from .policy import data_mode
-from .source import CONVERTERS, is_esphome_device
+from .source import CONVERTERS, is_esphome_device, retained_local_fields
 
 FIELD_STATES = (
     "unassigned",
@@ -160,6 +160,7 @@ def connection_report(hass, entry):
             "fresh": fresh,
         },
         "energy": energy,
+        "retained_local_fields": list(retained_local_fields(entry)),
         "required_available": sum(
             fields[field.key] == "available" for field in FIELDS if field.required
         ),

@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import datetime
@@ -22,7 +23,17 @@ from homeassistant.util.unit_conversion import (
     TemperatureConverter,
 )
 
-from .const import FIELDS, FIELDS_BY_KEY, LOCAL_MAX_REPLY_AGE_SECONDS, SourceField
+from .const import (
+    CONF_BACKEND,
+    CONF_ENTITIES,
+    CONF_ENTITY_BINDINGS,
+    CONF_RETAINED_FIELDS,
+    CONF_SOURCE_DEVICE,
+    FIELDS,
+    FIELDS_BY_KEY,
+    LOCAL_MAX_REPLY_AGE_SECONDS,
+    SourceField,
+)
 
 UNAVAILABLE = {STATE_UNKNOWN, STATE_UNAVAILABLE}
 CONVERTERS = {
@@ -33,6 +44,30 @@ CONVERTERS = {
     "kWh": EnergyConverter,
     "s": DurationConverter,
 }
+
+
+def retained_local_fields(entry) -> tuple[str, ...]:
+    """Fixed unavailable entity roles retained after deliberate local detachment."""
+    saved = entry.data.get(CONF_RETAINED_FIELDS, [])
+    if not isinstance(saved, list):
+        return ()
+    return tuple(key for key in (*FIELDS_BY_KEY, "local_status") if key in saved)
+
+
+def source_configuration(entry):
+    """In-memory topology comparison; account/session changes are independent."""
+    return deepcopy(
+        tuple(
+            entry.data.get(key)
+            for key in (
+                CONF_BACKEND,
+                CONF_SOURCE_DEVICE,
+                CONF_ENTITIES,
+                CONF_ENTITY_BINDINGS,
+                CONF_RETAINED_FIELDS,
+            )
+        )
+    )
 
 
 def is_esphome_device(hass: HomeAssistant, device_id: str) -> bool:

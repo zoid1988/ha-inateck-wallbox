@@ -16,6 +16,7 @@ from .const import (
     MODE_LOCAL,
     MODE_LOCAL_PREFERRED,
 )
+from .source import retained_local_fields
 
 MEASUREMENT_KEYS = (
     "status",
@@ -69,10 +70,15 @@ class SelectedSource:
 
     @property
     def fields(self):
-        return (
-            *(self.local.fields if self.local else MEASUREMENT_KEYS),
-            *(("local_status",) if self.local else ()),
-            "active_source",
+        return tuple(
+            dict.fromkeys(
+                (
+                    *(self.local.fields if self.local else MEASUREMENT_KEYS),
+                    *(retained_local_fields(self.entry) if self.local is None else ()),
+                    *(("local_status",) if self.local else ()),
+                    "active_source",
+                )
+            )
         )
 
     def _local_usable(self):
@@ -108,7 +114,9 @@ class SelectedSource:
         return None
 
     def available(self, key):
-        if key in ("active_source", "local_status"):
+        if key == "local_status":
+            return self.local is not None
+        if key == "active_source":
             return True
         source = self._route(key)
         return bool(source and key in source.fields and source.available(key))

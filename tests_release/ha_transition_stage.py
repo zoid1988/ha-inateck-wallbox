@@ -197,7 +197,105 @@ async def cloud_transition(hass, storage, saved, scenario):
         )
 
 
-@pytest.mark.parametrize("scenario", ["local", "cloud", "local_control"], indirect=True)
+async def retained_transition(hass, storage, saved, scenario):
+    from custom_components.inateck_wallbox import cloud
+    from custom_components.inateck_wallbox.const import CONF_RETAINED_FIELDS
+
+    if saved:
+        await hass.config_entries.async_initialize()
+    await registries(hass)
+    registry = er.async_get(hass)
+    retained = [
+        "session_energy",
+        "total_energy",
+        "connection",
+        "energy_problem",
+        "local_status",
+    ]
+    if saved:
+        entry = hass.config_entries.async_get_entry(saved["entry_id"])
+    else:
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="Synthetic retained-local transition",
+            unique_id="synthetic-retained-transition",
+            data={
+                "backend": "origin",
+                "origin": {"token": "synthetic-transition-session"},
+                CONF_RETAINED_FIELDS: retained,
+            },
+            options={
+                "data_mode": "cloud",
+                "cloud_fallback": False,
+                "cloud_readings": False,
+            },
+        )
+        entry.add_to_hass(hass)
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Synthetic retained-local device",
+        )
+        for key in retained:
+            retained_entity = registry.async_get_or_create(
+                "binary_sensor"
+                if key in ("connection", "energy_problem")
+                else "sensor",
+                DOMAIN,
+                entry.entry_id + "_" + key,
+                object_id_base="synthetic_retained_" + key,
+                device_id=device.id,
+                config_entry=entry,
+            )
+            registry.async_update_entity(
+                retained_entity.entity_id, name="Retained custom " + key
+            )
+    # A cached number is not a new local measurement after an actual process restart.
+    for key, value in derived(registry, entry).items():
+        if key in retained:
+            hass.states.async_set(value["entity_id"], "999", {"restored": True})
+    with (
+        patch.object(cloud, "async_cached_secret", AsyncMock(return_value=None)),
+        patch.object(cloud, "make_origin_client") as account,
+        patch.object(cloud, "mqtt_client") as broker,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        fields = derived(registry, entry)
+        expected = saved["expected"] if saved else fields
+        assert fields == expected
+        assert entry.runtime_data.source.local is None
+        assert entry.data[CONF_RETAINED_FIELDS] == retained
+        for key in retained:
+            assert hass.states.get(fields[key]["entity_id"]).state == "unavailable"
+            assert fields[key]["name"] == "Retained custom " + key
+        account.assert_not_called()
+        broker.assert_not_called()
+        await save_snapshot(
+            hass,
+            registry,
+            storage,
+            entry,
+            {},
+            expected,
+            {
+                "retained_registry_identity_preserved": True,
+                "customization_preserved": True,
+                "cached_local_values_unavailable": True,
+                "no_local_source": True,
+                "account_not_requested": True,
+                "no_control_advertised": entry.runtime_data.control is None,
+            },
+            scenario,
+        )
+
+
+SCENARIOS = ["local", "cloud", "local_control"]
+if os.environ.get("INATECK_RETAINED_CHECK") == "1":
+    SCENARIOS.append("retained_local")
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, indirect=True)
 async def test_saved_installation_survives_package_transition(
     hass, hass_storage, saved, scenario
 ):
@@ -208,6 +306,9 @@ async def test_saved_installation_survives_package_transition(
     manifest = json.loads(manifest_path.read_text())
     assert manifest["version"] == os.environ["INATECK_TRANSITION_VERSION"]
     assert Path(component.__file__).resolve().is_relative_to(Path.cwd())
+    if scenario == "retained_local":
+        await retained_transition(hass, hass_storage, saved, scenario)
+        return
     if scenario == "cloud":
         await cloud_transition(hass, hass_storage, saved, scenario)
         return

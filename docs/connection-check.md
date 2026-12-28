@@ -54,7 +54,7 @@ not inferred from a leftover runtime object. Removing the entry while the check
 is open ends the flow without recreating or changing it.
 
 HA's standard **Download diagnostics** includes the same fixed observation model
-as `connection_check` in diagnostic **schema 8**. Existing fields remain; the new
+as `connection_check` in diagnostic **schema 9**. Existing fields remain; the new
 section contains only fixed field/reason codes, booleans and counts. It contains
 no private names, source IDs, readings, account responses, raw frames or secrets.
 Unknown cloud status text is reduced to `unknown`. A reduced report still reveals
@@ -65,3 +65,7 @@ telemetry prevents independent freshness confirmation; a readable problem signal
 is not a calibration or counter-continuity certificate. Fresh Origin onboarding,
 public receiver provisioning/BLE, hardware stability and charging acceptance
 remain governed by the [development plan](entwicklungsplan.md).
+
+Alpha 15 also includes a fixed `retained_local_fields` list. These are inactive
+local entity roles retained after deliberate detachment, not live local source
+assignments or connectivity evidence. See [receiver management](receiver-management.md).
