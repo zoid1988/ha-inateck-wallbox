@@ -127,6 +127,23 @@
           "local": "Choose another receiver",
           "local_review": "Check readings again"
         }
+      },
+      "attachment_review": {
+        "title": "Attach local receiver to cloud entry",
+        "description": "This local receiver will be attached to the existing cloud wallbox entry. Check that its sensors describe the same physical charger. Account link, entry and existing entity identities are preserved. After explicit confirmation, local is preferred; cloud fallback and the separate cloud observer are off. The local energy counter is displayed at its actually reported value; cloud energy or missing history is not imported.\n\n- Power: {power}\n- Current: {current}\n- Current limit: {current_limit}\n- Reported voltage: {voltage}\n- Temperature: {temperature}\n- Session energy: {session_energy}\n- Total energy: {total_energy}\n- Reply age: {reply_age}\n\nAvailable sources: {available_count} of {mapped_count}. A dash is not zero. The preview only reads existing HA states; without freshness diagnostics, current data cannot be independently confirmed. Assignments and source mode remain unchanged until final confirmation.",
+        "menu_options": {
+          "confirm_local_attachment": "Confirm assignment …",
+          "entities": "Edit sensor assignments",
+          "local": "Choose another receiver",
+          "attachment_review": "Recheck readings"
+        }
+      },
+      "confirm_local_attachment": {
+        "title": "Confirm the same charger",
+        "description": "This local receiver will be attached to the existing cloud wallbox entry. Check that its sensors describe the same physical charger. Account link, entry and existing entity identities are preserved. After explicit confirmation, local is preferred; cloud fallback and the separate cloud observer are off. The local energy counter is displayed at its actually reported value; cloud energy or missing history is not imported.\n\nYou confirm this identity; it is not automatically inferred from measurements or radio reception. Closing without confirmation preserves the cloud configuration.",
+        "data": {
+          "confirm": "This receiver reads the same physical charger"
+        }
       }
     },
     "error": {
@@ -158,7 +175,8 @@
       "mapping_unit_temperature": "Select temperature in °C, °F or K.",
       "mapping_unit_energy": "Select energy in Wh, kWh or another supported energy unit.",
       "mapping_unit_duration": "Select duration in s, min or another supported duration unit.",
-      "replacement_confirmation_required": "Confirm the receiver replacement."
+      "replacement_confirmation_required": "Confirm the receiver replacement.",
+      "attachment_confirmation_required": "Explicitly confirm the same physical charger."
     },
     "abort": {
       "already_configured": "This charger or receiver is already configured.",
@@ -167,7 +185,8 @@
       "reconfigure_successful": "The source mapping was updated.",
       "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development.",
       "origin_not_configured": "No Origin account is linked yet.",
-      "reauth_successful": "Origin sign-in was renewed."
+      "reauth_successful": "Origin sign-in was renewed.",
+      "attachment_changed": "The saved wallbox configuration changed in the meantime. Nothing was applied. Restart reconfiguration using current settings."
     },
     "progress": {
       "download_app": "Downloading and verifying Origin app data …"
@@ -403,7 +422,7 @@
       },
       "data_source": {
         "title": "Data source",
-        "description": "Local preferred closes cloud while local readings are available. Optional fallback starts after 30 seconds of local unavailability and closes after 10 seconds of stable recovery. Selection follows ESPHome availability, not the age of unchanged values. Energy counters are not mixed between sources. Link Origin before selecting cloud or fallback.",
+        "description": "Choose the desired mode and explicitly allow cloud fallback if needed. A review follows; this selection saves nothing yet. Existing availability and freshness rules govern actual source switching. Energy counters are not mixed between sources. Cloud or fallback requires an Origin link.",
         "data": {
           "data_mode": "Mode",
           "cloud_fallback": "Allow cloud fallback during local loss"
@@ -737,6 +756,56 @@
           "check_fields": "View sensor coverage",
           "connection_check": "Recheck overview"
         }
+      },
+      "source_review_local": {
+        "title": "Review source change",
+        "description": "Planned: local primary readings. Cloud fallback is off; the optional cloud observer is currently off too.\n\nCurrently readable required local values: {required_available} of 2; optional values: {optional_available} of {optional_assigned} assigned. These are observations before applying, not a prediction of future reception.\n\nUntil Apply, nothing is saved and no login or read retry is triggered. Applying can change the existing read-only connection policy; applying the same unchanged setting performs the existing deliberate read retry. A stopped entry is not started automatically. No charging commands are sent. A stored Origin link is not proof of working cloud access.",
+        "menu_options": {
+          "apply_source_policy": "Apply",
+          "data_source": "Edit selection",
+          "source_policy_review": "Recheck preview",
+          "cancel_source_policy": "Cancel without changes"
+        }
+      },
+      "source_review_local_observer": {
+        "title": "Review source change",
+        "description": "Planned: local primary readings without cloud fallback. The already enabled optional cloud observer stays enabled. This selection therefore does not close every cloud connection.\n\nCurrently readable required local values: {required_available} of 2; optional values: {optional_available} of {optional_assigned} assigned. These are observations before applying, not a prediction of future reception.\n\nUntil Apply, nothing is saved and no login or read retry is triggered. Applying can change the existing read-only connection policy; applying the same unchanged setting performs the existing deliberate read retry. A stopped entry is not started automatically. No charging commands are sent. A stored Origin link is not proof of working cloud access.",
+        "menu_options": {
+          "apply_source_policy": "Apply",
+          "data_source": "Edit selection",
+          "source_policy_review": "Recheck preview",
+          "cancel_source_policy": "Cancel without changes"
+        }
+      },
+      "source_review_preferred": {
+        "title": "Review source change",
+        "description": "Planned: local preferred without cloud fallback. The optional cloud observer will be disabled. If usable local readings are missing, primary readings remain unavailable; cloud is not enabled automatically.\n\nCurrently readable required local values: {required_available} of 2; optional values: {optional_available} of {optional_assigned} assigned. These are observations before applying, not a prediction of future reception.\n\nUntil Apply, nothing is saved and no login or read retry is triggered. Applying can change the existing read-only connection policy; applying the same unchanged setting performs the existing deliberate read retry. A stopped entry is not started automatically. No charging commands are sent. A stored Origin link is not proof of working cloud access.",
+        "menu_options": {
+          "apply_source_policy": "Apply",
+          "data_source": "Edit selection",
+          "source_policy_review": "Recheck preview",
+          "cancel_source_policy": "Cancel without changes"
+        }
+      },
+      "source_review_fallback": {
+        "title": "Review source change",
+        "description": "Planned: local preferred with explicitly permitted cloud fallback. After 30 seconds without usable required local readings, the existing cloud observer may start. It closes after 10 seconds of stable local recovery. The separate optional cloud observer will be disabled.\n\nCurrently readable required local values: {required_available} of 2; optional values: {optional_available} of {optional_assigned} assigned. These are observations before applying, not a prediction of future reception.\n\nUntil Apply, nothing is saved and no login or read retry is triggered. Applying can change the existing read-only connection policy; applying the same unchanged setting performs the existing deliberate read retry. A stopped entry is not started automatically. No charging commands are sent. A stored Origin link is not proof of working cloud access.",
+        "menu_options": {
+          "apply_source_policy": "Apply",
+          "data_source": "Edit selection",
+          "source_policy_review": "Recheck preview",
+          "cancel_source_policy": "Cancel without changes"
+        }
+      },
+      "source_review_cloud": {
+        "title": "Review source change",
+        "description": "Planned: primary readings from Origin cloud using the existing account link. Local assignments and local energy history stay saved; raw cloud energy does not replace a local total counter. The existing local setup is not removed.\n\nCurrently readable required local values: {required_available} of 2; optional values: {optional_available} of {optional_assigned} assigned. These are observations before applying, not a prediction of future reception.\n\nUntil Apply, nothing is saved and no login or read retry is triggered. Applying can change the existing read-only connection policy; applying the same unchanged setting performs the existing deliberate read retry. A stopped entry is not started automatically. No charging commands are sent. A stored Origin link is not proof of working cloud access.",
+        "menu_options": {
+          "apply_source_policy": "Apply",
+          "data_source": "Edit selection",
+          "source_policy_review": "Recheck preview",
+          "cancel_source_policy": "Cancel without changes"
+        }
       }
     },
     "error": {
@@ -777,7 +846,9 @@
       "source_missing": "The configured ESPHome device was not found.",
       "receiver_provisioned": "Origin network keys stored on the ESP. BLE reception still needs verification.",
       "receiver_erased": "Transferred Origin network keys erased on the ESP.",
-      "check_entry_removed": "The integration entry was removed. Nothing was changed."
+      "check_entry_removed": "The integration entry was removed. Nothing was changed.",
+      "source_settings_changed": "Saved settings changed in another operation. Your preview was not applied. Reopen the dialog and review current settings.",
+      "source_policy_cancelled": "Cancelled. Saved settings remain unchanged."
     }
   },
   "selector": {

@@ -328,6 +328,13 @@ async def test_cloud_only_can_attach_local_receiver_without_new_wallbox_entry(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], source[1]
     )
+    assert result["step_id"] == "attachment_review"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "confirm_local_attachment"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"confirm": True}
+    )
     assert (
         result["type"] is FlowResultType.ABORT
         and result["reason"] == "reconfigure_successful"

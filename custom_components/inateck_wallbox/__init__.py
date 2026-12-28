@@ -171,6 +171,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         # A queued or suspended update can outlive unload/reload of this entry.
         if not runtime_is_current():
             return
+        if entry.data.get(CONF_BACKEND) != backend:
+            # A confirmed cloud-to-local attachment changes the adapter topology.
+            # HA expects the registered listener to own this reload.
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+            return
         async_update_source_issue(hass, entry)
         await runtime.source.async_refresh()
         if runtime.control and runtime_is_current():

@@ -58,6 +58,14 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+`tests_ha/test_source_policy_flow.py` exercises Alpha 14's policy review and
+cloud-to-local attachment as complete real HA flows with synthetic transports:
+passive edit/recheck/cancel, explicit Apply/read retry, concurrent saved changes,
+unloaded/removed entries, source roundtrips preserving identity and energy,
+same-charger confirmation and source revalidation. Preview/account data is not
+logged or exported. The existing runtime fallback/recovery tests still apply.
+
+
 `tests_ha/test_connection_check.py` exercises Alpha 13's complete read-only options
 workflow with synthetic HA sources: overview/detail/recheck/back/cancel,
 no refresh/subscription/configuration change, local faults and recovery, frozen

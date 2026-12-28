@@ -127,6 +127,23 @@
           "local": "Anderen Empfänger auswählen",
           "local_review": "Messwerte erneut prüfen"
         }
+      },
+      "attachment_review": {
+        "title": "Lokalen Empfänger zum Cloud-Eintrag hinzufügen",
+        "description": "Dieser lokale Empfänger wird zum vorhandenen Cloud-Wallbox-Eintrag hinzugefügt. Prüfe, dass seine Sensoren dieselbe physische Wallbox beschreiben. Kontoverknüpfung, Eintrag und bisherige Entitätsidentitäten bleiben erhalten. Nach der ausdrücklichen Bestätigung wird lokal bevorzugt; Cloud-Ausweichbetrieb und separate Cloud-Diagnose sind aus. Der lokale Energiezähler wird mit seinem tatsächlich gemeldeten Stand angezeigt; Cloud-Energie oder fehlende Historie werden nicht übernommen.\n\n- Leistung: {power}\n- Strom: {current}\n- Stromvorgabe: {current_limit}\n- Gemeldete Spannung: {voltage}\n- Temperatur: {temperature}\n- Sitzungsenergie: {session_energy}\n- Gesamtenergie: {total_energy}\n- Antwortalter: {reply_age}\n\nVerfügbare Quellen: {available_count} von {mapped_count}. „—“ ist kein Nullwert. Die Vorschau liest nur bestehende HA-Zustände; ohne Frische-Diagnosen lässt sich Aktualität nicht unabhängig bestätigen. Bis zur abschließenden Bestätigung bleiben Zuordnung und Betriebsart unverändert.",
+        "menu_options": {
+          "confirm_local_attachment": "Zuordnung bestätigen …",
+          "entities": "Sensorzuordnung ändern",
+          "local": "Anderen Empfänger auswählen",
+          "attachment_review": "Messwerte erneut prüfen"
+        }
+      },
+      "confirm_local_attachment": {
+        "title": "Dieselbe Wallbox bestätigen",
+        "description": "Dieser lokale Empfänger wird zum vorhandenen Cloud-Wallbox-Eintrag hinzugefügt. Prüfe, dass seine Sensoren dieselbe physische Wallbox beschreiben. Kontoverknüpfung, Eintrag und bisherige Entitätsidentitäten bleiben erhalten. Nach der ausdrücklichen Bestätigung wird lokal bevorzugt; Cloud-Ausweichbetrieb und separate Cloud-Diagnose sind aus. Der lokale Energiezähler wird mit seinem tatsächlich gemeldeten Stand angezeigt; Cloud-Energie oder fehlende Historie werden nicht übernommen.\n\nDiese Identität wird durch dich bestätigt, nicht automatisch aus Messwerten oder Funkempfang erkannt. Schließen ohne Bestätigung erhält die Cloud-Konfiguration.",
+        "data": {
+          "confirm": "Dieser Empfänger liest dieselbe physische Wallbox aus"
+        }
       }
     },
     "error": {
@@ -158,7 +175,8 @@
       "mapping_unit_temperature": "Hier wird eine Temperatur in °C, °F oder K benötigt.",
       "mapping_unit_energy": "Hier wird ein Energiewert in Wh, kWh oder einer anderen unterstützten Energieeinheit benötigt.",
       "mapping_unit_duration": "Hier wird ein Zeitwert in s, min oder einer anderen unterstützten Zeiteinheit benötigt.",
-      "replacement_confirmation_required": "Bitte den Empfängerwechsel bestätigen."
+      "replacement_confirmation_required": "Bitte den Empfängerwechsel bestätigen.",
+      "attachment_confirmation_required": "Bitte ausdrücklich dieselbe physische Wallbox bestätigen."
     },
     "abort": {
       "already_configured": "Diese Wallbox oder dieser Empfänger ist bereits eingerichtet.",
@@ -167,7 +185,8 @@
       "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
       "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",
       "origin_not_configured": "Es ist noch kein Origin-Konto verknüpft.",
-      "reauth_successful": "Die Origin-Anmeldung wurde erneuert."
+      "reauth_successful": "Die Origin-Anmeldung wurde erneuert.",
+      "attachment_changed": "Die gespeicherte Wallbox-Konfiguration wurde inzwischen geändert. Es wurde nichts übernommen. Starte die Neukonfiguration mit dem aktuellen Stand erneut."
     },
     "progress": {
       "download_app": "Origin-Appdaten werden geladen und geprüft …"
@@ -403,7 +422,7 @@
       },
       "data_source": {
         "title": "Datenquelle",
-        "description": "Lokal bevorzugt schließt die Cloud bei verfügbaren lokalen Werten. Optional startet sie nach 30 Sekunden lokalem Ausfall und schließt nach 10 Sekunden stabiler Rückkehr. Die Auswahl folgt der ESPHome-Verfügbarkeit, nicht dem Alter unveränderter Werte. Energiezähler werden nicht zwischen Quellen vermischt. Für Cloud oder Ausweichbetrieb zuerst Origin verknüpfen.",
+        "description": "Wähle die gewünschte Betriebsart und erlaube Cloud-Ausweichbetrieb bei Bedarf ausdrücklich. Danach folgt eine Vorschau; diese Auswahl speichert noch nichts. Die vorhandenen Verfügbarkeits- und Frischeregeln bestimmen den tatsächlichen Quellenwechsel. Energiezähler werden nicht zwischen Quellen vermischt. Für Cloud oder Ausweichbetrieb ist eine Origin-Verknüpfung erforderlich.",
         "data": {
           "data_mode": "Betriebsart",
           "cloud_fallback": "Cloud bei lokalem Ausfall erlauben"
@@ -737,6 +756,56 @@
           "check_fields": "Sensorabdeckung ansehen",
           "connection_check": "Übersicht erneut prüfen"
         }
+      },
+      "source_review_local": {
+        "title": "Datenquellenwechsel prüfen",
+        "description": "Geplant: lokale Hauptwerte. Cloud-Ausweichbetrieb ist aus; die optionale Cloud-Diagnose ist derzeit ebenfalls aus.\n\nAktuell auswertbare lokale Pflichtwerte: {required_available} von 2; optionale Werte: {optional_available} von {optional_assigned} zugeordneten. Das sind Beobachtungen vor dem Übernehmen, keine Vorhersage des künftigen Empfangs.\n\nBis „Übernehmen“ wird nichts gespeichert, keine Anmeldung und keine Lese-Wiederholung ausgelöst. Übernehmen kann die vorhandene lesende Verbindungspolitik umstellen; dieselbe unveränderte Einstellung führt den bisherigen bewussten Lese-Neuversuch aus. Ein angehaltener Eintrag wird dadurch nicht automatisch gestartet. Es werden keine Ladebefehle gesendet. Eine gespeicherte Origin-Verknüpfung ist kein Nachweis funktionierenden Cloud-Zugangs.",
+        "menu_options": {
+          "apply_source_policy": "Übernehmen",
+          "data_source": "Auswahl ändern",
+          "source_policy_review": "Vorschau erneut prüfen",
+          "cancel_source_policy": "Abbrechen ohne Änderung"
+        }
+      },
+      "source_review_local_observer": {
+        "title": "Datenquellenwechsel prüfen",
+        "description": "Geplant: lokale Hauptwerte ohne Cloud-Ausweichbetrieb. Die bereits eingeschaltete optionale Cloud-Diagnose bleibt eingeschaltet. Diese Auswahl bedeutet daher nicht, dass alle Cloud-Verbindungen geschlossen werden.\n\nAktuell auswertbare lokale Pflichtwerte: {required_available} von 2; optionale Werte: {optional_available} von {optional_assigned} zugeordneten. Das sind Beobachtungen vor dem Übernehmen, keine Vorhersage des künftigen Empfangs.\n\nBis „Übernehmen“ wird nichts gespeichert, keine Anmeldung und keine Lese-Wiederholung ausgelöst. Übernehmen kann die vorhandene lesende Verbindungspolitik umstellen; dieselbe unveränderte Einstellung führt den bisherigen bewussten Lese-Neuversuch aus. Ein angehaltener Eintrag wird dadurch nicht automatisch gestartet. Es werden keine Ladebefehle gesendet. Eine gespeicherte Origin-Verknüpfung ist kein Nachweis funktionierenden Cloud-Zugangs.",
+        "menu_options": {
+          "apply_source_policy": "Übernehmen",
+          "data_source": "Auswahl ändern",
+          "source_policy_review": "Vorschau erneut prüfen",
+          "cancel_source_policy": "Abbrechen ohne Änderung"
+        }
+      },
+      "source_review_preferred": {
+        "title": "Datenquellenwechsel prüfen",
+        "description": "Geplant: lokal bevorzugt, ohne Cloud-Ausweichbetrieb. Die optionale Cloud-Diagnose wird ausgeschaltet. Fehlen verwertbare lokale Werte, bleiben Hauptmesswerte nicht verfügbar; es wird nicht automatisch Cloud aktiviert.\n\nAktuell auswertbare lokale Pflichtwerte: {required_available} von 2; optionale Werte: {optional_available} von {optional_assigned} zugeordneten. Das sind Beobachtungen vor dem Übernehmen, keine Vorhersage des künftigen Empfangs.\n\nBis „Übernehmen“ wird nichts gespeichert, keine Anmeldung und keine Lese-Wiederholung ausgelöst. Übernehmen kann die vorhandene lesende Verbindungspolitik umstellen; dieselbe unveränderte Einstellung führt den bisherigen bewussten Lese-Neuversuch aus. Ein angehaltener Eintrag wird dadurch nicht automatisch gestartet. Es werden keine Ladebefehle gesendet. Eine gespeicherte Origin-Verknüpfung ist kein Nachweis funktionierenden Cloud-Zugangs.",
+        "menu_options": {
+          "apply_source_policy": "Übernehmen",
+          "data_source": "Auswahl ändern",
+          "source_policy_review": "Vorschau erneut prüfen",
+          "cancel_source_policy": "Abbrechen ohne Änderung"
+        }
+      },
+      "source_review_fallback": {
+        "title": "Datenquellenwechsel prüfen",
+        "description": "Geplant: lokal bevorzugt mit ausdrücklich erlaubtem Cloud-Ausweichbetrieb. Bei fehlenden lokalen Pflichtwerten darf die vorhandene Cloud-Beobachtung nach 30 Sekunden starten. Nach 10 Sekunden stabiler lokaler Rückkehr schließt sie wieder. Die optionale separate Cloud-Diagnose wird ausgeschaltet.\n\nAktuell auswertbare lokale Pflichtwerte: {required_available} von 2; optionale Werte: {optional_available} von {optional_assigned} zugeordneten. Das sind Beobachtungen vor dem Übernehmen, keine Vorhersage des künftigen Empfangs.\n\nBis „Übernehmen“ wird nichts gespeichert, keine Anmeldung und keine Lese-Wiederholung ausgelöst. Übernehmen kann die vorhandene lesende Verbindungspolitik umstellen; dieselbe unveränderte Einstellung führt den bisherigen bewussten Lese-Neuversuch aus. Ein angehaltener Eintrag wird dadurch nicht automatisch gestartet. Es werden keine Ladebefehle gesendet. Eine gespeicherte Origin-Verknüpfung ist kein Nachweis funktionierenden Cloud-Zugangs.",
+        "menu_options": {
+          "apply_source_policy": "Übernehmen",
+          "data_source": "Auswahl ändern",
+          "source_policy_review": "Vorschau erneut prüfen",
+          "cancel_source_policy": "Abbrechen ohne Änderung"
+        }
+      },
+      "source_review_cloud": {
+        "title": "Datenquellenwechsel prüfen",
+        "description": "Geplant: Hauptwerte aus Origin-Cloud. Die vorhandene Konto-Verknüpfung wird verwendet. Lokale Zuordnung und lokale Energiehistorie bleiben gespeichert; Cloud-Rohenergie ersetzt keinen lokalen Gesamtzähler. Der bisherige lokale Aufbau wird nicht entfernt.\n\nAktuell auswertbare lokale Pflichtwerte: {required_available} von 2; optionale Werte: {optional_available} von {optional_assigned} zugeordneten. Das sind Beobachtungen vor dem Übernehmen, keine Vorhersage des künftigen Empfangs.\n\nBis „Übernehmen“ wird nichts gespeichert, keine Anmeldung und keine Lese-Wiederholung ausgelöst. Übernehmen kann die vorhandene lesende Verbindungspolitik umstellen; dieselbe unveränderte Einstellung führt den bisherigen bewussten Lese-Neuversuch aus. Ein angehaltener Eintrag wird dadurch nicht automatisch gestartet. Es werden keine Ladebefehle gesendet. Eine gespeicherte Origin-Verknüpfung ist kein Nachweis funktionierenden Cloud-Zugangs.",
+        "menu_options": {
+          "apply_source_policy": "Übernehmen",
+          "data_source": "Auswahl ändern",
+          "source_policy_review": "Vorschau erneut prüfen",
+          "cancel_source_policy": "Abbrechen ohne Änderung"
+        }
       }
     },
     "error": {
@@ -777,7 +846,9 @@
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "receiver_provisioned": "Origin-Netzwerkschlüssel auf dem ESP gespeichert. BLE-Empfang muss anschließend geprüft werden.",
       "receiver_erased": "Übertragene Origin-Netzwerkschlüssel auf dem ESP entfernt.",
-      "check_entry_removed": "Der Integrationseintrag wurde entfernt. Es wurde nichts geändert."
+      "check_entry_removed": "Der Integrationseintrag wurde entfernt. Es wurde nichts geändert.",
+      "source_settings_changed": "Die gespeicherten Einstellungen wurden in einem anderen Vorgang geändert. Deine Vorschau wurde nicht übernommen. Öffne den Dialog erneut und prüfe den aktuellen Stand.",
+      "source_policy_cancelled": "Abgebrochen. Die gespeicherten Einstellungen bleiben unverändert."
     }
   },
   "selector": {

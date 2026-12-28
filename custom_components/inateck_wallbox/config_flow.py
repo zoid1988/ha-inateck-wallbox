@@ -3,19 +3,21 @@
 from typing import Any
 
 import probatio as p
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntryState, ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import selector
 
+from .cloud import CLOUD_ENABLED
 from .const import (
     BACKEND_ESPHOME,
     BACKEND_ORIGIN,
     CONF_BACKEND,
     CONF_ENTITIES,
     CONF_ENTITY_BINDINGS,
+    CONF_FALLBACK,
     CONF_MODE,
     CONF_SOURCE_DEVICE,
     DOMAIN,
@@ -32,6 +34,7 @@ from .source import (
     source_entities,
     suggested_mapping,
 )
+from .source_policy_flow import settings_snapshot
 
 
 class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
@@ -46,6 +49,8 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._replacement_bindings: dict[str, str] = {}
         self._local_mapping: dict[str, str] | None = None
         self._local_bindings: dict[str, str] = {}
+        self._attach_local = False
+        self._attachment_baseline = None
 
     @staticmethod
     @callback
@@ -181,6 +186,10 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
                     if isinstance(value, str)
                 }
             else:
+                if self.source == "reconfigure" and self._attach_local:
+                    self._local_mapping = dict(user_input)
+                    self._local_bindings = mapping_bindings(self.hass, user_input)
+                    return await self.async_step_attachment_review()
                 if self.source == "reconfigure" and self._replace_source:
                     self._replacement_mapping = dict(user_input)
                     self._replacement_bindings = mapping_bindings(self.hass, user_input)
@@ -287,6 +296,64 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             )
         return await self._finish_local_mapping(self._local_mapping)
 
+    def _attachment_problem(self):
+        self._abort_if_reconfigure_entry_removed()
+        if (
+            self.source != "reconfigure"
+            or not self._attach_local
+            or self._local_mapping is None
+        ):
+            return self.async_abort(reason="source_missing")
+        if (
+            settings_snapshot(self._get_reconfigure_entry())
+            != self._attachment_baseline
+        ):
+            return self.async_abort(reason="attachment_changed")
+        if reason := self._source_device_error(self._source_device):
+            return self.async_abort(
+                reason="source_missing" if reason == "invalid_source" else reason
+            )
+        errors = self._checked_mapping_errors(self._local_mapping, self._local_bindings)
+        if errors:
+            return self.async_show_form(
+                step_id="entities",
+                errors=errors,
+                data_schema=self._schema(self._local_mapping),
+            )
+        return None
+
+    async def async_step_attachment_review(self, user_input=None):
+        if (problem := self._attachment_problem()) is not None:
+            return problem
+        return self.async_show_menu(
+            step_id="attachment_review",
+            menu_options=[
+                "confirm_local_attachment",
+                "entities",
+                "local",
+                "attachment_review",
+            ],
+            description_placeholders=self._local_preview(
+                self._local_mapping, self._local_bindings
+            )[0],
+        )
+
+    async def async_step_confirm_local_attachment(self, user_input=None):
+        if (problem := self._attachment_problem()) is not None:
+            return problem
+        errors = {}
+        if user_input is not None:
+            if user_input.get("confirm") is True:
+                return await self._finish_local_mapping(self._local_mapping)
+            errors["base"] = "attachment_confirmation_required"
+        return self.async_show_form(
+            step_id="confirm_local_attachment",
+            errors=errors,
+            data_schema=p.Schema(
+                {p.Required("confirm", default=False): selector.BooleanSelector()}
+            ),
+        )
+
     async def _finish_local_mapping(self, mapping):
         self._abort_if_reconfigure_entry_removed()
         # Another open flow can claim this receiver after our selection step.
@@ -309,8 +376,18 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         if self.source == "reconfigure":
             entry = self._get_reconfigure_entry()
             if entry.data.get(CONF_BACKEND) == BACKEND_ORIGIN:
-                self.hass.config_entries.async_update_entry(
-                    entry, options={**entry.options, CONF_MODE: MODE_LOCAL_PREFERRED}
+                options = {
+                    **entry.options,
+                    CONF_MODE: MODE_LOCAL_PREFERRED,
+                    CONF_FALLBACK: False,
+                    CLOUD_ENABLED: False,
+                }
+                if entry.state is ConfigEntryState.LOADED and entry.update_listeners:
+                    return self.async_update_and_abort(
+                        entry, data_updates=data, options=options
+                    )
+                return self.async_update_reload_and_abort(
+                    entry, data_updates=data, options=options
                 )
             return self.async_update_reload_and_abort(entry, data_updates=data)
         return self.async_create_entry(
@@ -409,6 +486,9 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._abort_if_reconfigure_entry_removed()
         entry = self._get_reconfigure_entry()
         if CONF_SOURCE_DEVICE not in entry.data:
+            self._attach_local = True
+            if self._attachment_baseline is None:
+                self._attachment_baseline = settings_snapshot(entry)
             self._name = entry.title
             return await self.async_step_local(user_input)
         self._source_device = entry.data[CONF_SOURCE_DEVICE]

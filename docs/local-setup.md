@@ -180,3 +180,13 @@ Ab Alpha 13 führt **Konfigurieren → Verbindung und Daten prüfen** durch loka
 Verbindung, Cloud-Zustand, Energiequalität und Sensorabdeckung. Erneut prüfen
 wertet vorhandene Zustände aus und startet keine Geräteabfrage. Details und
 Grenzen: [Verbindungscheck](connection-check.md).
+
+## Vom Cloud-Eintrag zum lokalen Empfänger
+
+Ab Alpha 14 bleibt beim Hinzufügen eines lokalen Empfängers die bisherige
+Cloud-Konfiguration bis zur ausdrücklichen Bestätigung derselben physischen
+Wallbox erhalten. Vorschau, Bearbeiten und erneutes Prüfen sind vor dem
+Speichern möglich. Danach gilt lokal bevorzugt, ohne Cloud-Fallback und ohne
+separate Cloud-Diagnose. Eintrag, Kontoverknüpfung und bestehende Entitätsidentitäten
+bleiben erhalten; Energie wird nicht zwischen Quellen übertragen.
+[Quellenwechsel und Grenzen](source-switching.md).

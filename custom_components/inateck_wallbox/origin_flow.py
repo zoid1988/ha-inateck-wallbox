@@ -22,7 +22,6 @@ from .const import (
     DOMAIN,
     MODE_CLOUD,
     MODE_LOCAL,
-    MODE_LOCAL_PREFERRED,
 )
 from .health_flow import ConnectionCheckSteps
 from .identity import origin_identity, same_wallbox
@@ -33,6 +32,7 @@ from .origin_account import (
 )
 from .policy import data_mode
 from .receiver_setup import BINDING, async_receiver_setup
+from .source_policy_flow import SourcePolicySteps
 
 CONF_ORIGIN = "origin"
 
@@ -276,7 +276,9 @@ class OriginSteps:
         )
 
 
-class OriginOptionsFlow(ConnectionCheckSteps, OriginSteps, OptionsFlow):
+class OriginOptionsFlow(
+    SourcePolicySteps, ConnectionCheckSteps, OriginSteps, OptionsFlow
+):
     async def async_step_init(self, user_input=None):
         try:
             entry = self.config_entry
@@ -420,51 +422,6 @@ class OriginOptionsFlow(ConnectionCheckSteps, OriginSteps, OptionsFlow):
                         CLOUD_ENABLED,
                         default=bool(entry.options.get(CLOUD_ENABLED, False)),
                     ): selector.BooleanSelector()
-                }
-            ),
-        )
-
-    async def async_step_data_source(self, user_input=None):
-        entry = self.config_entry
-        if not entry.data.get(CONF_SOURCE_DEVICE):
-            return self.async_abort(reason="source_missing")
-        errors = {}
-        if user_input is not None:
-            mode = user_input[CONF_MODE]
-            fallback = (
-                bool(user_input.get(CONF_FALLBACK, False))
-                if mode == MODE_LOCAL_PREFERRED
-                else False
-            )
-            if mode not in (MODE_LOCAL, MODE_LOCAL_PREFERRED, MODE_CLOUD):
-                errors["base"] = "invalid_mode"
-            elif (mode == MODE_CLOUD or fallback) and not entry.data.get(CONF_ORIGIN):
-                errors["base"] = "origin_required"
-            else:
-                options = {**entry.options, CONF_MODE: mode, CONF_FALLBACK: fallback}
-                if mode != MODE_LOCAL:
-                    options[CLOUD_ENABLED] = False
-                if dict(entry.options) == options and hasattr(entry, "runtime_data"):
-                    await entry.runtime_data.source.async_refresh(force=True)
-                return self.async_create_entry(title="", data=options)
-        return self.async_show_form(
-            step_id="data_source",
-            errors=errors,
-            data_schema=p.Schema(
-                {
-                    p.Required(
-                        CONF_MODE, CONF_IDENTITY, default=data_mode(entry)
-                    ): selector.SelectSelector(
-                        {
-                            "options": [MODE_LOCAL_PREFERRED, MODE_LOCAL, MODE_CLOUD],
-                            "translation_key": "data_mode",
-                            "mode": "dropdown",
-                        }
-                    ),
-                    p.Required(
-                        CONF_FALLBACK,
-                        default=bool(entry.options.get(CONF_FALLBACK, False)),
-                    ): selector.BooleanSelector(),
                 }
             ),
         )

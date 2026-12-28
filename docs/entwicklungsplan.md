@@ -1,7 +1,7 @@
 # Verbindlicher Entwicklungsplan
 
 Stand: 28. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
-`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 13.
+`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 14.
 Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
 
@@ -69,6 +69,7 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | A1 | P0 | Installation aus dem Marketplace belegt | Separate HA-Testumgebung, GitHub-Verbindung | 45–60 Minuten |
 | L1 | P1, vorgezogen | Geführte lokale Einrichtung mit geprüfter Messwertvorschau | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | L2 | P1, vorgezogen | Betrieb und Selbstdiagnose im bestehenden HA-Ablauf | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
+| L3 | P1, vorgezogen | Quellenwechsel mit Vorschau und bestätigter Cloud→lokal-Zuordnung | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
 | B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
 | B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
@@ -217,6 +218,31 @@ Energiequalität ist kein fehlerfreier Zähler. Die UI erklärt ihre Beweisgrenz
 keine automatische Reparatur oder Ladesteuerung. Der Check verwendet die
 vorhandenen Quellen und Frischeregeln; er ersetzt keine reale Abnahme.
 [Umfang](release-notes-alpha13.md), [Bedienung](connection-check.md).
+
+### L3 — Datenquellen sicher wechseln
+
+**Ziel:** Bestehende Nutzer können Betriebsart und lokale Quelle bewusst ändern,
+ohne einen zweiten Wallbox-Eintrag anzulegen oder eine neuere Konfiguration zu
+überschreiben.
+
+**Lieferumfang Alpha 14:** Vorschau der fünf tatsächlich unterschiedlichen
+Quellenpolitiken; lokale Verfügbarkeit vor dem Übernehmen; Bearbeiten/Prüfen/
+Abbrechen ohne Transport-Refresh; ausdrückliches Übernehmen einschließlich des
+bestehenden bewussten Lese-Neuversuchs; Konflikterkennung bei geänderten Daten
+oder Optionen. Cloud→lokal erhält Vorschau und explizite Bestätigung derselben
+physischen Wallbox, erneute Quellenprüfung und lokalen Betrieb mit Fallback aus.
+
+**Abnahme:** Ganze HA-Flows mit synthetischen Transporten; Abbruch bleibt ohne
+Änderung, neue Einstellungen bleiben bei Konflikt erhalten, keine vorgezogene
+Anmeldung/Verbindung durch die Vorschau. Wechsel hin und zurück erhält Eintrag,
+Entitätsidentitäten, Namen, andere Optionen und lokale Energiebasis. Cloud-Energie
+wird nicht in lokale Zähler übernommen. Stopp-/Entfernungszustände sind geprüft.
+
+**Grenze:** Keine automatische physische Identifizierung, kein Firmware- oder
+Zählertransfer, kein neuer Cloud-Erstzugang, keine Ladesteuerungsfreigabe. Die
+bestehenden Frische-/Fallbackregeln bleiben unverändert. Dieses Paket ersetzt
+keine reale Datenquellenabnahme. [Umfang](release-notes-alpha14.md),
+[Bedienung](source-switching.md).
 
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
@@ -444,6 +470,7 @@ Entwicklungszeit einplanen.
 | A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
 | L1 | Softwareabnahme Alpha 12 bestanden: vollständiger lokaler Assistent, Vorschau und Korrekturwege; HA-Tests, deutsche GUI-Probe und Alpha-11/12-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L2 | Softwareabnahme Alpha 13 bestanden: Diagnoseablauf, Sensorabdeckung und gemeinsamer Snapshot; 372 HA-Tests jeweils .0/.3, deutsche GUI-/HTTP-Probe und Alpha-12/13-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
+| L3 | Softwareabnahme Alpha 14 bestanden: Quellenpolitik-Vorschau, explizites Übernehmen und bestätigte lokale Anbindung; 399 HA-Tests jeweils .0/.3, deutsche GUI, nativer Listener-Reload und Alpha-13/14-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -455,9 +482,9 @@ benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
 Die zusätzliche Herstelleranfrage ist geschlossen und keine weitere Abhängigkeit.
 B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
 L1 schließt den lokalen Einrichtungsablauf ab; L2 ergänzt auf Nutzerwunsch den
-Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. Beide Softwarepakete
-sind unabhängig von der Gerätepause abgenommen: [Alpha 12](release-notes-alpha12.md),
-[Alpha 13](release-notes-alpha13.md). Danach gilt der nächste fehlende reale
+Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. L3 ergänzt den bewussten Quellenwechsel auf weiteren Nutzerauftrag. Die
+Softwarepakete bleiben unabhängig von der Gerätepause: [Alpha 12](release-notes-alpha12.md),
+[Alpha 13](release-notes-alpha13.md), [Alpha 14](release-notes-alpha14.md). Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
