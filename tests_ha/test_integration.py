@@ -184,12 +184,76 @@ async def test_diagnostics_omit_source_ids_names_and_measurements(hass, source):
     output = await async_get_config_entry_diagnostics(hass, entry)
     encoded = json.dumps(output)
     assert output["read_only"] and output["adapter"] == "esphome"
+    assert output["entry_state"] == "loaded" and output["runtime_available"] is True
     assert output["available_fields"] == sorted(
         (*mapping, "active_source", "local_status")
     )
     for private in [device.id, entry.entry_id, entry.title, *mapping.values()]:
         assert private not in encoded
     assert "1500" not in encoded and "394.7" not in encoded
+
+
+@pytest.mark.parametrize("lifecycle", ["failed_setup", "unloaded", "invalid_adapter"])
+async def test_diagnostics_without_runtime(hass, source, lifecycle):
+    if lifecycle == "unloaded":
+        entry = await setup_entry(hass, source)
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
+        expected_state = ConfigEntryState.NOT_LOADED
+    else:
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="Synthetic private charger title",
+            data={
+                "backend": (
+                    "esphome"
+                    if lifecycle == "failed_setup"
+                    else "synthetic-private-adapter"
+                ),
+                "source_device_id": "synthetic-missing-private-device",
+                "entities": {
+                    "status": "sensor.private_missing_status",
+                    "power": "sensor.private_missing_power",
+                },
+                "origin": {"session": "synthetic-private-session"},
+            },
+        )
+        entry.add_to_hass(hass)
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        expected_state = ConfigEntryState.SETUP_ERROR
+    assert entry.state is expected_state
+    if lifecycle == "invalid_adapter":
+        # A partial object left by failed setup is not usable runtime evidence.
+        entry.runtime_data = object()
+    data_before, options_before = dict(entry.data), dict(entry.options)
+    report = await async_get_config_entry_diagnostics(hass, entry)
+    assert report["schema_version"] == 7
+    assert report["entry_state"] == expected_state.value
+    assert report["runtime_available"] is False
+    assert report["adapter"] == (
+        "unsupported" if lifecycle == "invalid_adapter" else "esphome"
+    )
+    assert report["read_only"] is True
+    # Missing runtime evidence is omitted, never presented as zero activity.
+    assert (
+        not {"active_source", "cloud", "local_control", "available_fields"}
+        & report.keys()
+    )
+    encoded = json.dumps(report)
+    for private in (
+        entry.entry_id,
+        entry.title,
+        source[0].id,
+        *source[1].values(),
+        "synthetic-private-adapter",
+        "synthetic-missing-private-device",
+        "sensor.private_missing_status",
+        "sensor.private_missing_power",
+        "synthetic-private-session",
+    ):
+        assert private not in encoded
+    assert dict(entry.data) == data_before and dict(entry.options) == options_before
+    assert entry.state is expected_state
 
 
 async def test_unload_removes_entities_and_listeners(hass, source, entity_registry):

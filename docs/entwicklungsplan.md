@@ -379,6 +379,20 @@ Es wird kein weiteres unabhängiges Pflichtpaket durch zusätzliche Werkzeuge
 oder Funktionen erfunden. C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 
+**Gezielte Fehlerbehebung 28.12.2026:** Die Prüfung des HA-Diagnosewegs fand
+einen unabhängigen Fehler: bei fehlgeschlagener Einrichtung oder nach Entladen
+fehlte `runtime_data`, doch der Diagnose-Download griff unverändert darauf zu
+(HTTP 500). Schema 7 liefert in diesem Fall einen begrenzten Bericht über
+Eintragszustand und Einstellungen. Unbekannte Adapterwerte werden normalisiert,
+Laufzeitwerte ohne laufenden Eintrag weggelassen; normale Berichte bleiben
+verfügbar. Der echte lokale HTTP-Endpunkt lieferte vor der Korrektur für drei
+synthetische Fälle HTTP 500, danach erfolgreiche Downloads. Die dauerhaften
+Regressionstests rufen den Diagnosehandler ohne Netzwerk auf und prüfen auch
+private Platzhalter, unveränderte Konfiguration und ein partielles Laufzeitobjekt.
+Alle 301 HA-Tests jeweils unter .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal. Kein Geräte-/Kontozugriff und keine Änderung
+der offenen Freigaben. Danach wieder zur oben benannten Abhängigkeit.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

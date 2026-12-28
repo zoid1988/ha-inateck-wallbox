@@ -172,6 +172,15 @@ Cleared optional selections stay empty after an error. See the
 
 ## Troubleshooting
 
+The integration's diagnostic payload uses schema 7 and includes `entry_state`
+and `runtime_available`. A failed setup or an unloaded entry can still produce
+a diagnostic download. Without a loaded runtime it contains only fixed setup
+and policy fields; runtime counters, active source and field availability are
+omitted rather than invented. An unrecognized stored adapter is reported as
+`unsupported`, without echoing its raw value. This report does not restart or
+reconfigure the entry. HA adds its own system/issue metadata around the payload;
+review the complete download before sharing it.
+
 | Symptom | Check |
 | --- | --- |
 | Missing from Add integration | Folder layout, minimum HA version, HA restart and logs. |
