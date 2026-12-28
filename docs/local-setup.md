@@ -91,6 +91,11 @@ und bestätige ausdrücklich, dass sie zu **derselben physischen Wallbox** gehö
 Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
 Abbrechen übernimmt keine neue Zuordnung.
 
+Ist der Wallbox-Eintrag nach einem Startfehler wegen des entfernten Empfängers
+angehalten, kannst du diesen Austausch auch über seinen Hinweis unter
+**Einstellungen → System → Reparaturen** öffnen. Nach der abschließenden
+Bestätigung lädt HA denselben Wallbox-Eintrag mit der neuen Quelle erneut.
+
 Ein Empfänger, der schon einem anderen Wallbox-Eintrag zugeordnet ist, wird
 abgelehnt. Das wird unmittelbar vor dem Speichern erneut geprüft: Hat ein
 anderer, parallel geöffneter Dialog den Empfänger inzwischen übernommen, endet

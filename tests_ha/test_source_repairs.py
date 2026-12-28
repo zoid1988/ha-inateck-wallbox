@@ -19,6 +19,7 @@ from custom_components.inateck_wallbox.source_issue import (
 )
 
 from .test_integration import bridge_id, setup_entry
+from .test_receiver_replacement import replacement
 
 
 def issue(hass, entry):
@@ -214,6 +215,83 @@ async def test_repair_restarts_failed_setup_after_sources_recover(
     hass.states.async_set(mapping["power"], "2.5", {"unit_of_measurement": "kW"})
     await hass.async_block_till_done()
     assert float(hass.states.get(power).state) == 2500
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
+@pytest.mark.parametrize("finish", ["cancel", "confirm"])
+async def test_failed_setup_repair_can_replace_removed_receiver(
+    hass, source, device_registry, entity_registry, finish
+):
+    old, mapping = source
+    entry = await setup_entry(hass, source)
+    power = bridge_id(entity_registry, entry, "power")
+    energy = bridge_id(entity_registry, entry, "total_energy")
+    entity_registry.async_update_entity(power, name="Preserved replacement-test power")
+    power_binding = entity_registry.async_get(power).id
+    energy_binding = entity_registry.async_get(energy).id
+    wallbox_device = entity_registry.async_get(power).device_id
+    new, selected = replacement(hass, device_registry, entity_registry, mapping)
+    hass.states.async_set(
+        selected["total_energy"], "0.2", {"unit_of_measurement": "kWh"}
+    )
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.config_entries.async_update_entry(
+        entry, options={"data_mode": "local_preferred", "cloud_fallback": False}
+    )
+    device_registry.async_remove_device(old.id)
+    await hass.async_block_till_done()
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert issue(hass, entry) is not None
+    saved_data = copy.deepcopy(dict(entry.data))
+    saved_identity = (entry.unique_id, entry.title, dict(entry.options))
+    result = await repair(hass, entry)
+    result = await repairs_flow_manager(hass).async_configure(result["flow_id"], {})
+    flow_type, flow_id = result["next_flow"]
+    assert flow_type is FlowType.CONFIG_FLOW
+    assert hass.config_entries.flow.async_get(flow_id)["step_id"] == "replace_source"
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"source_device_id": new.id}
+    )
+    assert result["step_id"] == "entities"
+    result = await hass.config_entries.flow.async_configure(flow_id, selected)
+    assert result["step_id"] == "confirm_source_replacement"
+    assert dict(entry.data) == saved_data
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert issue(hass, entry) is not None
+    if finish == "cancel":
+        hass.config_entries.flow.async_abort(flow_id)
+        await hass.async_block_till_done()
+        assert entry.state is ConfigEntryState.SETUP_ERROR
+        assert dict(entry.data) == saved_data
+        assert issue(hass, entry) is not None
+    else:
+        result = await hass.config_entries.flow.async_configure(
+            flow_id, {"confirm": True}
+        )
+        assert result["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
+        assert entry.state is ConfigEntryState.LOADED
+        assert issue(hass, entry) is None
+        assert entry.data["source_device_id"] == new.id
+        assert entry.data["entities"] == selected
+        assert entity_registry.async_get(power).device_id == wallbox_device
+        assert device_registry.async_get(wallbox_device).via_device_id == new.id
+        assert float(hass.states.get(power).state) == 1500
+        # A new receiver's counter is shown directly, without copying the old total.
+        assert float(hass.states.get(energy).state) == pytest.approx(0.2)
+        hass.states.async_set(selected["power"], "2.5", {"unit_of_measurement": "kW"})
+        await hass.async_block_till_done()
+        assert float(hass.states.get(power).state) == 2500
+    assert (entry.unique_id, entry.title, dict(entry.options)) == saved_identity
+    assert bridge_id(entity_registry, entry, "power") == power
+    assert bridge_id(entity_registry, entry, "total_energy") == energy
+    assert entity_registry.async_get(power).id == power_binding
+    assert entity_registry.async_get(energy).id == energy_binding
+    assert entity_registry.async_get(power).name == "Preserved replacement-test power"
+    assert all(entity_registry.async_get(entity_id) for entity_id in selected.values())
     assert hass.config_entries.async_entries(DOMAIN) == [entry]
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 

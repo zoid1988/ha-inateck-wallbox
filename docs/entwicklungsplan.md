@@ -431,6 +431,21 @@ Alle 310 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
 oder neue Freigabe.
 
+**Empfängeraustausch aus Startfehler geprüft, 28.12.2026:** Zwei vollständige
+HA-Flow-Fälle sichern den bisher nicht durchgehend geprüften Austausch aus
+`SETUP_ERROR` über Reparatur, Empfängerauswahl, Sensoren und Bestätigung ab.
+Abbrechen erhält die alte Zuordnung und den Hinweis; Bestätigen lädt denselben
+Eintrag mit der neuen Quelle. HA-Geräteidentität, Entitäts-/Registry-IDs, eigener
+Name und Optionen bleiben erhalten; die Geräteverknüpfung zeigt auf den neuen
+Empfänger. Dessen gemeldeter Energiezähler wird direkt angezeigt, neue Leistung
+kommt über die wieder eingerichteten Abonnements an. Beide Fälle bestanden mit
+der vorhandenen Laufzeitlogik; ergänzt wurden Tests und Anleitung. Der Nachweis
+verwendet synthetische HA-Quellen, keine Wallbox und keinen ESP. Reale
+Empfänger-/BLE-, Zählermigrations- und Stabilitätsabnahmen bleiben offen.
+Alle 312 HA-Tests jeweils auf .0/.3 und 1.234 Python-/C++-Tests bestanden lokal;
+Ruff, Public-tree und Diffprüfung ebenfalls. Laufzeit- und Firmwaredateien
+blieben unverändert.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.
