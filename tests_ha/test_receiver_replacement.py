@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
-from homeassistant.config_entries import SOURCE_RECONFIGURE
+from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -112,6 +112,37 @@ async def test_cancel_before_confirmation_keeps_saved_configuration(
     result = await hass.config_entries.flow.async_configure(result["flow_id"], selected)
     hass.config_entries.flow.async_abort(result["flow_id"])
     assert entry.data == before
+
+
+async def test_pending_new_setup_cannot_claim_receiver_after_replacement(
+    hass, source, device_registry, entity_registry
+):
+    entry, new, selected, replace_flow = await stage(
+        hass, source, device_registry, entity_registry
+    )
+    new_flow = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_USER},
+        data={"source_device_id": new.id},
+    )
+    assert new_flow["step_id"] == "entities"
+    replace_flow = await hass.config_entries.flow.async_configure(
+        replace_flow["flow_id"], selected
+    )
+    replace_flow = await hass.config_entries.flow.async_configure(
+        replace_flow["flow_id"], {"confirm": True}
+    )
+    assert replace_flow["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    before = copy.deepcopy(dict(entry.data))
+    result = await hass.config_entries.flow.async_configure(
+        new_flow["flow_id"], selected
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    await hass.async_block_till_done()
+    assert entry.data == before
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
 
 
 @pytest.mark.parametrize("when", ["selection", "confirmation"])

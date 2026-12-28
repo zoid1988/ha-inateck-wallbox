@@ -153,6 +153,12 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         )
 
     async def _finish_local_mapping(self, mapping):
+        # Another open flow can claim this receiver after our selection step.
+        # Re-check immediately before creating/updating the saved assignment.
+        if error := self._source_device_error(self._source_device):
+            return self.async_abort(
+                reason="source_missing" if error == "invalid_source" else error
+            )
         data = {
             **(
                 self._get_reconfigure_entry().data
@@ -175,7 +181,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             title=self._name, data=data, options={CONF_MODE: self._setup_mode}
         )
 
-    def _replacement_device_error(self, device):
+    def _source_device_error(self, device):
         if not isinstance(device, str) or not is_esphome_device(self.hass, device):
             return "invalid_source"
         if any(
@@ -192,7 +198,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             device = user_input.get(CONF_SOURCE_DEVICE)
-            reason = self._replacement_device_error(device)
+            reason = self._source_device_error(device)
             if reason == "already_configured":
                 return self.async_abort(reason=reason)
             if reason:
@@ -226,7 +232,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
             if user_input.get("confirm") is not True:
                 errors["base"] = "replacement_confirmation_required"
             else:
-                reason = self._replacement_device_error(self._source_device)
+                reason = self._source_device_error(self._source_device)
                 if reason == "already_configured":
                     return self.async_abort(reason=reason)
                 if reason:

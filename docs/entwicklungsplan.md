@@ -393,6 +393,18 @@ Alle 301 HA-Tests jeweils unter .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal. Kein Geräte-/Kontozugriff und keine Änderung
 der offenen Freigaben. Danach wieder zur oben benannten Abhängigkeit.
 
+**Weitere gezielte Fehlerbehebung 28.12.2026:** Zwei gleichzeitig offene lokale
+Dialoge konnten denselben Empfänger doppelt zuordnen: Ein bestehender Eintrag
+bestätigte den Empfängertausch, danach speicherte ein zuvor geöffneter neuer
+Einrichtungsdialog seine inzwischen überholte Auswahl. Die Zuordnung wird nun
+unmittelbar vor jedem lokalen Speichern erneut geprüft. Ein Regressionstest
+stellt genau diesen Ablauf mit zwei echten HA-Flows und synthetischen Quellen
+nach; der zweite Dialog muss abbrechen, der erste Eintrag unverändert bleiben.
+Der Test erzeugte vor der Korrektur einen zweiten Eintrag und besteht danach.
+Alle 302 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal. Keine Geräte-/Kontozugriffe, Firmwareänderung
+oder neue Freigabe.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

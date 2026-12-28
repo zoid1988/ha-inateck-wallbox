@@ -85,7 +85,11 @@ Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
 Abbrechen übernimmt keine neue Zuordnung.
 
 Ein Empfänger, der schon einem anderen Wallbox-Eintrag zugeordnet ist, wird
-abgelehnt. Entfernte, deaktivierte oder während der Einrichtung ersetzte
+abgelehnt. Das wird unmittelbar vor dem Speichern erneut geprüft: Hat ein
+anderer, parallel geöffneter Dialog den Empfänger inzwischen übernommen, endet
+der überholte Dialog mit „bereits eingerichtet“. Die erfolgreiche Zuordnung
+bleibt erhalten; es wird kein zweiter Wallbox-Eintrag für diesen Empfänger
+angelegt. Entfernte, deaktivierte oder während der Einrichtung ersetzte
 Sensoren müssen erneut ausgewählt werden. Ein nur vorübergehend offline
 befindlicher, weiterhin registrierter ESP öffnet die normale Sensorzuordnung;
 ein Empfängerwechsel ist dafür nicht nötig.
