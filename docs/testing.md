@@ -67,6 +67,13 @@ source values; after unload, derived values remain unavailable. These are
 deterministic HA lifecycle tests with synthetic sources and no network/device
 access, not an ESP or charger reconnection test.
 
+The registered asynchronous HA-stop listener is also exercised directly with a
+controlled pause while stopping its control adapter. The entry is unloaded or
+reloaded before that listener resumes. It must finish stopping its own source,
+including after repeated delivery, while leaving any replacement runtime alive
+and able to receive fresh measurements. This isolates listener ownership; it
+does not simulate a complete HA system shutdown or a physical restart.
+
 `tests_ha/test_failure_sequences.py` also forces a platform unload failure,
 then removes the entry through HA. Both local and synthetic cloud cases must
 close the integration's own observers, worker, MQTT connection and timers,

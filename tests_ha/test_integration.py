@@ -8,6 +8,8 @@ from homeassistant.config_entries import (
     SOURCE_USER,
     ConfigEntryState,
 )
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import Event
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -327,6 +329,78 @@ async def test_pending_option_update_stays_with_its_runtime(
         else:
             assert hass.states.get(power).state == "unavailable"
             assert hass.states.get(power).attributes["restored"]
+    finally:
+        release.set()
+        await asyncio.gather(pending, return_exceptions=True)
+
+
+@pytest.mark.parametrize("transition", ["unload", "reload"])
+async def test_pending_shutdown_stops_only_its_original_runtime(
+    hass, source, entity_registry, monkeypatch, transition
+):
+    listeners = []
+    bus_type = type(hass.bus)
+    listen_once = bus_type.async_listen_once
+
+    def record_listener(bus, event_type, listener, *args, **kwargs):
+        if (
+            event_type == EVENT_HOMEASSISTANT_STOP
+            and listener.__module__ == f"custom_components.{DOMAIN}"
+        ):
+            listeners.append(listener)
+        return listen_once(bus, event_type, listener, *args, **kwargs)
+
+    with monkeypatch.context() as capture:
+        capture.setattr(bus_type, "async_listen_once", record_listener)
+        entry = await setup_entry(hass, source)
+    assert len(listeners) == 1
+    shutdown = listeners[0]
+    runtime = entry.runtime_data
+    power = bridge_id(entity_registry, entry, "power")
+    entered, release = asyncio.Event(), asyncio.Event()
+    stop = runtime.control.async_stop
+    calls = 0
+
+    async def delayed_stop():
+        nonlocal calls
+        calls += 1
+        first = calls == 1
+        await stop()
+        if first:
+            entered.set()
+            await release.wait()
+
+    monkeypatch.setattr(runtime.control, "async_stop", delayed_stop)
+    pending = asyncio.create_task(shutdown(Event(EVENT_HOMEASSISTANT_STOP)))
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        if transition == "reload":
+            assert await asyncio.wait_for(
+                hass.config_entries.async_reload(entry.entry_id), 5
+            )
+            await hass.async_block_till_done()
+            assert entry.state is ConfigEntryState.LOADED
+            assert entry.runtime_data is not runtime
+            current_stop = AsyncMock(wraps=entry.runtime_data.source.async_stop)
+            monkeypatch.setattr(entry.runtime_data.source, "async_stop", current_stop)
+        else:
+            assert await asyncio.wait_for(
+                hass.config_entries.async_unload(entry.entry_id), 5
+            )
+            assert entry.state is ConfigEntryState.NOT_LOADED
+        release.set()
+        await asyncio.wait_for(pending, 5)
+        await shutdown(Event(EVENT_HOMEASSISTANT_STOP))
+        assert runtime.source._closed
+        if transition == "reload":
+            current_stop.assert_not_awaited()
+            assert not entry.runtime_data.source._closed
+            hass.states.async_set(
+                source[1]["power"], "2.5", {"unit_of_measurement": "kW"}
+            )
+            await hass.async_block_till_done()
+            assert bridge_id(entity_registry, entry, "power") == power
+            assert float(hass.states.get(power).state) == 2500
     finally:
         release.set()
         await asyncio.gather(pending, return_exceptions=True)

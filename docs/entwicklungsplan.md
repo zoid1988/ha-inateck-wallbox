@@ -473,6 +473,19 @@ Geräte-/Kontozugriffe, Firmwareänderung oder neue Freigabe.
 Alle 316 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal; Ruff, Public-tree und Diffprüfung ebenfalls.
 
+**Eigentümerschaft des HA-Stopp-Rückrufs, 28.12.2026:** Der asynchrone
+Stopp-Rückruf konnte nach einem wartenden Control-Stopp auf entfernte
+Laufzeitdaten zugreifen oder die Quelle einer inzwischen neu geladenen
+Laufzeit stoppen. Er verwendet jetzt durchgehend die bei seiner Registrierung
+erzeugte Laufzeit. Zwei kontrollierte Abläufe erfassen den registrierten
+Rückruf, entladen beziehungsweise laden den Eintrag während des Wartens neu
+und prüfen anschließend eigene abgeschlossene Quelle sowie unberührte neue
+Quelle mit frischen Messwerten. Beide Fälle scheiterten vorher und bestehen
+nach der Korrektur. Keine vollständige Systemabschalt- oder Hardwareabnahme;
+keine Geräte-/Kontozugriffe, Firmwareänderung oder neue Freigabe.
+Alle 318 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal; Ruff, Public-tree und Diffprüfung ebenfalls.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

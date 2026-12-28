@@ -177,9 +177,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
             await runtime.control.async_refresh()
 
     async def shutdown(event):
-        if entry.runtime_data.control:
-            await entry.runtime_data.control.async_stop()
-        await entry.runtime_data.source.async_stop()
+        # A suspended stop listener must never switch to a replacement runtime.
+        if runtime.control:
+            await runtime.control.async_stop()
+        await runtime.source.async_stop()
 
     unsubscribe_callbacks.extend(
         (
