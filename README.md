@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.11
+## Home Assistant alpha — 0.1.0-alpha.12
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -37,6 +37,7 @@ are not released features. See [first-time setup limits](docs/marketplace.md).
 | Feature | Available now |
 | --- | --- |
 | Existing ESPHome wallbox values | Yes, selected in the HA setup UI; local data stays primary. |
+| Guided local onboarding | Alpha.12 adds receiver prerequisites, normalized HA-state preview, explicit save, editing/rechecking and energy-problem/offline guidance. [Workflow and limits](docs/release-notes-alpha12.md). |
 | ESP key setup in HA | Explicit transfer/erase of Origin network slots to a compatible encrypted receiver; [guide](docs/receiver-provisioning.md). |
 | Origin login in HA | GUI implemented; fresh first-time setup remains unverified. See [setup limits](docs/marketplace.md). |
 | Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
@@ -71,7 +72,7 @@ not change the wallbox's own network use.
 
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
 No tagged release or downloadable release asset has been published yet.
-See [alpha.11 changes and verification limits](docs/release-notes-alpha11.md).
+See [alpha.12 changes and verification limits](docs/release-notes-alpha12.md).
 
 ## Community diagnostic helpers
 

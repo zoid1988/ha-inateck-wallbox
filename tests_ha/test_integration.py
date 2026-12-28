@@ -60,6 +60,10 @@ async def test_ui_setup_with_suggested_sources(hass, source):
     )
     assert result["step_id"] == "entities"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], mapping)
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "finish_local"}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
         "backend": "esphome",
@@ -70,11 +74,16 @@ async def test_ui_setup_with_suggested_sources(hass, source):
     await hass.async_block_till_done()
 
 
-async def test_no_local_source_offers_cloud_setup(hass):
+async def test_no_local_source_still_offers_guided_local_setup(hass):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["cloud"]
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["local", "cloud"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "local"}
+    )
+    assert result["step_id"] == "local_waiting"
 
 
 async def test_user_menu_accepts_device_entry_collection(
@@ -87,6 +96,10 @@ async def test_user_menu_accepts_device_entry_collection(
     )
     assert result["type"] is FlowResultType.MENU
     assert result["menu_options"] == ["local", "cloud"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "local"}
+    )
+    assert result["step_id"] == "local"
 
 
 async def test_non_esphome_device_is_not_accepted(hass, device_registry):

@@ -89,9 +89,43 @@
       },
       "confirm_source_replacement": {
         "title": "Confirm receiver replacement",
-        "description": "Check that the newly assigned sensors belong to the same wallbox. Existing HA history remains attached to this entry. A new energy source may have a different total; missing energy is not backfilled.",
+        "description": "Check that the newly assigned sensors belong to the same wallbox. Existing HA history remains attached to this entry. A new energy source may have a different total; missing energy is not backfilled.\n\n**Reported values in Home Assistant**\n\n- Power: {power}\n- Current: {current}\n- Current limit: {current_limit}\n- Reported voltage: {voltage}\n- Temperature: {temperature}\n- Session energy: {session_energy}\n- Total energy: {total_energy}\n- Reply age: {reply_age}\n\nAvailable sources: {available_count} of {mapped_count}. “—” means unassigned or unavailable, never zero. This preview only reads existing HA states. Without appropriate freshness diagnostics it cannot independently confirm that readings are current.",
         "data": {
           "confirm": "This is the same wallbox and the new sources are correctly assigned."
+        }
+      },
+      "local_waiting": {
+        "title": "Prepare a local receiver",
+        "description": "Home Assistant does not yet know an ESPHome device. First set up an ESPHome receiver that provides decoded wallbox status and actual power. An FFE1 hex-only sensor is not sufficient. This integration assigns existing sensors; it does not install firmware and this local path requires no Origin account.\n\nOnce the device exists in HA, select Next. This only rechecks the HA device registry. Guide: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/docs/local-setup.md"
+      },
+      "local_review": {
+        "title": "Review assignments before saving",
+        "description": "The required sources currently provide readable HA states. Check that status, actual power and optional readings belong to your wallbox. The entry is only saved when you choose “Create wallbox entry”.\n\n**Reported values in Home Assistant**\n\n- Power: {power}\n- Current: {current}\n- Current limit: {current_limit}\n- Reported voltage: {voltage}\n- Temperature: {temperature}\n- Session energy: {session_energy}\n- Total energy: {total_energy}\n- Reply age: {reply_age}\n\nAvailable sources: {available_count} of {mapped_count}. “—” means unassigned or unavailable, never zero. This preview only reads existing HA states. Without appropriate freshness diagnostics it cannot independently confirm that readings are current.",
+        "menu_options": {
+          "finish_local": "Create wallbox entry",
+          "entities": "Change assignments",
+          "local": "Choose another receiver",
+          "local_review": "Check readings again"
+        }
+      },
+      "local_review_waiting": {
+        "title": "Assignments prepared · waiting for readings",
+        "description": "At least one required source currently has no valid available data. You can still assign this receiver. The new entry then waits for valid readings; missing values are never replaced with zero. Check the assignments or deliberately choose “Create wallbox entry”.\n\n**Reported values in Home Assistant**\n\n- Power: {power}\n- Current: {current}\n- Current limit: {current_limit}\n- Reported voltage: {voltage}\n- Temperature: {temperature}\n- Session energy: {session_energy}\n- Total energy: {total_energy}\n- Reply age: {reply_age}\n\nAvailable sources: {available_count} of {mapped_count}. “—” means unassigned or unavailable, never zero. This preview only reads existing HA states. Without appropriate freshness diagnostics it cannot independently confirm that readings are current.",
+        "menu_options": {
+          "finish_local": "Create wallbox entry",
+          "entities": "Change assignments",
+          "local": "Choose another receiver",
+          "local_review": "Check readings again"
+        }
+      },
+      "local_review_energy_warning": {
+        "title": "Review assignments · energy problem reported",
+        "description": "The required HA sources are readable, but the assigned receiver reports an energy problem. Setup does not correct its counter or recover missing history. Check the energy sources before “Create wallbox entry”; the problem remains visible in the entry.\n\n**Reported values in Home Assistant**\n\n- Power: {power}\n- Current: {current}\n- Current limit: {current_limit}\n- Reported voltage: {voltage}\n- Temperature: {temperature}\n- Session energy: {session_energy}\n- Total energy: {total_energy}\n- Reply age: {reply_age}\n\nAvailable sources: {available_count} of {mapped_count}. “—” means unassigned or unavailable, never zero. This preview only reads existing HA states. Without appropriate freshness diagnostics it cannot independently confirm that readings are current.",
+        "menu_options": {
+          "finish_local": "Create wallbox entry",
+          "entities": "Change assignments",
+          "local": "Choose another receiver",
+          "local_review": "Check readings again"
         }
       }
     },

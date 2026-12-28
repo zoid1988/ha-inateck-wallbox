@@ -7,6 +7,11 @@ startet keinen Ladevorgang.
 
 ## Messwerte zuordnen
 
+Der lokale Weg bleibt ab Alpha.12 auch ohne vorhandenes ESPHome-Gerät sichtbar.
+Der Vorbereitungsschritt erklärt die benötigten dekodierten Sensoren. Sobald
+der Empfänger in HA angelegt ist, prüft **Weiter** die Geräteliste erneut.
+Dabei wird keine Geräteverbindung geöffnet.
+
 1. Wähle in der Integration den lokalen ESPHome-Empfänger aus.
 2. Ordne **Betriebsstatus** und **Leistung** zu. Leistung bezeichnet den tatsächlichen
    Verbrauch in W oder kW. Die Stromvorgabe in A ist ein eigenes, optionales Feld.
@@ -16,9 +21,22 @@ startet keinen Ladevorgang.
 4. Ergänze nach Möglichkeit **Bluetooth-Verbindung** und **Alter der letzten
    gültigen Wallbox-Antwort**. Bluetooth beschreibt die Verbindung vom ESP zur
    Wallbox; die WLAN-/HA-Verbindung des ESP ist eine andere Diagnose.
-5. Speichere die Auswahl. Ein ausgeschalteter oder vorübergehend offline
-   befindlicher Empfänger lässt sich mit seinen vorhandenen Entitäten zuordnen.
-   Werte erscheinen erst, wenn die Quelle wieder gültige aktuelle Daten meldet.
+5. Prüfe die Übersicht der gemeldeten HA-Werte. Leistung, Strom, Spannung,
+   Temperatur und Energie werden in den bekannten Einheiten dargestellt.
+   **Zuordnung ändern**, **Anderen Empfänger auswählen** und **Messwerte erneut
+   prüfen** führen zurück in denselben Assistenten. Eigener Name und bewusst
+   leere Zusatzfelder bleiben beim Bearbeiten erhalten.
+6. Wähle ausdrücklich **Wallbox-Eintrag anlegen**. Erst dann wird gespeichert.
+   Ein ausgeschalteter oder vorübergehend offline befindlicher Empfänger lässt
+   sich mit seinen registrierten Entitäten zuordnen. Fehlende erforderliche
+   Werte und ein gemeldetes Energieproblem werden vorab erklärt. „—“ ist kein
+   Nullwert; gültige **0 W** bleiben als Messwert sichtbar.
+
+Die Übersicht liest vorhandene HA-Zustände ohne Abonnements, Kontoanmeldung
+oder Gerätebefehle. Ohne passende Antwortalter-/Frischequellen bestätigt sie
+keine unabhängige Aktualität. Beim Speichern werden Gerät, Zuordnung,
+Registryidentitäten und Einheiten nochmals geprüft; eine zwischenzeitlich
+entfernte, deaktivierte oder ersetzte Quelle wird nicht stillschweigend übernommen.
 
 Übliche Einheiten wie kW statt W, Wh statt kWh oder °F statt °C werden umgerechnet.
 Eine vorhandene, offensichtlich falsche Einheit wird direkt am betreffenden Feld
@@ -88,6 +106,7 @@ Ist der alte ESPHome-Empfänger aus Home Assistant entfernt worden, kannst du
 den **vorhandenen Wallbox-Eintrag → Neukonfigurieren** öffnen. Wähle dort den
 neuen, bereits in ESPHome eingerichteten Empfänger aus, ordne seine Sensoren zu
 und bestätige ausdrücklich, dass sie zu **derselben physischen Wallbox** gehören.
+Die Bestätigung zeigt ab Alpha.12 die gemeldeten Werte des Ersatzempfängers.
 Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
 Abbrechen übernimmt keine neue Zuordnung.
 

@@ -58,6 +58,15 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+`tests_ha/test_local_wizard.py` exercises the complete Alpha 12 local setup:
+missing-receiver guidance and registry retry, normalized preview, unavailable
+versus zero values, energy warnings, explicit creation, editing/cancellation,
+cleared optional fields, switching receiver and source changes before saving.
+The preview must not subscribe to sources. Replacement confirmation also keeps
+working when sources disappear while open. All inputs are synthetic; no receiver,
+cloud account or charger is contacted. German and English review placeholders
+and menu actions are checked together.
+
 The lifecycle cases in `tests_ha/test_integration.py` suspend the integration's
 registered options-update listener while HA unloads or reloads its entry. They
 then resume it and also invoke a callback that starts late. An obsolete listener

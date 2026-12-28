@@ -27,6 +27,13 @@ def suggestions(result):
     }
 
 
+async def save_review(hass, result):
+    assert result["type"] is FlowResultType.MENU
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "finish_local"}
+    )
+
+
 @pytest.mark.parametrize(
     "field,unit,reason",
     [
@@ -78,6 +85,7 @@ async def test_cleared_optional_selection_does_not_return_after_error(hass, sour
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], submitted
     )
+    result = await save_review(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert "total_energy" not in result["data"]["entities"]
     await hass.async_block_till_done()
@@ -93,6 +101,8 @@ async def test_offline_sources_do_not_block_setup(hass, source, state):
             hass.states.async_set(entity_id, state)
     result = await start(hass, device)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], mapping)
+    assert result["step_id"] == "local_review_waiting"
+    result = await save_review(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
 
@@ -109,6 +119,7 @@ async def test_compatible_units_are_not_forced_to_canonical_values(hass, source)
         hass.states.async_set(mapping[field], value, {"unit_of_measurement": unit})
     result = await start(hass, device)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], mapping)
+    result = await save_review(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
 
@@ -143,7 +154,7 @@ async def test_registry_failures_have_specific_reasons(hass, source, entity_regi
 async def test_invalid_reconfigure_preserves_identity_and_existing_configuration(
     hass, source, entity_registry
 ):
-    device, mapping = source
+    _, mapping = source
     entry = await setup_entry(hass, source)
     total = bridge_id(entity_registry, entry, "total_energy")
     before = dict(entry.data)

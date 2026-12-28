@@ -1,3 +1,3 @@
 """Experimental protocol primitives. Importing this package performs no I/O."""
 
-__version__ = "0.1.0a11"
+__version__ = "0.1.0a12"

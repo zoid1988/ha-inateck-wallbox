@@ -89,9 +89,43 @@
       },
       "confirm_source_replacement": {
         "title": "Empfängerwechsel bestätigen",
-        "description": "Prüfe, dass die neu zugeordneten Sensoren zu derselben Wallbox gehören. Die vorhandene HA-Historie bleibt diesem Eintrag zugeordnet. Ein neuer Energiezähler kann einen anderen Stand haben; fehlende Energie wird nicht ergänzt.",
+        "description": "Prüfe, dass die neu zugeordneten Sensoren zu derselben Wallbox gehören. Die vorhandene HA-Historie bleibt diesem Eintrag zugeordnet. Ein neuer Energiezähler kann einen anderen Stand haben; fehlende Energie wird nicht ergänzt.\n\n**Gemeldete Werte in Home Assistant**\n\n- Leistung: {power}\n- Strom: {current}\n- Stromvorgabe: {current_limit}\n- Gemeldete Spannung: {voltage}\n- Temperatur: {temperature}\n- Sitzungsenergie: {session_energy}\n- Gesamtenergie: {total_energy}\n- Antwortalter: {reply_age}\n\nVerfügbare Quellen: {available_count} von {mapped_count}. „—“ bedeutet nicht zugeordnet oder nicht verfügbar, niemals null. Die Übersicht liest nur vorhandene HA-Zustände. Ohne passende Frische-Diagnosen lässt sich die Aktualität nicht unabhängig bestätigen.",
         "data": {
           "confirm": "Das ist dieselbe Wallbox und die neuen Quellen sind richtig zugeordnet."
+        }
+      },
+      "local_waiting": {
+        "title": "Lokalen Empfänger vorbereiten",
+        "description": "Home Assistant kennt noch kein ESPHome-Gerät. Richte zuerst einen ESPHome-Empfänger ein, der dekodierten Wallbox-Status und tatsächliche Leistung bereitstellt. Ein reiner FFE1-Hexsensor genügt dafür nicht. Diese Integration ordnet vorhandene Sensoren zu; sie installiert keine Firmware und benötigt für diesen lokalen Weg kein Origin-Konto.\n\nWenn das Gerät in HA vorhanden ist, klicke auf Weiter. Es wird nur die HA-Geräteliste erneut geprüft. Anleitung: https://github.com/zoid1988/ha-inateck-wallbox/blob/main/docs/local-setup.md"
+      },
+      "local_review": {
+        "title": "Zuordnung vor dem Speichern prüfen",
+        "description": "Die erforderlichen Quellen liefern derzeit auswertbare HA-Zustände. Prüfe, ob Status, tatsächliche Leistung und optionale Messwerte zu deiner Wallbox gehören. Der Eintrag wird erst mit „Wallbox-Eintrag anlegen“ gespeichert.\n\n**Gemeldete Werte in Home Assistant**\n\n- Leistung: {power}\n- Strom: {current}\n- Stromvorgabe: {current_limit}\n- Gemeldete Spannung: {voltage}\n- Temperatur: {temperature}\n- Sitzungsenergie: {session_energy}\n- Gesamtenergie: {total_energy}\n- Antwortalter: {reply_age}\n\nVerfügbare Quellen: {available_count} von {mapped_count}. „—“ bedeutet nicht zugeordnet oder nicht verfügbar, niemals null. Die Übersicht liest nur vorhandene HA-Zustände. Ohne passende Frische-Diagnosen lässt sich die Aktualität nicht unabhängig bestätigen.",
+        "menu_options": {
+          "finish_local": "Wallbox-Eintrag anlegen",
+          "entities": "Zuordnung ändern",
+          "local": "Anderen Empfänger auswählen",
+          "local_review": "Messwerte erneut prüfen"
+        }
+      },
+      "local_review_waiting": {
+        "title": "Zuordnung vorbereitet · Messwerte fehlen",
+        "description": "Mindestens eine erforderliche Quelle liefert derzeit keine gültigen verfügbaren Daten. Du kannst den Empfänger trotzdem zuordnen. Der neue Eintrag wartet danach auf gültige Messwerte; fehlende Werte werden nicht durch null ersetzt. Prüfe die Zuordnung oder wähle bewusst „Wallbox-Eintrag anlegen“.\n\n**Gemeldete Werte in Home Assistant**\n\n- Leistung: {power}\n- Strom: {current}\n- Stromvorgabe: {current_limit}\n- Gemeldete Spannung: {voltage}\n- Temperatur: {temperature}\n- Sitzungsenergie: {session_energy}\n- Gesamtenergie: {total_energy}\n- Antwortalter: {reply_age}\n\nVerfügbare Quellen: {available_count} von {mapped_count}. „—“ bedeutet nicht zugeordnet oder nicht verfügbar, niemals null. Die Übersicht liest nur vorhandene HA-Zustände. Ohne passende Frische-Diagnosen lässt sich die Aktualität nicht unabhängig bestätigen.",
+        "menu_options": {
+          "finish_local": "Wallbox-Eintrag anlegen",
+          "entities": "Zuordnung ändern",
+          "local": "Anderen Empfänger auswählen",
+          "local_review": "Messwerte erneut prüfen"
+        }
+      },
+      "local_review_energy_warning": {
+        "title": "Zuordnung prüfen · Energieproblem gemeldet",
+        "description": "Die erforderlichen HA-Quellen sind auswertbar, aber der zugeordnete Empfänger meldet ein Energieproblem. Einrichten korrigiert weder den Zähler noch fehlende Historie. Prüfe die Energiequellen vor „Wallbox-Eintrag anlegen“; der Problemstatus bleibt im Eintrag sichtbar.\n\n**Gemeldete Werte in Home Assistant**\n\n- Leistung: {power}\n- Strom: {current}\n- Stromvorgabe: {current_limit}\n- Gemeldete Spannung: {voltage}\n- Temperatur: {temperature}\n- Sitzungsenergie: {session_energy}\n- Gesamtenergie: {total_energy}\n- Antwortalter: {reply_age}\n\nVerfügbare Quellen: {available_count} von {mapped_count}. „—“ bedeutet nicht zugeordnet oder nicht verfügbar, niemals null. Die Übersicht liest nur vorhandene HA-Zustände. Ohne passende Frische-Diagnosen lässt sich die Aktualität nicht unabhängig bestätigen.",
+        "menu_options": {
+          "finish_local": "Wallbox-Eintrag anlegen",
+          "entities": "Zuordnung ändern",
+          "local": "Anderen Empfänger auswählen",
+          "local_review": "Messwerte erneut prüfen"
         }
       }
     },

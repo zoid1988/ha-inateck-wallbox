@@ -1,11 +1,18 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.11** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.12** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
-Alpha.11 adds a native HA Repairs warning for missing, disabled or replaced local
+Alpha.12 adds a complete local setup review: the local path stays visible without
+a receiver, explains its prerequisites, previews normalized HA values and allows
+editing, choosing another receiver, rechecking and explicit creation. Offline
+required sources and reported energy problems have separate explanations. A
+receiver replacement shows the same readings in its existing confirmation.
+See [alpha.12 scope](release-notes-alpha12.md).
+
+Alpha.11 introduced a native HA Repairs warning for missing, disabled or replaced local
 source assignments, with an explicit hand-off to reconfiguration. See the
 [repair guide](local-setup.md#hinweis-unter-reparaturen) and [change notes](release-notes-alpha11.md).
 
@@ -62,7 +69,10 @@ bootstrap download limitation; installation alone does not verify cloud access.
 3. Restart HA, then open **Settings → Devices & services → Add integration →
    Inateck Wallbox**. Choose **Local preferred · ESPHome** or **Origin cloud · no ESP**.
 4. For local setup, choose the receiver and map its status/power and optional
-   measurements. Confirm that readings agree with the source entities.
+   measurements. Review the reported values, edit or recheck as needed, then
+   explicitly choose **Create wallbox entry**. An offline receiver can be assigned;
+   the review explains which values are unavailable. This is a preview of HA
+   states, not an independent hardware or freshness confirmation.
 5. For cloud setup, sign in with Origin and select the supported charger. On first
    use, HA asks permission to download about 52 MB of pinned Origin app data from
    the third-party APKPure mirror. No app is executed; credentials go only to Origin.
@@ -76,7 +86,7 @@ developer files, compiler or phone backup. Building the separate experimental
 ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.11.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.12.zip`.
 Successful HA jobs also provide temporary [CI review downloads](ci.md#downloadable-ha-review-packages)
 of this archive and its synthetic test report.
 No tagged release asset is published yet. Public source visibility and passing

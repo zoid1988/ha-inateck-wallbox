@@ -1,7 +1,8 @@
 # Verbindlicher Entwicklungsplan
 
-Stand: 27. Dezember 2026. Ausgangspunkt: `fdf50aa`, Integration
-`0.1.0-alpha.11`. Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
+Stand: 28. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
+`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 12.
+Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
 
 ## 1. Das nächste Produktziel
@@ -53,6 +54,12 @@ A0 verbessert einmalig den Arbeitsablauf. D1 Ladesteuerung und D2 Katalog sind
 spätere Pakete. Ein belegter Fehler unterbricht diese Reihenfolge für genau
 dessen Behebung; danach geht es zum fehlgeschlagenen Abnahmepunkt zurück.
 
+**Entscheidung 28.12.2026:** Auf ausdrücklichen Nutzerwunsch nach einem größeren
+Arbeitspaket wird während der Gerätepause L1 vorgezogen: den vorhandenen lokalen
+Erstnutzerpfad als zusammenhängenden Assistenten abschließen. L1 hängt weder vom
+Origin-Erstzugang noch von verfügbarer Hardware ab. Es ersetzt keine der realen
+Abnahmen und eröffnet keinen weiteren Protokoll- oder Cloud-Forschungszweig.
+
 Zeitangaben unten sind Arbeitsbudgets für einen ersten Durchlauf, keine
 Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 
@@ -60,6 +67,7 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | --- | --- | --- | --- | --- |
 | A0 | P0, einmalig | Sparsame CI und ein gepflegter Arbeitsstand | Keine Hardware | 30–45 Minuten |
 | A1 | P0 | Installation aus dem Marketplace belegt | Separate HA-Testumgebung, GitHub-Verbindung | 45–60 Minuten |
+| L1 | P1, vorgezogen | Geführte lokale Einrichtung mit geprüfter Messwertvorschau | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
 | B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
 | B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
@@ -140,6 +148,44 @@ Prüfungen für Repository/Marketplace/hassfest, die vollständige HA-Matrix und
 Python/native waren erfolgreich. Die Prüfung der Textkorrektur erfolgte an
 Quellen/Struktur und vorhandenen Tests; eine neue Live-GUI-Probe wurde nicht
 als zusätzlicher Nachweis behauptet.
+
+### L1 — Lokale Einrichtung für neue Nutzer fertigstellen
+
+**Nutzerziel:** Nach der Installation erkennt ein neuer Nutzer, was lokal benötigt
+wird, wählt seinen vorhandenen Empfänger, prüft die zugeordneten Messwerte und
+legt den Eintrag bewusst an. Fehler lassen sich im selben Ablauf korrigieren.
+
+**Lieferumfang Alpha 12:**
+
+1. Lokaler Einstieg bleibt auch ohne ESP sichtbar; Vorbereitung erklärt die
+   Voraussetzungen und prüft nach Fortsetzen erneut HAs Gerätebestand.
+2. Sensorzuordnung führt vor dem Speichern zu einer Vorschau: Leistung,
+   Strom/Stromvorgabe, Spannung, Temperatur, Sitzungs-/Gesamtenergie und Antwortalter
+   in den Laufzeiteinheiten. Fehlende Werte bleiben von null unterscheidbar.
+3. Nicht verfügbare Pflichtquellen und gemeldete Energieprobleme erhalten eigene
+   Hinweise. Zuordnung ändern, anderen Empfänger wählen, erneut prüfen und
+   ausdrücklich anlegen sind vollständige Wege des Assistenten.
+4. Quellenidentität, Einheiten und Empfängerbelegung werden vor dem Speichern
+   erneut validiert. Der bestehende bestätigte Empfängertausch bekommt dieselbe
+   Vorschau; Bestandsdaten und Eintragsversion bleiben kompatibel.
+5. Deutsche/englische Texte, durchgehende HA-Flow-Tests, aktualisierte Anleitung,
+   Versionsmetadaten und Upgrade-/Rollback-Nachweis gehören zum selben Paket.
+
+**Abnahme:** Ganze Abläufe einschließlich Abbrechen, Korrigieren, bewusst leerer
+Zusatzfelder, Empfängerwechsel und veränderter Quellen werden mit echten HA-
+Flow-Managern geprüft. Die Vorschau liest nur vorhandene HA-Zustände, eröffnet
+keine Verbindung und legt keinen Eintrag vor der Bestätigung an. Zusätzlich
+wird der deutsche Klickpfad in einer getrennten HA-Instanz mit künstlichen
+Quellen bis zum laufenden Eintrag geprüft. Das ist eine GUI-Probe der lokal
+installierten Komponente, keine erneute Marketplace-Installationsabnahme.
+
+**Grenze:** Ein Offline-Empfänger darf bewusst eingerichtet werden. Eine
+Vorschau bestätigt weder Messgenauigkeit noch physische Verbindung oder Frische
+ohne geeignete Diagnosequelle. Kein Firmware-Installer, keine automatische
+Cloud-Anmeldung und keine Ladesteuerungsfreigabe gehören zu diesem Paket.
+
+Details und Nachweise: [Alpha 12](release-notes-alpha12.md),
+[lokale Einrichtung](local-setup.md), [Tests](testing.md).
 
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
@@ -365,6 +411,7 @@ Entwicklungszeit einplanen.
 | Plan | Erarbeitet | Dieses Dokument als gemeinsame Referenz verwenden |
 | A0 | Abgeschlossen: vier Workflows auf `5729687` grün, Dokumentations-Push `b0ab46f` nur Repository validation, ebenfalls grün | Bei relevanten Codeänderungen weiter zugehörige Checks ausführen |
 | A1 | Abgeschlossen: reale Erstinstallation, Update, Neustart/Assistent und Entfernung auf HA 2026.12.3; Testzugang bereinigt | B1/B2 müssen weiterhin reale Datenquellen bestätigen; siehe Installationsnachweis |
+| L1 | Softwareabnahme Alpha 12 bestanden: vollständiger lokaler Assistent, Vorschau und Korrekturwege; HA-Tests, deutsche GUI-Probe und Alpha-11/12-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -375,8 +422,12 @@ Entwicklungszeit einplanen.
 benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
 Die zusätzliche Herstelleranfrage ist geschlossen und keine weitere Abhängigkeit.
 B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
-Es wird kein weiteres unabhängiges Pflichtpaket durch zusätzliche Werkzeuge
-oder Funktionen erfunden. C1 erhält keine vorgezogene Freigabe. Private
+L1 schließt auf Nutzerwunsch den lokalen Einrichtungsablauf in einem größeren
+Softwarepaket ab; Einzelheiten und Prüfumfang stehen in den
+[Alpha-12-Änderungsnotizen](release-notes-alpha12.md). Anschließend gilt wieder
+der nächste fehlende Abnahmepunkt;
+weitere Mini-Erweiterungen werden nicht als Ersatz für Geräteabnahmen angehängt.
+C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 
 **Gezielte Fehlerbehebung 28.12.2026:** Die Prüfung des HA-Diagnosewegs fand

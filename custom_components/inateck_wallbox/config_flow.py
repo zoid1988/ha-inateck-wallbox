@@ -25,6 +25,7 @@ from .const import (
 )
 from .origin_flow import OriginOptionsFlow, OriginSteps
 from .source import (
+    LocalSource,
     is_esphome_device,
     mapping_bindings,
     mapping_errors,
@@ -43,6 +44,8 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         self._replace_source = False
         self._replacement_mapping: dict[str, str] | None = None
         self._replacement_bindings: dict[str, str] = {}
+        self._local_mapping: dict[str, str] | None = None
+        self._local_bindings: dict[str, str] = {}
 
     @staticmethod
     @callback
@@ -61,12 +64,7 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         if user_input is not None and CONF_SOURCE_DEVICE in user_input:
             self._setup_mode = MODE_LOCAL
             return await self.async_step_local(user_input)
-        choices = ["cloud"]
-        if any(
-            is_esphome_device(self.hass, d.id) for d in dr.async_get(self.hass).devices
-        ):
-            choices.insert(0, "local")
-        return self.async_show_menu(step_id="user", menu_options=choices)
+        return self.async_show_menu(step_id="user", menu_options=["local", "cloud"])
 
     async def async_step_cloud(self, user_input=None):
         return await self.async_step_origin_login()
@@ -82,6 +80,13 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
 
     async def async_step_local(self, user_input=None):
         self._abort_if_reconfigure_entry_removed()
+        if user_input is None and not any(
+            is_esphome_device(self.hass, device.id)
+            for device in dr.async_get(self.hass).devices
+        ):
+            return self.async_show_form(
+                step_id="local_waiting", data_schema=p.Schema({})
+            )
         errors = {}
         if user_input is not None:
             device = user_input[CONF_SOURCE_DEVICE]
@@ -89,6 +94,8 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_source"
             else:
                 self._source_device = device
+                self._local_mapping = None
+                self._local_bindings = {}
                 self._name = (
                     user_input.get(CONF_NAME, "Inateck Wallbox").strip()
                     or "Inateck Wallbox"
@@ -106,17 +113,25 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="local",
             errors=errors,
-            data_schema=p.Schema(
-                {
-                    p.Required(CONF_SOURCE_DEVICE): selector.DeviceSelector(
-                        {"filter": {"integration": "esphome"}}
-                    ),
-                    p.Optional(
-                        CONF_NAME, default="Inateck Wallbox"
-                    ): selector.TextSelector(),
-                }
+            data_schema=self.add_suggested_values_to_schema(
+                p.Schema(
+                    {
+                        p.Required(CONF_SOURCE_DEVICE): selector.DeviceSelector(
+                            {"filter": {"integration": "esphome"}}
+                        ),
+                        p.Optional(
+                            CONF_NAME, default=self._name
+                        ): selector.TextSelector(),
+                    }
+                ),
+                {CONF_SOURCE_DEVICE: self._source_device}
+                if self._source_device
+                else {},
             ),
         )
+
+    async def async_step_local_waiting(self, user_input=None):
+        return await self.async_step_local()
 
     def _schema(self, defaults: dict) -> p.Schema:
         fields = {}
@@ -138,7 +153,11 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         self._abort_if_reconfigure_entry_removed()
         errors = {}
-        defaults = suggested_mapping(self.hass, self._source_device)
+        defaults = (
+            self._local_mapping
+            if self._local_mapping is not None
+            else suggested_mapping(self.hass, self._source_device)
+        )
         if user_input is not None:
             user_input = {
                 key: value for key, value in user_input.items() if value is not None
@@ -159,10 +178,107 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
                     self._replacement_mapping = dict(user_input)
                     self._replacement_bindings = mapping_bindings(self.hass, user_input)
                     return await self.async_step_confirm_source_replacement()
+                if self.source != "reconfigure":
+                    self._local_mapping = dict(user_input)
+                    self._local_bindings = mapping_bindings(self.hass, user_input)
+                    return await self.async_step_local_review()
                 return await self._finish_local_mapping(user_input)
         return self.async_show_form(
             step_id="entities", errors=errors, data_schema=self._schema(defaults)
         )
+
+    def _checked_mapping_errors(self, mapping, bindings):
+        errors = mapping_errors(
+            self.hass, self._source_device, mapping, check_units=True
+        )
+        if errors:
+            return errors
+        current = mapping_bindings(self.hass, mapping)
+        return {
+            key: "mapping_missing"
+            for key, binding in bindings.items()
+            if current.get(key) != binding
+        }
+
+    def _local_preview(self, mapping, bindings):
+        # LocalSource construction only reads HA state; subscriptions start
+        # separately at runtime. Preview never opens a device/account transport.
+        source = LocalSource(
+            self.hass,
+            self._source_device,
+            dict(mapping),
+            dict(bindings),
+        )
+        available = {key for key in mapping if source.available(key)}
+        values = {
+            "mapped_count": str(len(mapping)),
+            "available_count": str(len(available)),
+        }
+        for field in FIELDS:
+            if field.unit:
+                value = source.value(field.key) if field.key in available else None
+                if field.key == "reply_age" and field.key in available:
+                    value = source.reply_age()
+                values[field.key] = (
+                    "—" if value is None else f"{value:.6g} {field.unit}"
+                )
+        ready = all(field.key in available for field in FIELDS if field.required)
+        energy_problem = "energy_problem" in available and source.value(
+            "energy_problem"
+        )
+        return values, ready, energy_problem
+
+    async def async_step_local_review(self, user_input=None):
+        if self.source == "reconfigure" or self._local_mapping is None:
+            return self.async_abort(reason="source_missing")
+        if error := self._source_device_error(self._source_device):
+            return self.async_abort(
+                reason="source_missing" if error == "invalid_source" else error
+            )
+        errors = self._checked_mapping_errors(self._local_mapping, self._local_bindings)
+        if errors:
+            return self.async_show_form(
+                step_id="entities",
+                errors=errors,
+                data_schema=self._schema(self._local_mapping),
+            )
+        preview, ready, energy_problem = self._local_preview(
+            self._local_mapping, self._local_bindings
+        )
+        step_id = (
+            "local_review_waiting"
+            if not ready
+            else "local_review_energy_warning"
+            if energy_problem
+            else "local_review"
+        )
+        return self.async_show_menu(
+            step_id=step_id,
+            menu_options=["finish_local", "entities", "local", "local_review"],
+            description_placeholders=preview,
+        )
+
+    async def async_step_local_review_waiting(self, user_input=None):
+        return await self.async_step_local_review()
+
+    async def async_step_local_review_energy_warning(self, user_input=None):
+        return await self.async_step_local_review()
+
+    async def async_step_finish_local(self, user_input=None):
+        if self.source == "reconfigure" or self._local_mapping is None:
+            return self.async_abort(reason="source_missing")
+        if error := self._source_device_error(self._source_device):
+            return self.async_abort(
+                reason="source_missing" if error == "invalid_source" else error
+            )
+        errors = self._checked_mapping_errors(self._local_mapping, self._local_bindings)
+        if errors:
+            return self.async_show_form(
+                step_id="entities",
+                errors=errors,
+                data_schema=self._schema(self._local_mapping),
+            )
+        return await self._finish_local_mapping(self._local_mapping)
 
     async def _finish_local_mapping(self, mapping):
         self._abort_if_reconfigure_entry_removed()
@@ -257,16 +373,9 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
                         {CONF_SOURCE_DEVICE: self._source_device}
                     )
                 mapping = self._replacement_mapping
-                errors = mapping_errors(
-                    self.hass, self._source_device, mapping, check_units=True
+                errors = self._checked_mapping_errors(
+                    mapping, self._replacement_bindings
                 )
-                if not errors:
-                    current = mapping_bindings(self.hass, mapping)
-                    errors = {
-                        key: "mapping_missing"
-                        for key, binding in self._replacement_bindings.items()
-                        if current.get(key) != binding
-                    }
                 if errors:
                     self._replacement_mapping = None
                     self._replacement_bindings = {}
@@ -279,6 +388,9 @@ class WallboxConfigFlow(OriginSteps, ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="confirm_source_replacement",
             errors=errors,
+            description_placeholders=self._local_preview(
+                self._replacement_mapping, self._replacement_bindings
+            )[0],
             data_schema=p.Schema(
                 {p.Required("confirm", default=False): selector.BooleanSelector()}
             ),
