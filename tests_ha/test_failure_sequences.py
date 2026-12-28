@@ -2,11 +2,12 @@
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import aiomqtt
 import pytest
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.helpers import issue_registry as ir
 
 from custom_components.inateck_wallbox import cloud as module
 from custom_components.inateck_wallbox._protocol.codec import (
@@ -17,13 +18,15 @@ from custom_components.inateck_wallbox._protocol.origin import (
     OriginError,
     OriginProblem,
 )
+from custom_components.inateck_wallbox.const import DOMAIN
 from custom_components.inateck_wallbox.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.inateck_wallbox.source_issue import source_issue_id
 
 from .test_cloud import Broker, linked, until
 from .test_cloud import cloud_dependencies as cloud_dependencies  # noqa: PLC0414 - fixture re-export
-from .test_integration import bridge_id
+from .test_integration import bridge_id, setup_entry
 from .test_modes import cloud_entry
 from .test_origin_flow import TOKEN, device
 
@@ -200,7 +203,7 @@ async def test_repeated_reload_closes_old_cloud_workers_and_retains_entity_ids(
     power = bridge_id(entity_registry, entry, "power")
     for _ in range(6):
         old = entry.runtime_data
-        await until(lambda: old.cloud.state.accepted == 1)
+        await until(lambda old=old: old.cloud.state.accepted == 1)
         await hass.async_block_till_done()
         task = old.cloud._task
         assert await hass.config_entries.async_unload(entry.entry_id)
@@ -225,6 +228,66 @@ async def test_repeated_reload_closes_old_cloud_workers_and_retains_entity_ids(
     assert client.async_profile.await_count == 7
     assert all(latest_request(b).command == 0x52 for b in brokers)
     assert not hass.services.async_services().get("inateck_wallbox")
+
+
+@pytest.mark.parametrize("mode", ["local", "cloud"])
+async def test_removal_after_failed_unload_closes_owned_resources(
+    hass, source, entity_registry, cloud_dependencies, mode
+):
+    _client, broker, factory = cloud_dependencies
+    entry = (
+        await cloud_entry(hass) if mode == "cloud" else await setup_entry(hass, source)
+    )
+    runtime = entry.runtime_data
+    if mode == "cloud":
+        await until(lambda: runtime.cloud.state.accepted == 1)
+    await hass.async_block_till_done()
+    worker = runtime.cloud._task
+    try:
+        with patch.object(
+            hass.config_entries, "async_unload_platforms", AsyncMock(return_value=False)
+        ):
+            assert not await hass.config_entries.async_unload(entry.entry_id)
+        assert entry.state is ConfigEntryState.FAILED_UNLOAD
+        assert entry.runtime_data is runtime
+        assert not runtime.source._closed
+        result = await hass.config_entries.async_remove(entry.entry_id)
+        await hass.async_block_till_done()
+        assert result["require_restart"] is True
+        assert hass.config_entries.async_get_entry(entry.entry_id) is None
+        assert runtime.source._closed and runtime.cloud._closed
+        assert not runtime.source._unsub
+        assert runtime.source._task is None or runtime.source._task.done()
+        assert runtime.cloud._task is None and runtime.cloud._timer is None
+        assert not entry.update_listeners
+        assert runtime.unsubscribe is not None
+        runtime.unsubscribe()  # Repeated cleanup must remain harmless.
+        if runtime.control:
+            assert runtime.control.diagnostic_summary()["stopped"]
+            assert not runtime.control.diagnostic_summary()["monitoring"]
+        if mode == "cloud":
+            assert worker.done() and broker.entered == broker.closed == 1
+        else:
+            factory.assert_not_called()
+            assert all(
+                entity_registry.async_get(entity_id) for entity_id in source[1].values()
+            )
+            entity_registry.async_remove(source[1]["power"])
+            await hass.async_block_till_done()
+            assert (
+                ir.async_get(hass).async_get_issue(
+                    DOMAIN, source_issue_id(entry.entry_id)
+                )
+                is None
+            )
+        attempts = factory.call_count
+        await runtime.source.async_refresh(force=True)
+        await runtime.cloud.async_apply(enabled=True, force=True)
+        assert factory.call_count == attempts
+    finally:
+        if runtime.control:
+            await runtime.control.async_stop()
+        await runtime.source.async_stop()
 
 
 async def test_live_cloud_failure_exhausts_retries_and_explicit_retry_recovers(

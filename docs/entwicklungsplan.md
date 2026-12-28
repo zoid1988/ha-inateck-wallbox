@@ -459,6 +459,20 @@ synthetische Quellen; keine Geräte-/Kontozugriffe oder Änderung der Freigaben.
 Alle 314 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
 Paketprobe auf .3 bestanden lokal; Ruff, Public-tree und Diffprüfung ebenfalls.
 
+**Löschen nach fehlgeschlagenem Entladen, 28.12.2026:** Nach einem
+Plattform-Unload-Fehler entfernte HA zwar den Eintrag, dessen lokale Beobachter
+beziehungsweise Cloud-Verbindung konnten jedoch weiterlaufen. Die Entfernung
+meldet jetzt die eigenen Rückrufe idempotent ab und beendet Überwachung,
+Datenquelle und Cloud-Worker; die Quelle wird auch bei einem Fehler während
+der vorherigen Aufräumschritte zum Beenden aufgerufen. Zwei HA-Abläufe sichern
+lokale und simulierte Cloud-Ressourcen, geschlossene MQTT-Verbindung, entfernte
+Timer, erhaltene ESPHome-Quellen und keine neu entstehenden verwaisten
+Reparaturhinweise ab. HAs `require_restart` bleibt für die hängende Plattform
+wahr. Beide Fälle scheiterten vorher und bestehen nach der Korrektur. Keine
+Geräte-/Kontozugriffe, Firmwareänderung oder neue Freigabe.
+Alle 316 HA-Tests jeweils auf .0/.3, 1.234 Python-/C++-Tests und die kalte
+Paketprobe auf .3 bestanden lokal; Ruff, Public-tree und Diffprüfung ebenfalls.
+
 Für spätere Statusänderungen je Paket nur ergänzen:
 `Datum – Commit/Image – Prüfumgebung – Ergebnis – Nachweis – nächster Schritt`.
 Historische Fehlversuche bleiben in den verlinkten Nachweisen nachvollziehbar.

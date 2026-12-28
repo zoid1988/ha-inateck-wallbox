@@ -172,6 +172,10 @@ Cleared optional selections stay empty after an error. See the
 
 ## Troubleshooting
 
+If HA requests a restart when removing the integration after a platform unload
+failure, follow that request. Removal also closes this entry's own observers,
+connections and timers; HA can still need a restart for remaining platform state.
+
 The integration's diagnostic payload uses schema 7 and includes `entry_state`
 and `runtime_available`. A failed setup or an unloaded entry can still produce
 a diagnostic download. Without a loaded runtime it contains only fixed setup

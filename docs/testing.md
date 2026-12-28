@@ -67,6 +67,15 @@ source values; after unload, derived values remain unavailable. These are
 deterministic HA lifecycle tests with synthetic sources and no network/device
 access, not an ESP or charger reconnection test.
 
+`tests_ha/test_failure_sequences.py` also forces a platform unload failure,
+then removes the entry through HA. Both local and synthetic cloud cases must
+close the integration's own observers, worker, MQTT connection and timers,
+unregister its listeners and resist restarting through an old refresh call.
+The local source entities survive removal; later source changes must not
+recreate a repair for the deleted entry. HA's `require_restart` response remains
+true for the platform failure. Closing owned resources does not certify that
+HA successfully unloaded every platform.
+
 The protocol suite below stays independent of Home Assistant. For the new
 read-only component, use a separate Python 3.14.2+ environment:
 

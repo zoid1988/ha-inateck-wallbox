@@ -1,5 +1,6 @@
 """Inateck Wallbox alpha. The first adapter observes existing ESPHome data."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
@@ -47,6 +48,7 @@ class WallboxRuntime:
     via_device_id: str | None = None
     cloud: CloudSource | None = None
     control: LocalControls | None = None
+    unsubscribe: Callable[[], None] | None = None
 
 
 type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
@@ -154,12 +156,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
 
     # Registry IDs also resolve a rename made while this listener was unloaded.
     # Filter by stable identity, so rapid repeated renames cannot be missed.
-    entry.async_on_unload(
-        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, registry_updated)
-    )
-    entry.async_on_unload(
-        hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, registry_updated)
-    )
+    unsubscribe_callbacks = [
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, registry_updated),
+        hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, registry_updated),
+    ]
 
     def runtime_is_current() -> bool:
         return (
@@ -181,10 +181,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
             await entry.runtime_data.control.async_stop()
         await entry.runtime_data.source.async_stop()
 
-    entry.async_on_unload(entry.add_update_listener(updated))
-    entry.async_on_unload(
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown)
+    unsubscribe_callbacks.extend(
+        (
+            entry.add_update_listener(updated),
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, shutdown),
+        )
     )
+
+    @callback
+    def unsubscribe():
+        # HA may skip its normal unload cleanup after a platform failure.
+        # The same cleanup can safely run from normal unload or entry removal.
+        while unsubscribe_callbacks:
+            unsubscribe_callbacks.pop()()
+
+    runtime.unsubscribe = unsubscribe
+    entry.async_on_unload(unsubscribe)
     if control:
         await control.async_start()
     await entry.runtime_data.source.async_start()
@@ -215,3 +227,11 @@ def _clear_checkpoint(hass, entry_id):
 
 async def async_remove_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> None:
     _clear_checkpoint(hass, entry.entry_id)
+    if runtime := getattr(entry, "runtime_data", None):
+        try:
+            if runtime.unsubscribe:
+                runtime.unsubscribe()
+            if runtime.control:
+                await runtime.control.async_stop()
+        finally:
+            await runtime.source.async_stop()
