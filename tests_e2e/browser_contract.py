@@ -4,6 +4,62 @@ from urllib.parse import urlsplit
 
 CASES = ("de-desktop", "de-mobile", "en-desktop", "en-mobile")
 SCREENSHOTS = ("setup", "source-review", "journal-csv", "failure")
+REQUEST_FAILURES = {
+    "ERR_ABORTED",
+    "ERR_FAILED",
+    "ERR_EMPTY_RESPONSE",
+    "ERR_CONNECTION_RESET",
+    "ERR_CONNECTION_REFUSED",
+    "ERR_CONNECTION_CLOSED",
+    "ERR_TIMED_OUT",
+    "ERR_CONTENT_DECODING_FAILED",
+    "ERR_INCOMPLETE_CHUNKED_ENCODING",
+    "other",
+}
+RESOURCE_TYPES = {
+    "document",
+    "script",
+    "stylesheet",
+    "image",
+    "font",
+    "xhr",
+    "fetch",
+    "other",
+}
+PAGE_ERROR_KINDS = {
+    "module_fetch",
+    "syntax",
+    "reference",
+    "property_access",
+    "security",
+    "other",
+}
+
+
+def request_failure(code, resource_type):
+    """Reduce engine messages to fixed categories; never retain URLs or text."""
+    normalized = str(code).removeprefix("net::")
+    return {
+        "code": normalized if normalized in REQUEST_FAILURES else "other",
+        "resource": resource_type if resource_type in RESOURCE_TYPES else "other",
+    }
+
+
+def page_error_kind(error):
+    message = str(error)
+    if "dynamically imported module" in message or "module script" in message:
+        return "module_fetch"
+    if "SyntaxError" in message or "Unexpected token" in message:
+        return "syntax"
+    if "ReferenceError" in message or "is not defined" in message:
+        return "reference"
+    if "Cannot read properties" in message or "is not a function" in message:
+        return "property_access"
+    if "SecurityError" in message or "Access is denied" in message:
+        return "security"
+    return "other"
+
+
 BROWSER_CHECKS = {
     "native_browser_login",
     "locale_rendered",
@@ -45,6 +101,8 @@ def reviewed_failure(value):
         "failed_local_requests",
         "local_http_errors",
         "login_page",
+        "request_failures",
+        "page_error_kinds",
     }
     if not isinstance(value, dict) or set(value) != keys:
         raise ValueError("Invalid browser failure diagnostics")
@@ -54,6 +112,7 @@ def reviewed_failure(value):
         or not all(isinstance(item, str) for item in checks)
         or len(checks) != len(set(checks))
         or not set(checks) <= BROWSER_CHECKS
+        or not isinstance(value["error"], str)
         or value["error"] not in {"timeout", "assertion", "browser", "other"}
         or not all(
             type(value[key]) is bool
@@ -63,6 +122,26 @@ def reviewed_failure(value):
             type(value[key]) is int and 0 <= value[key] <= 10000
             for key in ("page_errors", "failed_local_requests", "local_http_errors")
         )
+    ):
+        raise ValueError("Invalid browser failure diagnostics")
+    failures = value["request_failures"]
+    kinds = value["page_error_kinds"]
+    if (
+        not isinstance(failures, list)
+        or len(failures) > 16
+        or not all(
+            isinstance(item, dict)
+            and set(item) == {"code", "resource"}
+            and isinstance(item["code"], str)
+            and item["code"] in REQUEST_FAILURES
+            and isinstance(item["resource"], str)
+            and item["resource"] in RESOURCE_TYPES
+            for item in failures
+        )
+        or not isinstance(kinds, list)
+        or len(kinds) > len(PAGE_ERROR_KINDS)
+        or not all(isinstance(item, str) and item in PAGE_ERROR_KINDS for item in kinds)
+        or len(kinds) != len(set(kinds))
     ):
         raise ValueError("Invalid browser failure diagnostics")
     return value

@@ -119,6 +119,8 @@ def test_failure_diagnostics_allow_only_fixed_bounded_evidence(contract):
         "failed_local_requests": 1,
         "local_http_errors": 0,
         "login_page": True,
+        "request_failures": [],
+        "page_error_kinds": [],
     }
     assert contract.reviewed_failure(value) == value
     with pytest.raises(ValueError):
@@ -135,6 +137,8 @@ def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
         "failed_local_requests": 0,
         "local_http_errors": 0,
         "login_page": False,
+        "request_failures": [],
+        "page_error_kinds": [],
     }
     with pytest.raises(ValueError):
         contract.reviewed_failure(value)
@@ -142,6 +146,24 @@ def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
         contract.reviewed_failure(
             {**value, "error": "timeout", "completed_checks": ["synthetic-private"]}
         )
+
+
+def test_engine_diagnostics_reduce_messages_to_fixed_categories(contract):
+    assert contract.request_failure("net::ERR_CONTENT_DECODING_FAILED", "script") == {
+        "code": "ERR_CONTENT_DECODING_FAILED",
+        "resource": "script",
+    }
+    assert contract.request_failure("synthetic-private", "synthetic-private") == {
+        "code": "other",
+        "resource": "other",
+    }
+    assert (
+        contract.page_error_kind(
+            "Failed to fetch dynamically imported module: synthetic-private"
+        )
+        == "module_fetch"
+    )
+    assert contract.page_error_kind("synthetic-private") == "other"
 
 
 def test_timeout_kills_entire_browser_process_group_before_return(tool):

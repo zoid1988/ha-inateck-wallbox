@@ -14,7 +14,13 @@ from pathlib import Path
 from types import MappingProxyType
 from urllib.parse import urlsplit
 
-from browser_contract import reviewed_failure, route_kind, screenshot_name
+from browser_contract import (
+    page_error_kind,
+    request_failure,
+    reviewed_failure,
+    route_kind,
+    screenshot_name,
+)
 from peers import EMAIL, PASSWORD
 from playwright.async_api import async_playwright, expect
 
@@ -207,12 +213,16 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
         page = await context.new_page()
         page.set_default_timeout(15000)
         network_errors = {"failed_local_requests": 0, "local_http_errors": 0}
+        request_failures = []
 
         def request_failed(request):
             if route_kind(request.url, base) == "local":
                 network_errors["failed_local_requests"] = min(
                     10000, network_errors["failed_local_requests"] + 1
                 )
+                detail = request_failure(request.failure, request.resource_type)
+                if detail not in request_failures and len(request_failures) < 16:
+                    request_failures.append(detail)
 
         def response_received(response):
             if route_kind(response.url, base) == "local" and response.status >= 400:
@@ -225,7 +235,7 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
 
         def page_error(error):
             if len(page_errors) < 8:
-                page_errors.append("pageerror")
+                page_errors.append(page_error_kind(error))
                 print("Browser page exception: " + str(error)[:500], flush=True)
 
         page.on("pageerror", page_error)
@@ -670,6 +680,8 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                         "unexpected_websocket": "websocket" in unexpected,
                         **network_errors,
                         "login_page": urlsplit(page.url).path.startswith("/auth/"),
+                        "request_failures": request_failures,
+                        "page_error_kinds": sorted(set(page_errors)),
                     }
                 )
                 await asyncio.to_thread(
