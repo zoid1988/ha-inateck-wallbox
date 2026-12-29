@@ -151,6 +151,12 @@ def run_browser_lab(archive, python, output, cases=CASES, debug_log=None):
                     or not result_path.is_file()
                     or result_path.stat().st_size > 32768
                 ):
+                    # Temporary CI startup diagnosis: only the synthetic page's
+                    # pre-login rejection, never the surrounding native logs.
+                    diagnostic = (debug_log or work / "debug.log").read_text()
+                    for line in diagnostic.splitlines():
+                        if line.startswith("BROWSER_STARTUP_DIAGNOSTIC "):
+                            print(line[:1100])
                     raise ValueError("Browser worker failed")
                 stage = reviewed_stage(
                     json.loads(result_path.read_text()),

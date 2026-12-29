@@ -187,7 +187,7 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
             + ");"
         )
         await context.add_init_script(
-            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code, message: event.reason?.message, name: event.reason?.name})))"
+            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code, message: event.reason?.message, name: event.reason?.name, reason: event.reason})))"
         )
         unexpected = set()
         page_errors = []
@@ -239,14 +239,16 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                 print("Browser page exception: " + str(error)[:500], flush=True)
 
         page.on("pageerror", page_error)
-        page.on(
-            "console",
-            lambda message: (
+
+        def console_message(message):
+            if message.text.startswith("INATECK_LAB_REJECTION"):
                 print(message.text[:1000], flush=True)
-                if message.text.startswith("INATECK_LAB_REJECTION")
-                else None
-            ),
-        )
+                if "native_browser_login" not in checks:
+                    print(
+                        "BROWSER_STARTUP_DIAGNOSTIC " + message.text[:1000], flush=True
+                    )
+
+        page.on("console", console_message)
         try:
             await page.goto(
                 base + "/config/integrations/dashboard", wait_until="domcontentloaded"

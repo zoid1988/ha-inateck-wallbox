@@ -33,6 +33,9 @@ PAGE_ERROR_KINDS = {
     "property_access",
     "security",
     "other",
+    "abort",
+    "fetch",
+    "object_rejection",
 }
 
 
@@ -47,6 +50,12 @@ def request_failure(code, resource_type):
 
 def page_error_kind(error):
     message = str(error)
+    if message == "Object":
+        return "object_rejection"
+    if "abort" in message.lower():
+        return "abort"
+    if "Failed to fetch" in message and "module" not in message:
+        return "fetch"
     if "dynamically imported module" in message or "module script" in message:
         return "module_fetch"
     if "SyntaxError" in message or "Unexpected token" in message:
