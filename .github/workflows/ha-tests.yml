@@ -101,7 +101,7 @@ jobs:
       - name: Install pinned native HA and browser library
         run: |
           python -m pip install -r requirements-ha-test.txt -r requirements-browser.txt
-          python tools/prepare_ha_lab.py --install
+          python tools/prepare_ha_lab.py --install --browser
       - name: Prepare headless Chromium and Linux prerequisites
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/inateck-playwright

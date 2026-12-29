@@ -12,7 +12,7 @@ Use the separate HA Python 3.14.2+ environment:
 
 ```sh
 python -m pip install -r requirements-ha-test.txt -r requirements-browser.txt
-python tools/prepare_ha_lab.py --install
+python tools/prepare_ha_lab.py --install --browser
 python -m playwright install --only-shell chromium
 python tools/build_ha_alpha.py
 python tools/check_ha_browser.py --output dist/inateck-browser
@@ -24,6 +24,14 @@ Browser binaries must match the pinned `playwright==1.66.1`. These preparation
 steps may download packages; the test journeys themselves connect only to their
 temporary HA server. See Playwright's [installation](https://playwright.dev/python/docs/browsers)
 and [CI guidance](https://playwright.dev/python/docs/ci).
+
+The browser preparation also resolves the exact requirements from the installed
+HA manifests for its service-description base domains and their dependencies.
+HA's native `get_services` validates all those domains when the frontend starts,
+even when their integrations are not enabled. A minimal pytest installation can
+therefore start the backend yet fail to render the frontend (for example, without
+`hassil`). Preparation installs the packages only; it does not enable cameras,
+voice services or other integrations. The isolated laboratory still skips pip.
 
 The default installed browser cache is resolved before the child HOME is
 isolated. An explicit `PLAYWRIGHT_BROWSERS_PATH` directory can be shared by the

@@ -187,7 +187,7 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
             + ");"
         )
         await context.add_init_script(
-            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code, message: event.reason?.message, name: event.reason?.name, reason: event.reason})))"
+            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code, message: event.reason?.message, name: event.reason?.name})))"
         )
         unexpected = set()
         page_errors = []
