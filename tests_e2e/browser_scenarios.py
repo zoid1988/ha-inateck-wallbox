@@ -243,10 +243,6 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
         def console_message(message):
             if message.text.startswith("INATECK_LAB_REJECTION"):
                 print(message.text[:1000], flush=True)
-                if "native_browser_login" not in checks:
-                    print(
-                        "BROWSER_STARTUP_DIAGNOSTIC " + message.text[:1000], flush=True
-                    )
 
         page.on("console", console_message)
         try:

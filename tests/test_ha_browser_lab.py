@@ -1,5 +1,6 @@
 """Browser runner/privacy boundary checks; no browser, network or HA is started."""
 
+import hashlib
 import importlib.util
 import json
 import signal
@@ -146,6 +147,18 @@ def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
         contract.reviewed_failure(
             {**value, "error": "timeout", "completed_checks": ["synthetic-private"]}
         )
+    for invalid in (
+        {"error": []},
+        {"page_error_kinds": ["synthetic-private"]},
+        {"request_failures": [{"code": "synthetic-private", "resource": "fetch"}]},
+        {
+            "request_failures": [
+                {"code": "ERR_FAILED", "resource": "fetch", "url": "synthetic-private"}
+            ]
+        },
+    ):
+        with pytest.raises(ValueError):
+            contract.reviewed_failure({**value, "error": "timeout", **invalid})
 
 
 def test_engine_diagnostics_reduce_messages_to_fixed_categories(contract):
@@ -164,6 +177,30 @@ def test_engine_diagnostics_reduce_messages_to_fixed_categories(contract):
         == "module_fetch"
     )
     assert contract.page_error_kind("synthetic-private") == "other"
+
+
+def test_native_error_sites_expose_code_fingerprints_not_paths_or_messages(tool):
+    diagnostic = tool.native_failure_sites(
+        "synthetic-private\nError handling message: Unknown error\n"
+        "Traceback (most recent call last):\n"
+        '  File "/synthetic/private/site-packages/homeassistant/core.py", line 123, in example\n'
+        "AttributeError: synthetic-private\n"
+        "2026-12-29 12:00:00 next log with synthetic-private\n"
+    )
+    assert diagnostic == {
+        "native_error_classes": ["AttributeError"],
+        "native_code_sites": [
+            {
+                "code_sha256": hashlib.sha256(b"homeassistant/core.py").hexdigest(),
+                "line": 123,
+            }
+        ],
+    }
+    assert "synthetic-private" not in json.dumps(diagnostic)
+    assert tool.native_failure_sites("synthetic-private") == {
+        "native_error_classes": [],
+        "native_code_sites": [],
+    }
 
 
 def test_timeout_kills_entire_browser_process_group_before_return(tool):

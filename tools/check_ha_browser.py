@@ -1,8 +1,10 @@
 """Run real Chromium journeys against installed HA ZIPs and synthetic local peers."""
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -26,6 +28,53 @@ from browser_contract import (
 
 class BrowserLabFailure(RuntimeError):
     """Fixed public failure; raw diagnostics stay in the optional local log."""
+
+
+def native_failure_sites(log):
+    """Publish only error-class enums and installed-code fingerprints, no logs."""
+    marker = "Error handling message: Unknown error"
+    if marker not in log:
+        return {"native_error_classes": [], "native_code_sites": []}
+    lines = log.rsplit(marker, 1)[1].splitlines()
+    sites, classes = [], set()
+    allowed = {
+        "AttributeError",
+        "TypeError",
+        "KeyError",
+        "ValueError",
+        "RuntimeError",
+        "ImportError",
+        "ModuleNotFoundError",
+        "FileNotFoundError",
+        "OSError",
+        "AssertionError",
+        "TimeoutError",
+        "NotImplementedError",
+        "sqlite3.OperationalError",
+    }
+    for line in lines[1:100]:
+        if re.match(r"\d{4}-\d{2}-\d{2} ", line):
+            break
+        for name in allowed:
+            if line.startswith(name + ":"):
+                classes.add(name)
+        match = re.match(r'\s+File "([^"]+)", line (\d+),', line)
+        if not match:
+            continue
+        module = match[1].partition("/site-packages/")[2]
+        number = int(match[2])
+        if (
+            re.fullmatch(r"[A-Za-z0-9_/-]+\.py", module)
+            and ".." not in module
+            and 0 < number < 100000
+        ):
+            item = {
+                "code_sha256": hashlib.sha256(module.encode()).hexdigest(),
+                "line": number,
+            }
+            if item not in sites and len(sites) < 16:
+                sites.append(item)
+    return {"native_error_classes": sorted(classes), "native_code_sites": sites}
 
 
 def run_worker(arguments, work, environment, log):
@@ -151,12 +200,8 @@ def run_browser_lab(archive, python, output, cases=CASES, debug_log=None):
                     or not result_path.is_file()
                     or result_path.stat().st_size > 32768
                 ):
-                    # Temporary CI startup diagnosis: only the synthetic page's
-                    # pre-login rejection, never the surrounding native logs.
                     diagnostic = (debug_log or work / "debug.log").read_text()
-                    for line in diagnostic.splitlines():
-                        if line.startswith("BROWSER_STARTUP_DIAGNOSTIC "):
-                            print(line[:1100])
+                    print(json.dumps(native_failure_sites(diagnostic)))
                     raise ValueError("Browser worker failed")
                 stage = reviewed_stage(
                     json.loads(result_path.read_text()),
