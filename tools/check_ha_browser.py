@@ -52,7 +52,7 @@ def native_failure_sites(log):
         "NotImplementedError",
         "sqlite3.OperationalError",
     }
-    for line in lines[1:100]:
+    for line in lines[1:500]:
         if re.match(r"\d{4}-\d{2}-\d{2} ", line):
             break
         for name in allowed:
@@ -72,9 +72,9 @@ def native_failure_sites(log):
                 "code_sha256": hashlib.sha256(module.encode()).hexdigest(),
                 "line": number,
             }
-            if item not in sites and len(sites) < 16:
+            if item not in sites:
                 sites.append(item)
-    return {"native_error_classes": sorted(classes), "native_code_sites": sites}
+    return {"native_error_classes": sorted(classes), "native_code_sites": sites[-16:]}
 
 
 def run_worker(arguments, work, environment, log):
