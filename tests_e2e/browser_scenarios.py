@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from browser_contract import (
     page_error_kind,
+    rejection_code,
     request_failure,
     reviewed_failure,
     route_kind,
@@ -187,10 +188,11 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
             + ");"
         )
         await context.add_init_script(
-            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code, message: event.reason?.message, name: event.reason?.name})))"
+            "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code ?? event.reason?.error?.code ?? (typeof event.reason === 'number' ? event.reason : undefined), status: event.reason?.status_code, message: event.reason?.message, name: event.reason?.name})))"
         )
         unexpected = set()
         page_errors = []
+        rejections = []
 
         async def route(request_route):
             decision = route_kind(request_route.request.url, base)
@@ -243,6 +245,17 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
         def console_message(message):
             if message.text.startswith("INATECK_LAB_REJECTION"):
                 print(message.text[:1000], flush=True)
+                with suppress(ValueError, TypeError):
+                    value = json.loads(
+                        message.text.removeprefix("INATECK_LAB_REJECTION ")
+                    )
+                    if len(rejections) < 8 and isinstance(value, dict):
+                        rejections.append(
+                            {
+                                "code": rejection_code(value),
+                                "after": next(reversed(checks), "startup"),
+                            }
+                        )
 
         page.on("console", console_message)
         try:
@@ -680,6 +693,7 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                         "login_page": urlsplit(page.url).path.startswith("/auth/"),
                         "request_failures": request_failures,
                         "page_error_kinds": sorted(set(page_errors)),
+                        "rejections": rejections,
                     }
                 )
                 await asyncio.to_thread(

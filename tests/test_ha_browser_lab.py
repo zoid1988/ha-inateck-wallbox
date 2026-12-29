@@ -122,6 +122,7 @@ def test_failure_diagnostics_allow_only_fixed_bounded_evidence(contract):
         "login_page": True,
         "request_failures": [],
         "page_error_kinds": [],
+        "rejections": [],
     }
     assert contract.reviewed_failure(value) == value
     with pytest.raises(ValueError):
@@ -140,6 +141,7 @@ def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
         "login_page": False,
         "request_failures": [],
         "page_error_kinds": [],
+        "rejections": [],
     }
     with pytest.raises(ValueError):
         contract.reviewed_failure(value)
@@ -150,6 +152,7 @@ def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
     for invalid in (
         {"error": []},
         {"page_error_kinds": ["synthetic-private"]},
+        {"rejections": [{"code": "synthetic-private", "after": "startup"}]},
         {"request_failures": [{"code": "synthetic-private", "resource": "fetch"}]},
         {
             "request_failures": [
@@ -177,6 +180,12 @@ def test_engine_diagnostics_reduce_messages_to_fixed_categories(contract):
         == "module_fetch"
     )
     assert contract.page_error_kind("synthetic-private") == "other"
+    assert contract.rejection_code({"code": 3}) == "connection_lost"
+    assert (
+        contract.rejection_code({"code": "synthetic-private", "status": 404})
+        == "http_404"
+    )
+    assert contract.rejection_code({"code": "synthetic-private"}) == "other"
 
 
 def test_native_error_sites_expose_code_fingerprints_not_paths_or_messages(tool):

@@ -37,6 +37,37 @@ PAGE_ERROR_KINDS = {
     "fetch",
     "object_rejection",
 }
+REJECTION_CODES = {
+    "unknown_error",
+    "connection_lost",
+    "unknown_flow",
+    "not_found",
+    "invalid_auth",
+    "unauthorized",
+    "invalid_format",
+    "timeout",
+    "not_loaded",
+    "unknown_command",
+    "not_supported",
+    "http_400",
+    "http_401",
+    "http_403",
+    "http_404",
+    "http_409",
+    "http_500",
+    "other",
+}
+
+
+def rejection_code(value):
+    code = value.get("code")
+    if code == 3:
+        return "connection_lost"
+    if isinstance(code, str) and code in REJECTION_CODES:
+        return code
+    status = value.get("status")
+    candidate = f"http_{status}" if type(status) is int else "other"
+    return candidate if candidate in REJECTION_CODES else "other"
 
 
 def request_failure(code, resource_type):
@@ -112,6 +143,7 @@ def reviewed_failure(value):
         "login_page",
         "request_failures",
         "page_error_kinds",
+        "rejections",
     }
     if not isinstance(value, dict) or set(value) != keys:
         raise ValueError("Invalid browser failure diagnostics")
@@ -135,6 +167,7 @@ def reviewed_failure(value):
         raise ValueError("Invalid browser failure diagnostics")
     failures = value["request_failures"]
     kinds = value["page_error_kinds"]
+    rejections = value["rejections"]
     if (
         not isinstance(failures, list)
         or len(failures) > 16
@@ -151,6 +184,17 @@ def reviewed_failure(value):
         or len(kinds) > len(PAGE_ERROR_KINDS)
         or not all(isinstance(item, str) and item in PAGE_ERROR_KINDS for item in kinds)
         or len(kinds) != len(set(kinds))
+        or not isinstance(rejections, list)
+        or len(rejections) > 8
+        or not all(
+            isinstance(item, dict)
+            and set(item) == {"code", "after"}
+            and isinstance(item["code"], str)
+            and item["code"] in REJECTION_CODES
+            and isinstance(item["after"], str)
+            and item["after"] in BROWSER_CHECKS | {"startup"}
+            for item in rejections
+        )
     ):
         raise ValueError("Invalid browser failure diagnostics")
     return value
