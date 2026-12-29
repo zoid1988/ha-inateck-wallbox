@@ -98,6 +98,10 @@ The [native HA end-to-end laboratory](docs/end-to-end-lab.md) checks the built
 integration with synthetic HTTPS/MQTT peers and real HA restarts, without a
 charger, ESP or account. It is reproducible locally and in the HA CI matrix.
 
+[Alpha 17](docs/release-notes-alpha17.md) adds real-browser regression journeys
+for German/English desktop/mobile use and preserves unsaved journal choices
+when correcting invalid settings. [Browser test guide](docs/browser-lab.md).
+
 ## Protocol library
 
 The Python codecs, parsers and portable C++ state logic below perform no network

@@ -146,6 +146,33 @@ async def test_native_settings_tariff_and_stale_dialog_are_local(hass, source):
     assert journal.book.settings["threshold_w"] == 75
 
 
+async def test_invalid_journal_currency_retains_unsaved_form_choices(hass, source):
+    entry = await setup_entry(hass, source)
+    result = await journal_page(hass, entry)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "journal_settings"}
+    )
+    values = {
+        "enabled": True,
+        "use_energy": True,
+        "threshold_w": 75,
+        "idle_minutes": 2,
+        "currency": "EURO",
+    }
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], values
+    )
+    assert result["errors"] == {"base": "journal_invalid_settings"}
+    assert entry.runtime_data.journal.book.settings["enabled"] is False
+    assert result["data_schema"]({}) == values
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**values, "currency": "EUR"}
+    )
+    assert result["step_id"] == "journal"
+    assert entry.runtime_data.journal.book.settings["enabled"] is True
+    assert entry.runtime_data.journal.book.settings["use_energy"] is True
+
+
 async def test_reload_preserves_journal_identity_and_custom_names(
     hass, source, entity_registry, freezer
 ):

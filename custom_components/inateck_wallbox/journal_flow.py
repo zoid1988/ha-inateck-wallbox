@@ -94,7 +94,11 @@ class JournalSteps:
                     else "invalid_settings"
                 )
                 self._journal_revision = journal.book.settings_revision
-        settings = journal.book.settings
+        settings = dict(journal.book.settings)
+        if errors.get("base") == "journal_invalid_settings" and user_input:
+            settings.update(
+                {key: value for key, value in user_input.items() if key in settings}
+            )
         return self.async_show_form(
             step_id="journal_settings",
             errors=errors,

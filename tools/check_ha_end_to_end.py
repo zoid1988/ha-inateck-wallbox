@@ -107,7 +107,7 @@ def run_stage(python, lab, config, phase, output, work, environment, log):
     return reviewed_stage(json.loads(output.read_text()), phase)
 
 
-def reviewed_stage(stage, phase):
+def reviewed_stage(stage, phase, *, expected_checks=None):
     """Allow only fixed check names, bounded counters and HA version in reports."""
     if (
         not isinstance(stage, dict)
@@ -116,7 +116,8 @@ def reviewed_stage(stage, phase):
         or not isinstance(stage["ha_version"], str)
         or re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,3}", stage["ha_version"]) is None
         or not isinstance(stage["checks"], dict)
-        or set(stage["checks"]) != PHASE_CHECKS[phase]
+        or set(stage["checks"])
+        != (PHASE_CHECKS[phase] if expected_checks is None else expected_checks)
         or not all(value is True for value in stage["checks"].values())
     ):
         raise ValueError("Invalid lab report structure")

@@ -1,0 +1,2 @@
+# Dedicated browser laboratory only; ordinary pytest stays transport-free.
+playwright==1.66.1

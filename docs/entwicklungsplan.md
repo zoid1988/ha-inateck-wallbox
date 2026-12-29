@@ -537,6 +537,7 @@ Entwicklungszeit einplanen.
 | L4 | Softwareabnahme Alpha 15 bestanden: vollständiger Empfängerzyklus, 427 HA-Tests jeweils .0/.3, deutsche GUI, gespeicherte Rollen über frische Prozesse und Alpha-14/15-Altformatprobe; 1.234 Python-/C++-Tests bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L5 | Softwareabnahme Alpha 16 bestanden: 479 HA-Tests jeweils .0/.3, 1.234 Python-/C++-Tests, native GUI/Dashboard, fünf Szenarien in drei kalten Prozessen und Alpha-15/16-Altformatprobe | Commitbezogene CI prüfen; reale Zähler-/Geräteabnahme bleibt offen |
 | L6 | Softwareabnahme bestanden: jeweils 60 Prüfpunkte in drei nativen HA-Prozessen auf .0/.3, 26 neue Laborgrenztests, insgesamt 1.260 Python-/C++-Tests und weiterhin 479 HA-Tests jeweils .0/.3; bestehende Paket-/Speicherprobe bestanden | Commitbezogene CI-Matrix .0/.2/.3; keine Ersetzung von B1/B2/B3 |
+| L7 | Softwareabnahme Alpha 17 bestanden: vier echte deutsche/englische Desktop-/Mobilstrecken mit 108 Prüfpunkten und zwölf Screenshots; 1.284 Python-/C++-Tests, 480 HA-Tests jeweils .0/.3 und Alpha-16/17-Speicherprobe grün; verlorene Journaleingaben nach Validierungsfehler gefunden und korrigiert | Browser-CI auf .3 plus bestehende Backend-Matrix; reale Abnahmen bleiben B1/B2/B3 |
 | A2 | Abgeschlossen am 29.12.: frische automatische Vorbereitung, reale GUI-Anmeldung, unterstützte Geräteauswahl und Broker-Verbindung mit öffentlichem Code; Testzugang bereinigt | B1 muss neue tatsächliche Geräteantworten bestätigen; keine weitere Herstelleranfrage |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -557,7 +558,10 @@ den vollständigen Empfänger-Lebenszyklus: [Alpha 15](release-notes-alpha15.md)
 Nutzerauftrag folgt L5 mit dem optionalen [Ladejournal in Alpha 16](release-notes-alpha16.md).
 L6 ergänzt auf weiteren Auftrag das reproduzierbare [native End-to-End-Labor](end-to-end-lab.md).
 Es erweitert ausschließlich Testinfrastruktur, CI und Dokumentation; Alpha-16-Code
-und Hardwarefreigaben bleiben unverändert. Danach gilt der nächste fehlende reale
+und Hardwarefreigaben bleiben unverändert. L7 ergänzt anschließend auf Nutzerauftrag
+die [automatisierte Browser-Abnahme](browser-lab.md) und die dabei belegte
+[Journalformular-Korrektur in Alpha 17](release-notes-alpha17.md). Die Hardwarefreigaben
+bleiben auch damit unverändert. Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.

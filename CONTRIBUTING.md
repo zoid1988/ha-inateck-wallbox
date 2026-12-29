@@ -44,6 +44,11 @@ data, refuses non-loopback connections/listeners and accepts read-only charger
 commands only. Do not enable external endpoints or weaken production TLS to make
 the lab pass. It never uses physical devices or an existing HA configuration.
 
+The complementary [browser journeys](docs/browser-lab.md) may launch a dedicated
+temporary Chromium against the same loopback fixtures. Keep HTTP/WebSocket
+routing restricted, credentials synthetic and profiles disposable. Publish only
+the fixed reduced report and synthetic PNGs, not browser traces or session data.
+
 Run the public-tree check, Python tests and native C++ tests before committing.
 Native tests must remain portable across Linux and macOS. Document unknown
 protocol fields instead of guessing their electrical meaning.

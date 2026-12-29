@@ -1,4 +1,4 @@
-"""One disposable native HA process. Invoked only by check_ha_end_to_end.py.
+"""One disposable native HA process, invoked by the native/browser lab launchers.
 
 The ZIP supplies every production module. Only fixture endpoints, synthetic
 bootstrap pins and cloud timing constants are redirected inside this process.
@@ -302,7 +302,13 @@ async def run(config, phase):
                     feed(mapping)
                 await asyncio.sleep(1)
 
-        if phase == "setup":
+        if phase.startswith("browser-"):
+            from browser_scenarios import exercise_browser
+
+            checks.update(
+                await exercise_browser(hass, config, phase, origin, broker, ha_port)
+            )
+        elif phase == "setup":
             checked(
                 "empty_native_storage", not hass.config_entries.async_entries(DOMAIN)
             )

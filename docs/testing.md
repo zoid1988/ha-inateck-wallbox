@@ -2,6 +2,13 @@
 
 ## Native HA end-to-end laboratory
 
+The complementary [browser laboratory](browser-lab.md) drives actual Chromium
+frontend journeys on HA 2026.12.3 in German/English and desktop/mobile layouts.
+Its separately invoked CI job publishes synthetic screenshots and a reduced
+report. Browser routing and runner cleanup have transport-free boundary tests.
+The journal currency regression was found through this frontend path and is
+also reproduced by a native HA flow test.
+
 The separate [loopback laboratory](end-to-end-lab.md) installs the built ZIP in
 three native HA processes. It exercises real HTTPS and MQTT/TLS clients against
 generated peers, native setup/options/reauth flows, journal/cost/CSV behavior,
