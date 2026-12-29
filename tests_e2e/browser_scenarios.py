@@ -190,6 +190,9 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
         await context.add_init_script(
             "window.addEventListener('unhandledrejection', event => console.debug('INATECK_LAB_REJECTION', JSON.stringify({code: event.reason?.code ?? event.reason?.error?.code ?? (typeof event.reason === 'number' ? event.reason : undefined), status: event.reason?.status_code, message: event.reason?.message, name: event.reason?.name})))"
         )
+        await context.add_init_script(
+            "window.__inateckFlowClosures = 0; window.addEventListener('dialog-closed', event => { if (event.detail?.dialog === 'dialog-data-entry-flow') window.__inateckFlowClosures += 1; });"
+        )
         unexpected = set()
         page_errors = []
         rejections = []
@@ -341,15 +344,16 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                 )
 
             async def finish():
-                await page.get_by_role(
-                    "button",
-                    name=re.compile(
-                        "^(Fertigstellen|Schließen)$"
-                        if language == "de"
-                        else "^(Finish|Close)$"
-                    ),
-                ).last.click()
-                await expect(page.get_by_role("dialog")).to_have_count(0)
+                await close_dialog(
+                    page.get_by_role(
+                        "button",
+                        name=re.compile(
+                            "^(Fertigstellen|Schließen)$"
+                            if language == "de"
+                            else "^(Finish|Close)$"
+                        ),
+                    ).last
+                )
 
             async def open_options():
                 await page.get_by_role(
@@ -362,11 +366,22 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                 ).to_be_visible()
 
             async def close_flow():
-                await page.get_by_role(
-                    "button",
-                    name="Schließen" if language == "de" else "Close",
-                    exact=True,
-                ).click()
+                await close_dialog(
+                    page.get_by_role(
+                        "button",
+                        name="Schließen" if language == "de" else "Close",
+                        exact=True,
+                    )
+                )
+
+            async def close_dialog(button):
+                before = await page.evaluate("window.__inateckFlowClosures")
+                await button.click()
+                # Hidden controls precede the native close event/flow cleanup.
+                # Wait for the real lifecycle event before reusing the dialog.
+                await page.wait_for_function(
+                    "before => window.__inateckFlowClosures > before", arg=before
+                )
                 await expect(page.get_by_role("dialog")).to_have_count(0)
 
             await begin_cloud()
@@ -410,13 +425,15 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                 page.get_by_text(config_text["origin_device"]["title"], exact=True)
             ).to_be_visible()
             await submit()
-            await page.get_by_role(
-                "button",
-                name="Überspringen und fertigstellen"
-                if language == "de"
-                else "Skip and finish",
-                exact=True,
-            ).click()
+            await close_dialog(
+                page.get_by_role(
+                    "button",
+                    name="Überspringen und fertigstellen"
+                    if language == "de"
+                    else "Skip and finish",
+                    exact=True,
+                )
+            )
             await page.get_by_role("link", name=re.compile("^Inateck Wallbox")).click()
             await expect(
                 page.get_by_text("Synthetic charger", exact=True).first
