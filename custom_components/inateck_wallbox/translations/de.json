@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Verbindung wählen",
-        "description": "Experimentelle Integration zur Messwertanzeige. Lokal werden bereits eingerichtete ESPHome-Messwerte zugeordnet; Empfänger-Firmware wird hier nicht installiert. Eine frische Origin-Cloud-Einrichtung für neue Nutzer ist noch nicht zuverlässig nachgewiesen. Start/Stopp und Änderungen des Ladestroms sind nicht freigegeben.",
+        "description": "Experimentelle Integration zur Messwertanzeige. Lokal werden bereits eingerichtete ESPHome-Messwerte zugeordnet; Empfänger-Firmware wird hier nicht installiert. Origin-Cloud verwendet dein Konto und eine einmalige Vorbereitung. Für aktuelle Cloud-Messwerte muss die Wallbox online sein. Start/Stopp und Änderungen des Ladestroms sind nicht freigegeben.",
         "menu_options": {
           "local": "Lokal bevorzugt · ESPHome",
           "cloud": "Origin-Cloud · ohne ESP"
@@ -644,7 +644,7 @@
       },
       "check_cloud_setup_required": {
         "title": "Verbindung und Daten prüfen · Cloud",
-        "description": "Der Cloud-Weg benötigt eine gültige Origin-Verknüpfung. Die frische Origin-Ersteinrichtung bleibt experimentell und ist nicht verlässlich abgenommen. Lokale Daten benötigen dafür keine Anmeldung.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
+        "description": "Der Cloud-Weg benötigt eine gültige Origin-Verknüpfung. Melde dich über die vorhandene Origin-Anmeldung an und bestätige die passende Wallbox. Lokale Daten benötigen dafür keine Anmeldung.\n\nLokale Pflichtwerte auswertbar: {required_available} von 2. Optionale lokale Felder auswertbar: {optional_available} von {optional_assigned} zugeordneten.\n\nDiese Momentaufnahme wertet nur vorhandene HA-Zustände aus. Es werden keine Geräteabfragen, Anmeldungen, Wiederholungen oder Schaltbefehle ausgelöst. Erneut prüfen aktualisiert nur diese Ansicht.",
         "menu_options": {
           "check_cloud": "Cloud-Weg prüfen",
           "connection_check": "Übersicht erneut prüfen"

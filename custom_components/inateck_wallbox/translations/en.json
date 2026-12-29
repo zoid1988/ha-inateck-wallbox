@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Choose connection",
-        "description": "Experimental integration for viewing measurements. Local setup assigns existing ESPHome readings; receiver firmware is not installed here. Fresh Origin cloud setup for new users has not yet been reliably verified. Charging start/stop and current changes are not released.",
+        "description": "Experimental integration for viewing measurements. Local setup assigns existing ESPHome readings; receiver firmware is not installed here. Origin cloud uses your account and a one-time preparation step. The wallbox must be online for current cloud readings. Charging start/stop and current changes are not released.",
         "menu_options": {
           "local": "Local preferred · ESPHome",
           "cloud": "Origin cloud · no ESP"
@@ -644,7 +644,7 @@
       },
       "check_cloud_setup_required": {
         "title": "Check connection and data · cloud",
-        "description": "The cloud path needs a valid Origin link. Fresh Origin onboarding remains experimental and has not been reliably accepted. Local readings need no account login.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
+        "description": "The cloud path needs a valid Origin link. Use the existing Origin sign-in and confirm the matching wallbox. Local readings need no account login.\n\nReadable required local values: {required_available} of 2. Readable optional local fields: {optional_available} of {optional_assigned} assigned.\n\nThis snapshot only evaluates existing HA state. It triggers no device queries, logins, retries or charging commands. Rechecking only updates this view.",
         "menu_options": {
           "check_cloud": "Check cloud path",
           "connection_check": "Recheck overview"

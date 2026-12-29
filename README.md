@@ -28,8 +28,10 @@ before installing.
 
 **Current readiness:** Marketplace installation, the setup dialog, update,
 restart and removal have been [verified](docs/marketplace-install-test.md).
-**A fresh Origin cloud setup for new users and the public ESPHome receiver's
-physical setup are not yet verified end to end.** Existing decoded ESPHome
+A [fresh Origin setup](docs/first-setup-check.md) completed automatic preparation,
+real sign-in, supported-device selection and broker connection on 29 December 2026.
+**Current live cloud measurements and the public ESPHome receiver's physical
+setup still need acceptance.** Existing decoded ESPHome
 status/power entities can be assigned without an Origin account. The integration
 does not install receiver firmware. Charging start/stop and current adjustments
 are not released features. See [first-time setup limits](docs/marketplace.md).
@@ -42,9 +44,9 @@ are not released features. See [first-time setup limits](docs/marketplace.md).
 | Reviewed source switching | Alpha.14 adds policy review before Apply and confirmed cloud-to-local attachment with identity/history preservation. [Guide](docs/source-switching.md). |
 | Receiver lifecycle | Alpha.15 adds replacement while the old ESP remains, explicit local detachment and retained entity identities for later reattachment. [Guide](docs/receiver-management.md). |
 | ESP key setup in HA | Explicit transfer/erase of Origin network slots to a compatible encrypted receiver; [guide](docs/receiver-provisioning.md). |
-| Origin login in HA | GUI implemented; fresh first-time setup remains unverified. See [setup limits](docs/marketplace.md). |
+| Origin login in HA | Fresh GUI preparation, real sign-in, device selection and broker connection verified. See the [dated check](docs/first-setup-check.md). |
 | Additional live cloud readings | Yes, separate diagnostic entities, explicitly enabled and off by default. |
-| Setup without an ESPHome receiver | Cloud setup UI implemented; successful fresh setup and current device replies are still required before general acceptance. |
+| Setup without an ESPHome receiver | Fresh setup and broker connection verified; current device replies remain a separate pending check. |
 | Local preferred with cloud fallback | Yes, separately enabled; cloud closes again after local recovery. |
 | Local outage and freshness diagnosis | Yes, optional receiver/reply-age sources and conservative recovery; see [availability](docs/local-availability.md). |
 | Replace a removed local receiver | Reconfigure the existing entry, assign the replacement sensors and confirm the same charger; entity identities are kept. See [local setup](docs/local-setup.md#entfernten-esphome-empfänger-ersetzen). |

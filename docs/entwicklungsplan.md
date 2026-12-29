@@ -1,6 +1,6 @@
 # Verbindlicher Entwicklungsplan
 
-Stand: 28. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
+Stand: 29. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
 `0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 15.
 Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
@@ -30,8 +30,8 @@ Simulationen reichen dafür jeweils allein nicht aus.
 | --- | --- | --- |
 | Verteilung | Öffentliches Repo, Marketplace-Link, Manifest, Bilder, Lizenz, Anleitung | Echte Erstinstallation über den Marketplace in einer sauberen HA-Umgebung |
 | HA | GUI, lokale Zuordnung, Datenquellenwahl, Reparaturen, Diagnose, stabile Entitätsbindungen | Vollständiger Erstnutzerablauf mit realen Geräten |
-| Tests | 297 HA-Tests; Zielmatrix 2026.12.0/.2/.3; 1.234 Python-/C++-Tests; synthetische Upgrade-/Rollback-Proben | Reale Betriebsfreigabe folgt daraus nicht |
-| Origin | GUI-Anmeldung, vorhandene Implementierung für Konto und lesende Cloud-Daten | Verlässlicher Erststart ohne vorhandenen Bootstrap-Cache; letzter dokumentierter frischer Download: HTTP 403 |
+| Tests | 427 HA-Tests; Zielmatrix 2026.12.0/.2/.3; 1.234 Python-/C++-Tests; synthetische Upgrade-/Rollback-Proben | Reale Betriebsfreigabe folgt daraus nicht |
+| Origin | Frische Vorbereitung, reale GUI-Anmeldung, Geräteauswahl und Broker-Verbindung am 29.12. bestanden | Tatsächliche neue Geräteantworten und reale Messwertprüfung |
 | Öffentlicher ESP | Firmware baut, Zuordnung und Provisionierung sind implementiert und simuliert geprüft | Genau dieses Image wurde noch nicht mit realer Wallbox abgenommen |
 | Privater ESP | Einzelne reale Lese-, Strom- und Start/Stopp-Tests erfolgreich | Wiederkehrende Ausfälle nicht abschließend erklärt; kein bestandener ununterbrochener 24-h-Nachweis |
 | Ladesteuerung | Adapter und Tests vorbereitet; unabhängige Freigabesperren aktiv | Öffentlicher Preflight und physische Steuerungsabnahme |
@@ -297,13 +297,19 @@ extern blockiert, wird A2 mit Grund und benötigtem nächsten Nachweis blockiert
 Dann keine weiterführende Cloud-/Provisionierungsfreigabe behaupten. Eine
 Änderung des Veröffentlichungsumfangs wird als Produktentscheidung benannt.
 
-**Abgleich 27.12.2026:** Der vorhandene Bootstrap setzt aus App-Daten gewonnenes
-Entschlüsselungsmaterial voraus. Ein davon unabhängiger regulär bereitgestellter
-Erstzugang ist nicht nachgewiesen. Dieser Arbeitsauftrag endet vor weiterer
-Gewinnung solchen Materials oder dem Umgehen kryptographischer Schutzmaßnahmen.
-Es wurde kein Bootstrap-Download und keine Schlüsselextraktion ausgeführt.
-A2 bleibt blockiert; funktionierende Anmeldung oder Geräteauswahl werden nicht
-behauptet.
+**Nachweis 29.12.2026:** Der vorhandene öffentliche Vorbereitungsschritt liest
+eine feste Klartextkonstante aus einer per Hash und Version geprüften App-Datei;
+er entschlüsselt keine App und führt keinen Herstellercode aus. Ein erneuter
+Versuch in vollständig leerem HA-Speicher bestand mit unverändertem Code:
+HTTP 302 → 200, 51.725.573 Bytes, alle bestehenden Prüfungen und neu geschriebener
+Cache gültig. Der frühere HTTP-403-Downloadfehler ist damit an diesem Datum nicht
+reproduziert. Eine zweite, ebenfalls leere native HA-Testinstanz absolvierte den
+normalen GUI-Weg bis zur echten Nutzeranmeldung, Auswahl der VCS-Z4-22S und
+Eintragserstellung. Die Oberfläche bestätigte die Broker-Verbindung, meldete aber
+keine frische Geräteantwort. A2 ist für den Erstzugang abgeschlossen; B1 bleibt
+für aktuelle Messwerte offen. Nach der Prüfung wurden Browser und HA beendet
+sowie Testsitzung, Cache und lokale Testanmeldung entfernt. Siehe
+[Erststartprüfung](first-setup-check.md).
 
 **Korrektur nach Nutzerangabe 27.12.2026:** Der Projektinhaber hatte bereits
 Kontakt mit dem Support. Nach seiner Auskunft bestätigte dieser, dass es keine
@@ -314,9 +320,9 @@ Es wird weder erneut nach derselben offiziellen API gesucht noch auf eine
 weitere Herstellerantwort gewartet.
 
 Eine offizielle API ist keine notwendige Voraussetzung einer Community-
-Integration. A2 bleibt wegen des nicht nachgewiesenen reproduzierbaren
-Erstzugangs und der oben beschriebenen Grenze offen, nicht allein wegen
-fehlender offizieller Dokumentation. A0/A1 und ihre Nachweise bleiben gültig.
+Integration. Der unabhängig davon erfolgreich geprüfte Erstzugang schließt A2
+ab. A0/A1 und ihre Nachweise bleiben gültig; B1/B2/B3 benötigen weiterhin ihre
+eigenen Messwert- und Gerätenachweise.
 
 ### B1 — Cloud allein verifizieren, ohne Auto
 
@@ -501,16 +507,18 @@ Entwicklungszeit einplanen.
 | L2 | Softwareabnahme Alpha 13 bestanden: Diagnoseablauf, Sensorabdeckung und gemeinsamer Snapshot; 372 HA-Tests jeweils .0/.3, deutsche GUI-/HTTP-Probe und Alpha-12/13-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L3 | Softwareabnahme Alpha 14 bestanden: Quellenpolitik-Vorschau, explizites Übernehmen und bestätigte lokale Anbindung; 399 HA-Tests jeweils .0/.3, deutsche GUI, nativer Listener-Reload und Alpha-13/14-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L4 | Softwareabnahme Alpha 15 bestanden: vollständiger Empfängerzyklus, 427 HA-Tests jeweils .0/.3, deutsche GUI, gespeicherte Rollen über frische Prozesse und Alpha-14/15-Altformatprobe; 1.234 Python-/C++-Tests bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
-| A2 | Erstzugang weiter blockiert; zusätzliche Herstelleranfrage nach vorhandener Supportauskunft gestrichen | Reproduzierbarer autorisierter Erstzugang ohne weitere Gewinnung von App-Entschlüsselungsmaterial; nicht auf eine offizielle API warten |
+| A2 | Abgeschlossen am 29.12.: frische automatische Vorbereitung, reale GUI-Anmeldung, unterstützte Geräteauswahl und Broker-Verbindung mit öffentlichem Code; Testzugang bereinigt | B1 muss neue tatsächliche Geräteantworten bestätigen; keine weitere Herstelleranfrage |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
 | C1 | Wartet auf Abnahmen; CI-Prüfdownloads technisch bestätigt | Reguläre Freigabe weiterhin erst nach vollständiger lesender Erstnutzerstrecke |
 | D1/D2 | Zurückgestellt | Eigene spätere Freigabe beziehungsweise Nutzerwunsch |
 
-**Nächster konkreter Schritt:** A0/A1 sind abgeschlossen. A2 bleibt am oben
-benannten Zugang blockiert; dieser Forschungszweig wird nicht fortgesetzt.
+**Nächster konkreter Schritt:** A0/A1/A2 sind abgeschlossen. Als Nächstes
+folgt B1 mit eingeschalteter Wallbox: tatsächliche aktuelle Cloud-Messwerte aus
+der frisch nachgewiesenen Einrichtung bestätigen. Dafür ist kein Auto nötig.
+B2 und B3 prüfen anschließend öffentliche ESP-Einrichtung und Stabilität.
 Die zusätzliche Herstelleranfrage ist geschlossen und keine weitere Abhängigkeit.
-B1/B2 brauchen danach einen zulässigen Einrichtungsweg und verfügbare Geräte.
+B1/B2 bleiben bis zur Verfügbarkeit der benötigten Geräte blockiert.
 L1 schließt den lokalen Einrichtungsablauf ab; L2 ergänzt auf Nutzerwunsch den
 Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. L3 ergänzt den bewussten Quellenwechsel auf weiteren Nutzerauftrag. Die
 Softwarepakete bleiben unabhängig von der Gerätepause: [Alpha 12](release-notes-alpha12.md),

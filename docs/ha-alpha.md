@@ -69,8 +69,11 @@ release. Back up HA before an installation or update.
 After installation, follow any restart request shown by the Marketplace, then
 add **Inateck Wallbox** under Devices & services and configure its source as
 described below. Existing decoded ESPHome status/power sensors can be assigned
-without an Origin account. A fresh Origin setup remains subject to the known
-bootstrap download limitation; installation alone does not verify cloud access.
+without an Origin account. The [fresh Origin setup check](first-setup-check.md)
+passed automatic preparation, real sign-in, device selection and broker
+connection on 29 December 2026. Actual fresh device readings and public receiver
+acceptance remain separate hardware checks. The third-party preparation download
+can still be unavailable temporarily.
 
 ## Manual installation and source setup
 

@@ -53,9 +53,16 @@ moving `latest` download. The version-specific link was checked against the
 and the manifest of the previously verified archive. Archive, package/build,
 library and response-material pins must all match; another build fails closed.
 The provider can still refuse or remove this file. A development GET on
-2026-12-17 returned HTTP 403, so a fresh successful download of this exact route
-has **not** been established. A reliably accessible source remains a blocker
-for a clean end-user installation; the URL change is not a permanent mirror guarantee.
+2026-12-17 returned HTTP 403; at that date a fresh successful download of this
+exact route had not been established. A fresh preparation check on
+**29 December 2026** using the unchanged public
+provider and empty HA storage then succeeded: HTTP 302 followed by HTTP 200,
+51,725,573 bytes, all existing pins accepted and a validated new cache. No
+account was used by that preparation-only check. A separate fresh native GUI
+then completed the owner's real sign-in, supported-device selection and cloud
+entry creation with broker connection. This confirms first setup on that date,
+not permanent mirror availability or current charger readings. See the
+[first-setup check](first-setup-check.md).
 The extracted response material is cached in HA's private storage. Login
 credentials are never sent to the download mirror. Cancelling setup cancels the
 background task. Already-running file creation/writes finish before cleanup,

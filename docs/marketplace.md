@@ -34,7 +34,7 @@ Marketplace `zip_release` asset; the current repository layout is used instead.
 | Starting point | Current state |
 | --- | --- |
 | Existing decoded ESPHome status/power sensors in HA | Local assignment needs no Origin account or bootstrap download. HA fixtures exercise setup, readings, reconfiguration, recovery and unloading. |
-| No ESP, new Origin account setup | The GUI exists, but clean setup needs a third-party app-data download. The last documented fresh attempt returned HTTP 403; a successful clean path is still unverified. A developer's existing cache does not prove a new user's setup works. |
+| No ESP, new Origin account setup | The GUI and automatic preparation exist. Fresh preparation from empty HA storage passed on 29 December 2026 with the unchanged public code. A separate fresh GUI then completed real sign-in, supported-device selection and broker connection. Live device replies remain pending; see the [first-setup check](first-setup-check.md). |
 | New public ESPHome receiver | The separate firmware compiles, but physical BLE/provisioning acceptance remains open. Installing the HA integration does not make an unprovisioned receiver ready. |
 | Charging start/stop or current adjustment | Public controls remain disabled and hardware-locked. They are not a released feature. |
 
@@ -42,8 +42,10 @@ The repository's Marketplace validation and hassfest checks pass without ignored
 checks. HA tests cover 2026.12.0, .2 and .3; archive upgrade/rollback rehearsals
 use isolated synthetic storage. A separate [real Marketplace installation probe](marketplace-install-test.md)
 on HA 2026.12.3 verified first installation, the setup dialog, an update, restart
-and removal. This does not establish a fresh Origin login, public receiver
-acceptance or charger reliability.
+and removal. The separate [fresh Origin check](first-setup-check.md) subsequently passed
+preparation, real sign-in, device selection and broker connection on 29 December.
+Live cloud measurements, public receiver acceptance and charger reliability
+remain separate.
 See the [bootstrap limitation](release-notes-alpha8.md),
 [receiver scope](decoded-receiver.md) and [hardware record](hardware-test-status.md).
 
@@ -55,8 +57,8 @@ submission to the `integration` list in `hacs/default`. That repository still
 provides the built-in Marketplace catalog. Acceptance and review timing are
 controlled by its maintainers; publication alone does not put us in the catalog.
 
-Before a general end-user release, our project still needs a successful fresh
-Origin setup with live read replies and physical acceptance of the public
+Before a general end-user release, our project still needs live read replies
+from the now-verified fresh Origin setup and physical acceptance of the public
 read-only receiver/provisioning path, including recovery. These are project
 readiness criteria, not a claim that the catalog requires a particular duration
 of hardware testing. Vehicle control acceptance can stay separate from a
