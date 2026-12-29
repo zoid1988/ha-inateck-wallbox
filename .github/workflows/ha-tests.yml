@@ -87,8 +87,6 @@ jobs:
     name: Browser journeys (2026.12.3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/inateck-playwright
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -105,11 +103,15 @@ jobs:
           python -m pip install -r requirements-ha-test.txt -r requirements-browser.txt
           python tools/prepare_ha_lab.py --install
       - name: Prepare headless Chromium and Linux prerequisites
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/inateck-playwright
         run: python -m playwright install --with-deps --only-shell chromium
       - name: Build the reviewed component archive
         run: python tools/build_ha_alpha.py
       - name: Exercise German and English desktop/mobile browser journeys
         id: browser_lab
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/inateck-playwright
         run: python tools/check_ha_browser.py --output dist/inateck-browser
       - name: Upload reduced browser report and synthetic screenshots
         if: success() || (failure() && steps.browser_lab.outcome == 'failure')
