@@ -109,6 +109,41 @@ def test_all_screenshot_names_are_distinct_fixed_pngs(contract):
     )
 
 
+def test_failure_diagnostics_allow_only_fixed_bounded_evidence(contract):
+    value = {
+        "completed_checks": ["native_browser_login"],
+        "error": "timeout",
+        "page_errors": 0,
+        "unexpected_http": False,
+        "unexpected_websocket": False,
+        "failed_local_requests": 1,
+        "local_http_errors": 0,
+        "login_page": True,
+    }
+    assert contract.reviewed_failure(value) == value
+    with pytest.raises(ValueError):
+        contract.reviewed_failure({**value, "token": "synthetic-private"})
+
+
+def test_failure_diagnostics_reject_private_errors_and_unknown_checks(contract):
+    value = {
+        "completed_checks": [],
+        "error": "synthetic-private-error",
+        "page_errors": 0,
+        "unexpected_http": False,
+        "unexpected_websocket": False,
+        "failed_local_requests": 0,
+        "local_http_errors": 0,
+        "login_page": False,
+    }
+    with pytest.raises(ValueError):
+        contract.reviewed_failure(value)
+    with pytest.raises(ValueError):
+        contract.reviewed_failure(
+            {**value, "error": "timeout", "completed_checks": ["synthetic-private"]}
+        )
+
+
 def test_timeout_kills_entire_browser_process_group_before_return(tool):
     calls = []
 

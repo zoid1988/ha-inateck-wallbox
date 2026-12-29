@@ -12,8 +12,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from types import MappingProxyType
+from urllib.parse import urlsplit
 
-from browser_contract import route_kind, screenshot_name
+from browser_contract import reviewed_failure, route_kind, screenshot_name
 from peers import EMAIL, PASSWORD
 from playwright.async_api import async_playwright, expect
 
@@ -205,6 +206,22 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
         await context.route_web_socket("**/*", websocket_route)
         page = await context.new_page()
         page.set_default_timeout(15000)
+        network_errors = {"failed_local_requests": 0, "local_http_errors": 0}
+
+        def request_failed(request):
+            if route_kind(request.url, base) == "local":
+                network_errors["failed_local_requests"] = min(
+                    10000, network_errors["failed_local_requests"] + 1
+                )
+
+        def response_received(response):
+            if route_kind(response.url, base) == "local" and response.status >= 400:
+                network_errors["local_http_errors"] = min(
+                    10000, network_errors["local_http_errors"] + 1
+                )
+
+        page.on("requestfailed", request_failed)
+        page.on("response", response_received)
 
         def page_error(error):
             if len(page_errors) < 8:
@@ -224,7 +241,9 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
             await page.goto(
                 base + "/config/integrations/dashboard", wait_until="domcontentloaded"
             )
-            await page.locator("input[name=username]").fill("synthetic-owner")
+            await page.locator("input[name=username]").fill(
+                "synthetic-owner", timeout=60000
+            )
             await page.locator("input[name=password]").fill("synthetic-owner-password")
             await page.get_by_role(
                 "button", name="Anmelden" if language == "de" else "Log in", exact=True
@@ -636,8 +655,26 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
             checked("no_unhandled_browser_errors")
             assert not unexpected, unexpected
             checked("browser_network_confined")
-        except BaseException:
+        except BaseException as error:
             with suppress(Exception):
+                detail = reviewed_failure(
+                    {
+                        "completed_checks": sorted(checks),
+                        "error": {
+                            "TimeoutError": "timeout",
+                            "AssertionError": "assertion",
+                            "Error": "browser",
+                        }.get(type(error).__name__, "other"),
+                        "page_errors": len(page_errors),
+                        "unexpected_http": "http" in unexpected,
+                        "unexpected_websocket": "websocket" in unexpected,
+                        **network_errors,
+                        "login_page": urlsplit(page.url).path.startswith("/auth/"),
+                    }
+                )
+                await asyncio.to_thread(
+                    (output / (phase + "-failure.json")).write_text, json.dumps(detail)
+                )
                 await page.screenshot(
                     path=str(
                         output / screenshot_name(language + "-" + viewport, "failure")

@@ -15,7 +15,13 @@ from check_ha_end_to_end import COMMON_CHECKS, reviewed_stage
 from check_ha_upgrade import install_archive
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests_e2e"))
-from browser_contract import BROWSER_CHECKS, CASES, SCREENSHOTS, screenshot_name
+from browser_contract import (
+    BROWSER_CHECKS,
+    CASES,
+    SCREENSHOTS,
+    reviewed_failure,
+    screenshot_name,
+)
 
 
 class BrowserLabFailure(RuntimeError):
@@ -71,6 +77,7 @@ def run_browser_lab(archive, python, output, cases=CASES, debug_log=None):
     report_path = output / "report.json"
     report_path.unlink(missing_ok=True)
     for case in cases:
+        (output / ("browser-" + case + "-failure.json")).unlink(missing_ok=True)
         for stage in SCREENSHOTS:
             (output / screenshot_name(case, stage)).unlink(missing_ok=True)
     if debug_log:
@@ -167,6 +174,12 @@ def run_browser_lab(archive, python, output, cases=CASES, debug_log=None):
                 )
         except (subprocess.TimeoutExpired, OSError, RuntimeError, ValueError):
             report.update(status="failed", failed_case=case)
+            failure = output / (phase + "-failure.json")
+            if failure.is_file() and failure.stat().st_size <= 8192:
+                with suppress(ValueError, OSError):
+                    report["failure_diagnostics"] = reviewed_failure(
+                        json.loads(failure.read_text())
+                    )
             report_path.write_text(json.dumps(report, indent=2) + "\n")
             raise BrowserLabFailure(
                 "Browser lab failed: "

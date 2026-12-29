@@ -99,7 +99,10 @@ helpers; this suite tests subsequent login, not initial HA onboarding itself.
 bounded counters and requested case names. Successful cases must contain the
 entire expected check set. Stale reports/screenshots for requested cases are
 removed before a rerun. Failure summaries use fixed case names and keep earlier
-reviewed successful cases; raw exceptions and page content are not included.
+reviewed successful cases. Bounded failure diagnostics identify completed checks,
+timeout/assertion categories and local request/error counts, without URLs, raw
+exceptions or page content. Initial HA login-page readiness has a separate
+60-second cold-start allowance; normal action deadlines remain bounded.
 
 Screenshots are limited to fixed case/stage filenames. All accounts, devices,
 names and measurements are synthetic. CI publishes the report and PNGs only;
@@ -122,7 +125,7 @@ receiver-stability acceptance, and does not unlock charging controls.
 On 29 December 2026 the full four-case run passed **27 fixed checks per case**
 (108 total) against the Alpha-17 ZIP on native HA 2026.12.3, producing twelve
 synthetic screenshots. Both HA 2026.12.0 and .3 passed 480 existing/new HA tests;
-1,284 standalone/native tests passed, including 24 new browser-boundary cases.
+1,286 standalone/native tests passed, including 26 new browser-boundary cases.
 The native 60-check laboratory passed on Alpha 17, and the saved-storage
 Alpha-16 → Alpha-17 → Alpha-16 upgrade/rollback rehearsal passed with retained
 local roles and journal history. Hardware acceptance remains a separate task.
