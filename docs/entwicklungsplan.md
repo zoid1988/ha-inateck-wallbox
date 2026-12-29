@@ -536,6 +536,7 @@ Entwicklungszeit einplanen.
 | L3 | Softwareabnahme Alpha 14 bestanden: Quellenpolitik-Vorschau, explizites Übernehmen und bestätigte lokale Anbindung; 399 HA-Tests jeweils .0/.3, deutsche GUI, nativer Listener-Reload und Alpha-13/14-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L4 | Softwareabnahme Alpha 15 bestanden: vollständiger Empfängerzyklus, 427 HA-Tests jeweils .0/.3, deutsche GUI, gespeicherte Rollen über frische Prozesse und Alpha-14/15-Altformatprobe; 1.234 Python-/C++-Tests bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L5 | Softwareabnahme Alpha 16 bestanden: 479 HA-Tests jeweils .0/.3, 1.234 Python-/C++-Tests, native GUI/Dashboard, fünf Szenarien in drei kalten Prozessen und Alpha-15/16-Altformatprobe | Commitbezogene CI prüfen; reale Zähler-/Geräteabnahme bleibt offen |
+| L6 | Softwareabnahme bestanden: jeweils 60 Prüfpunkte in drei nativen HA-Prozessen auf .0/.3, 26 neue Laborgrenztests, insgesamt 1.260 Python-/C++-Tests und weiterhin 479 HA-Tests jeweils .0/.3; bestehende Paket-/Speicherprobe bestanden | Commitbezogene CI-Matrix .0/.2/.3; keine Ersetzung von B1/B2/B3 |
 | A2 | Abgeschlossen am 29.12.: frische automatische Vorbereitung, reale GUI-Anmeldung, unterstützte Geräteauswahl und Broker-Verbindung mit öffentlichem Code; Testzugang bereinigt | B1 muss neue tatsächliche Geräteantworten bestätigen; keine weitere Herstelleranfrage |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -553,7 +554,10 @@ Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. L3 ergänzt den bewusst
 Softwarepakete bleiben unabhängig von der Gerätepause: [Alpha 12](release-notes-alpha12.md),
 [Alpha 13](release-notes-alpha13.md), [Alpha 14](release-notes-alpha14.md). L4 ergänzt auf den abschließenden Nutzerauftrag
 den vollständigen Empfänger-Lebenszyklus: [Alpha 15](release-notes-alpha15.md). Auf den zusätzlichen
-Nutzerauftrag folgt L5 mit dem optionalen [Ladejournal in Alpha 16](release-notes-alpha16.md). Danach gilt der nächste fehlende reale
+Nutzerauftrag folgt L5 mit dem optionalen [Ladejournal in Alpha 16](release-notes-alpha16.md).
+L6 ergänzt auf weiteren Auftrag das reproduzierbare [native End-to-End-Labor](end-to-end-lab.md).
+Es erweitert ausschließlich Testinfrastruktur, CI und Dokumentation; Alpha-16-Code
+und Hardwarefreigaben bleiben unverändert. Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.

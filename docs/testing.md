@@ -1,5 +1,15 @@
 # What is verified
 
+## Native HA end-to-end laboratory
+
+The separate [loopback laboratory](end-to-end-lab.md) installs the built ZIP in
+three native HA processes. It exercises real HTTPS and MQTT/TLS clients against
+generated peers, native setup/options/reauth flows, journal/cost/CSV behavior,
+faults, persistence and removal. Its reduced JSON report ships in the HA CI review
+artifact for each tested HA version. This opt-in socket-based laboratory is
+separate from the transport-free pytest suites and provides no physical device
+acceptance.
+
 `tests/test_aes_cbc_probe.py` checks the public NIST CBC reference vector with an
 independent crypto library and compiles the actual C++ known-answer helper. Its
 synthetic backend exercises encrypt/decrypt failures, wrong bytes and reset of

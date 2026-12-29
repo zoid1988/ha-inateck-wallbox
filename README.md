@@ -94,6 +94,10 @@ See [contributing](CONTRIBUTING.md) for useful evidence and review boundaries.
 
 Development follows the [ordered work plan and acceptance criteria](docs/entwicklungsplan.md).
 
+The [native HA end-to-end laboratory](docs/end-to-end-lab.md) checks the built
+integration with synthetic HTTPS/MQTT peers and real HA restarts, without a
+charger, ESP or account. It is reproducible locally and in the HA CI matrix.
+
 ## Protocol library
 
 The Python codecs, parsers and portable C++ state logic below perform no network

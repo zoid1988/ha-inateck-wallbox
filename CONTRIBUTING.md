@@ -33,9 +33,16 @@ or turn an untested device variant into a supported model.
 
 ## Development
 
-Keep tests transport-free and self-contained. Use generated synthetic keys and
+Keep ordinary pytest tests transport-free and self-contained. Use generated synthetic keys and
 payloads, never a developer's real account or local configuration. Network or
 hardware access must not occur during imports or tests.
+
+The separately invoked [native HA laboratory](docs/end-to-end-lab.md) is the
+explicit exception for loopback HTTPS/MQTT. It runs only in temporary native HA
+processes, uses synthetic credentials, generated certificates and inert archive
+data, refuses non-loopback connections/listeners and accepts read-only charger
+commands only. Do not enable external endpoints or weaken production TLS to make
+the lab pass. It never uses physical devices or an existing HA configuration.
 
 Run the public-tree check, Python tests and native C++ tests before committing.
 Native tests must remain portable across Linux and macOS. Document unknown
