@@ -58,6 +58,15 @@ It makes no network/device request and does not alter a running observation.
 
 ## HA component tests
 
+`tests_ha/test_journal_model.py` exercises synthetic sessions, pauses, exact
+counter/cost accounting, gaps, resets/jumps, currency/tariff history, DST,
+calendar boundaries, float conversion tails, storage validation and retention.
+`tests_ha/test_journal.py` covers real HA options, actual source events, opt-in
+entity creation, reload/unload/removal, names, private storage failures, response
+export permissions, translation placeholders and the actual dashboard template.
+No device, account or network is involved. The existing archive rehearsal's
+`--journal` scenario persists real HA stores through three independent processes.
+
 `tests_ha/test_receiver_management.py` exercises healthy receiver replacement,
 management cancellation, revised/deleted entries, confirmed detachment, unavailable
 retained values, registry/name/disabled-preference preservation, reload and

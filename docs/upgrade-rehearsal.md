@@ -99,3 +99,17 @@ The separate Alpha 14→15→14 check without this flag covers common older-form
 entries, not detachment followed by downgrade. Before downgrading a detached
 entry to an alpha older than 15, restore a pre-detachment HA backup: older code
 can prune inactive registrations it does not recognize.
+
+
+## Journal storage from Alpha 16
+
+`python tools/check_ha_upgrade.py --retained-local --journal --report journal.json`
+adds saved journal history to the existing current-package rehearsal. CI runs
+this mode. It checks exact energy/cost, a restart-interrupted session remaining
+unknown, registry/custom-name identity and no account/broker access. The actual
+per-entry HA Store is carried through all three fresh processes.
+
+Both archives must support journal storage when `--journal` is supplied. The
+separate Alpha 15→16→15 check without that flag covers common older-format
+configurations, including retained local roles; it does not claim older code
+understands journal history or preserves journal-specific entity registrations.

@@ -63,7 +63,7 @@ jobs:
       - name: Build the component archive
         run: python tools/build_ha_alpha.py
       - name: Rehearse cold processes with saved synthetic storage
-        run: python tools/check_ha_upgrade.py --retained-local --report dist/inateck-storage-rehearsal.json
+        run: python tools/check_ha_upgrade.py --retained-local --journal --report dist/inateck-storage-rehearsal.json
       - name: Upload reviewed component and synthetic rehearsal report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

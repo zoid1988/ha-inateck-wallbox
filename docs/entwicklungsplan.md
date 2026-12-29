@@ -1,7 +1,7 @@
 # Verbindlicher Entwicklungsplan
 
 Stand: 29. Dezember 2026. Ursprünglicher Ausgangspunkt: `fdf50aa`, Integration
-`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 15.
+`0.1.0-alpha.11`; aktuelles zusammenhängendes Softwarepaket: Alpha 16.
 Dieser Plan ersetzt die alte, thematisch gewachsene Roadmap
 als Reihenfolge für neue Arbeit. Technische Detaildokumente bleiben Nachweise.
 
@@ -30,7 +30,7 @@ Simulationen reichen dafür jeweils allein nicht aus.
 | --- | --- | --- |
 | Verteilung | Öffentliches Repo, Marketplace-Link, Manifest, Bilder, Lizenz, Anleitung | Echte Erstinstallation über den Marketplace in einer sauberen HA-Umgebung |
 | HA | GUI, lokale Zuordnung, Datenquellenwahl, Reparaturen, Diagnose, stabile Entitätsbindungen | Vollständiger Erstnutzerablauf mit realen Geräten |
-| Tests | 427 HA-Tests; Zielmatrix 2026.12.0/.2/.3; 1.234 Python-/C++-Tests; synthetische Upgrade-/Rollback-Proben | Reale Betriebsfreigabe folgt daraus nicht |
+| Tests | 479 HA-Tests; Zielmatrix 2026.12.0/.2/.3; 1.234 Python-/C++-Tests; synthetische Upgrade-/Rollback-Proben | Reale Betriebsfreigabe folgt daraus nicht |
 | Origin | Frische Vorbereitung, reale GUI-Anmeldung, Geräteauswahl und Broker-Verbindung am 29.12. bestanden | Tatsächliche neue Geräteantworten und reale Messwertprüfung |
 | Öffentlicher ESP | Firmware baut, Zuordnung und Provisionierung sind implementiert und simuliert geprüft | Genau dieses Image wurde noch nicht mit realer Wallbox abgenommen |
 | Privater ESP | Einzelne reale Lese-, Strom- und Start/Stopp-Tests erfolgreich | Wiederkehrende Ausfälle nicht abschließend erklärt; kein bestandener ununterbrochener 24-h-Nachweis |
@@ -71,6 +71,7 @@ Fertigstellungszusagen. Unbekannte Fehler werden gesondert eingeschätzt.
 | L2 | P1, vorgezogen | Betrieb und Selbstdiagnose im bestehenden HA-Ablauf | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | L3 | P1, vorgezogen | Quellenwechsel mit Vorschau und bestätigter Cloud→lokal-Zuordnung | Synthetische HA-Quellen; keine Geräte oder Konten | Ein zusammenhängendes Softwarepaket |
 | L4 | P1, vorgezogen | Vollständiger Empfänger-Lebenszyklus mit erhaltener Historienzuordnung | Synthetische HA-/Speicherprüfung; keine Hardware | Ein zusammenhängendes Softwarepaket |
+| L5 | P2, optional vorgezogen | Lokales Ladejournal mit Energie, datierten Preisen, Kosten und CSV | Synthetische HA-/Speicherprüfung; keine Hardware | Ein zusammenhängendes Softwarepaket |
 | A2 | P0 | Frischer Origin-Einstieg oder präzise belegter Blocker | Saubere Testumgebung; eigene Anmeldung bei Bedarf | 30 Minuten Diagnose, danach Entscheidung |
 | B1 | P1 | Echte Cloud-Messwerte über den öffentlichen Weg | A2, Wallbox eingeschaltet; kein Auto/ESP nötig | 45–60 Minuten |
 | B2 | P1 | Öffentliche ESP-Firmware tatsächlich eingerichtet | A2, ESP und Wallbox; ggf. USB | 90–120 Minuten |
@@ -272,6 +273,33 @@ benötigen Alpha 15; vor Downgrade auf ältere Alphas ist eine Sicherung vor dem
 Lösen wiederherzustellen. Die separate ältere Paketprobe deckt gemeinsame
 Alt-Konfigurationen ab, nicht den neuen Retentionszustand auf altem Code.
 [Umfang](release-notes-alpha15.md), [Bedienung](receiver-management.md).
+
+### L5 — Ladejournal, Energie und Kosten
+
+**Nutzerauftrag 29.12.2026:** Als optionales Produktpaket während der Gerätepause
+lokale Sitzungsaufzeichnung mit Energie-/Kostenübersicht entwickeln. Das Paket
+ist kein zusätzliches Muss für die erste lesende Freigabe und ersetzt B1/B2/B3
+nicht. Es fügt keine Ladesteuerung hinzu.
+
+**Lieferumfang Alpha 16:** ausdrückliches Einschalten im vorhandenen HA-Dialog,
+Leistungsschwelle und zusammengefasste kurze Pausen, geprüfte lokale Gesamtzähler,
+Decimal-Auswertung und datierte Preise, unbekannte statt erfundene Werte,
+Tages-/Monatszuordnung mit Grenzen an Mitternacht und Tarifwechseln, begrenzter
+HA-Speicher, stabile Journalentitäten, Standard-Dashboard-Vorlage sowie CSV in
+GUI und als lesende Antwortaktion. Deutsch und Englisch. Keine Geräteabfragen,
+Cloud-Rohzählerübernahme, rückwirkende Historienergänzung oder Tarifumschreibung.
+
+**Abnahme:** künstliche Ganzabläufe mit Pausen, Neustart, Lücken, Zählerfehlern,
+Zeitumstellung, Tarifwechsel und Speicherfehlern; native GUI und Dashboard;
+Erhalt eigener Namen nach Ausschalten/Reload; drei kalte Prozesse mit echten
+HA-Speicherformaten. CSV enthält keine Kontodaten oder Geräteadressen. Der
+Export bleibt eine private lokale Aktivitätsaufzeichnung, kein Diagnoseanhang.
+
+**Grenze:** Wirkliche Zählergenauigkeit, Funkverbindung, öffentliche Firmware
+und physische Ladevorgänge benötigen weiterhin Hardware. Das Journal beginnt
+bei Aktivierung; eine unterbrochene physische Sitzung wird nicht geraten oder
+über unbekannte Zeiträume verbunden. [Umfang](release-notes-alpha16.md),
+[Bedienung und Grenzen](charging-journal.md).
 
 ### A2 — Den Origin-Erststart als Hauptblocker klären
 
@@ -507,6 +535,7 @@ Entwicklungszeit einplanen.
 | L2 | Softwareabnahme Alpha 13 bestanden: Diagnoseablauf, Sensorabdeckung und gemeinsamer Snapshot; 372 HA-Tests jeweils .0/.3, deutsche GUI-/HTTP-Probe und Alpha-12/13-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L3 | Softwareabnahme Alpha 14 bestanden: Quellenpolitik-Vorschau, explizites Übernehmen und bestätigte lokale Anbindung; 399 HA-Tests jeweils .0/.3, deutsche GUI, nativer Listener-Reload und Alpha-13/14-Upgrade-/Rollback bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
 | L4 | Softwareabnahme Alpha 15 bestanden: vollständiger Empfängerzyklus, 427 HA-Tests jeweils .0/.3, deutsche GUI, gespeicherte Rollen über frische Prozesse und Alpha-14/15-Altformatprobe; 1.234 Python-/C++-Tests bestanden | Commitbezogene CI in Actions prüfen; reale Geräteabnahmen bleiben B2/B3 |
+| L5 | Softwareabnahme Alpha 16 bestanden: 479 HA-Tests jeweils .0/.3, 1.234 Python-/C++-Tests, native GUI/Dashboard, fünf Szenarien in drei kalten Prozessen und Alpha-15/16-Altformatprobe | Commitbezogene CI prüfen; reale Zähler-/Geräteabnahme bleibt offen |
 | A2 | Abgeschlossen am 29.12.: frische automatische Vorbereitung, reale GUI-Anmeldung, unterstützte Geräteauswahl und Broker-Verbindung mit öffentlichem Code; Testzugang bereinigt | B1 muss neue tatsächliche Geräteantworten bestätigen; keine weitere Herstelleranfrage |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -523,7 +552,8 @@ L1 schließt den lokalen Einrichtungsablauf ab; L2 ergänzt auf Nutzerwunsch den
 Betrieb und die Selbstdiagnose im bestehenden HA-Ablauf. L3 ergänzt den bewussten Quellenwechsel auf weiteren Nutzerauftrag. Die
 Softwarepakete bleiben unabhängig von der Gerätepause: [Alpha 12](release-notes-alpha12.md),
 [Alpha 13](release-notes-alpha13.md), [Alpha 14](release-notes-alpha14.md). L4 ergänzt auf den abschließenden Nutzerauftrag
-den vollständigen Empfänger-Lebenszyklus: [Alpha 15](release-notes-alpha15.md). Danach gilt der nächste fehlende reale
+den vollständigen Empfänger-Lebenszyklus: [Alpha 15](release-notes-alpha15.md). Auf den zusätzlichen
+Nutzerauftrag folgt L5 mit dem optionalen [Ladejournal in Alpha 16](release-notes-alpha16.md). Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.

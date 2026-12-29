@@ -18,7 +18,7 @@ def main():
         p.is_symlink()
         or (
             p.suffix not in (".py", ".json")
-            and p.name != "LICENSE"
+            and p.name not in {"LICENSE", "services.yaml"}
             and not (
                 p.suffix == ".png" and brand_icon_error(p, p.relative_to(root)) is None
             )

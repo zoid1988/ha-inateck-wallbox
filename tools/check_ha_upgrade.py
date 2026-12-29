@@ -46,7 +46,10 @@ def read_archive(path: Path) -> tuple[dict[str, bytes], dict]:
                 continue
             if info.filename in members:
                 raise ValueError("Duplicate archive member")
-            if name.suffix not in (".py", ".json", ".png") and name.name != "LICENSE":
+            if name.suffix not in (".py", ".json", ".png") and name.name not in {
+                "LICENSE",
+                "services.yaml",
+            }:
                 raise ValueError("Unexpected component file")
             total += info.file_size
             if total > MAX_EXPANDED_BYTES:
@@ -82,7 +85,12 @@ def install_archive(path: Path, destination: Path) -> dict:
 
 
 def check_transition(
-    baseline: Path, candidate: Path, python: str, *, retained_local: bool = False
+    baseline: Path,
+    candidate: Path,
+    python: str,
+    *,
+    retained_local: bool = False,
+    journal: bool = False,
 ) -> dict:
     root = Path(__file__).resolve().parents[1]
     _, old_manifest = read_archive(baseline)
@@ -90,6 +98,7 @@ def check_transition(
     report = {
         "synthetic_only": True,
         "retained_local_check": retained_local,
+        "journal_check": journal,
         "version_change": old_manifest["version"] != new_manifest["version"],
         "phases": [],
     }
@@ -117,6 +126,7 @@ def check_transition(
                 "INATECK_TRANSITION_OUTPUT": str(output),
                 "INATECK_TRANSITION_VERSION": identity["version"],
                 "INATECK_RETAINED_CHECK": "1" if retained_local else "0",
+                "INATECK_JOURNAL_CHECK": "1" if journal else "0",
             }
             result = subprocess.run(
                 [
@@ -163,6 +173,11 @@ def main():
         action="store_true",
         help="Also exercise retained-local entities; both archives must support this format",
     )
+    parser.add_argument(
+        "--journal",
+        action="store_true",
+        help="Also exercise journal storage; both archives must support it",
+    )
     args = parser.parse_args()
     if args.baseline is None and args.candidate is None:
         root = Path(__file__).resolve().parents[1]
@@ -177,6 +192,7 @@ def main():
         args.candidate.resolve(),
         args.python,
         retained_local=args.retained_local,
+        journal=args.journal,
     )
     encoded = json.dumps(report, indent=2)
     if args.report:

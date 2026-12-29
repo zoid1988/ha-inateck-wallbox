@@ -361,6 +361,38 @@
           "disabled": "Vom Benutzer deaktiviert",
           "policy_changed": "Freigabeeinstellungen geändert"
         }
+      },
+      "journal": {
+        "name": "Ladejournal",
+        "state": {
+          "disabled": "Aufzeichnung aus",
+          "waiting": "Wartet auf Messwerte",
+          "idle": "Bereit",
+          "recording": "Zeichnet auf",
+          "paused": "Pause",
+          "storage_error": "Speicherproblem"
+        }
+      },
+      "journal_last_energy": {
+        "name": "Letzte Sitzung · Energie"
+      },
+      "journal_last_cost": {
+        "name": "Letzte Sitzung · Kosten"
+      },
+      "journal_last_duration": {
+        "name": "Letzte Sitzung · Dauer"
+      },
+      "journal_today_energy": {
+        "name": "Journal · Energie heute"
+      },
+      "journal_today_cost": {
+        "name": "Journal · Kosten heute"
+      },
+      "journal_month_energy": {
+        "name": "Journal · Energie diesen Monat"
+      },
+      "journal_month_cost": {
+        "name": "Journal · Kosten diesen Monat"
       }
     },
     "binary_sensor": {
@@ -409,7 +441,8 @@
           "data_source": "Datenquelle auswählen",
           "receiver_setup": "ESP · Origin-Schlüssel übertragen",
           "receiver_remove": "ESP · Origin-Schlüssel entfernen",
-          "connection_check": "Verbindung und Daten prüfen"
+          "connection_check": "Verbindung und Daten prüfen",
+          "journal": "Ladejournal · Energie und Kosten"
         }
       },
       "origin_prepare": {
@@ -835,6 +868,42 @@
           "source_policy_review": "Vorschau erneut prüfen",
           "cancel_source_policy": "Abbrechen ohne Änderung"
         }
+      },
+      "journal": {
+        "title": "Ladejournal",
+        "description": "Lokale, optionale Aufzeichnung ab dem Einschalten. Zuerst den Strompreis setzen, danach die Aufzeichnung aktivieren. Historische Sitzungen werden nicht ergänzt.\n\n**Aufzeichnung aktiv:** {enabled} · **Offene Sitzung:** {open} · **Speicherproblem:** {storage}\n✓ = ja, — = nein.\n\nAbgeschlossene Einträge: {records}\nZeitzone: {timezone} · Währung: {currency}\n\n**Heute aus erfassten Sitzungen**\n- Vollständig zugeordnete Energie: {today_energy}\n- Zugeordnete Teilenergie: {today_partial}\n- Berechenbare Kosten: {today_cost}\n- Hinweise auf unvollständige Daten: {issues}\n\n**Strompreise ab Datum**\n{tariffs}\n\nUnbekannte Energie oder Kosten bleiben —. Zeiten und Sitzungen sind Beobachtungen aus HA-Messwerten. Bis zu 500 abgeschlossene Einträge, maximal 365 Tage; Datenlücken und Neustarts trennen Aufzeichnungen. Ausschalten behält vorhandene Einträge.",
+        "menu_options": {
+          "journal_tariff": "Strompreis festlegen",
+          "journal_settings": "Aufzeichnung einstellen",
+          "journal_export": "CSV anzeigen / kopieren",
+          "init": "Zurück"
+        }
+      },
+      "journal_settings": {
+        "title": "Ladejournal · Aufzeichnung",
+        "description": "Die Aufzeichnung liest vorhandene HA-Werte und sendet keine Gerätebefehle. Energie und Kosten benötigen einen geeigneten lokalen Gesamtzähler; bestätige dessen Verwendung nur nach Prüfung von Einheit und Zählerverhalten. Cloud-Rohenergie wird nicht verwendet. Sitzungen beginnen oberhalb der Leistungsschwelle; kurze Pausen gehören zusammen. Zeitzone bleibt für die gespeicherten Daten {timezone}. Währung kann bei vorhandenen Einträgen oder Tarifen nicht geändert werden.",
+        "data": {
+          "enabled": "Lokal aufzeichnen",
+          "use_energy": "Geprüften lokalen Gesamtzähler für Energie und Kosten verwenden",
+          "threshold_w": "Leistungsschwelle",
+          "idle_minutes": "Sitzung nach dieser Pause beenden",
+          "currency": "Währungscode, zum Beispiel EUR"
+        }
+      },
+      "journal_tariff": {
+        "title": "Ladejournal · Strompreis",
+        "description": "Preis pro kWh in {currency}. Gültig ab lokalem Tagesbeginn in {timezone}. Lege den ersten Tarif vor der Aufzeichnung fest. Spätere Änderungen können für künftige Tage geplant werden; bereits erfasste Kosten werden nicht rückwirkend umgeschrieben. Ein Energieintervall über einen Preiswechsel bleibt bei der Kostenberechnung unbekannt.",
+        "data": {
+          "effective_date": "Gültig ab",
+          "price": "Preis pro kWh"
+        }
+      },
+      "journal_export": {
+        "title": "Ladejournal · CSV",
+        "description": "Die letzten maximal 50 Einträge, neueste zuerst. Den CSV-Block kopieren und als UTF-8-Datei speichern. Leere Energie-/Kostenfelder bedeuten unbekannt, niemals null. Für bis zu 500 Einträge steht die Aktion `inateck_wallbox.export_journal` mit Antwortdaten zur Verfügung. Der Export enthält persönliche Ladezeiten und bleibt privat, bis du ihn selbst weitergibst.\n\n```csv\n{csv}\n```",
+        "menu_options": {
+          "journal": "Zurück zum Journal"
+        }
       }
     },
     "error": {
@@ -863,7 +932,16 @@
       "receiver_busy": "Der Empfänger ist beschäftigt. Bitte später bewusst erneut versuchen.",
       "receiver_login": "Bitte die Origin-Anmeldung dieser Wallbox zuerst erneuern.",
       "receiver_timeout": "Keine rechtzeitige Bestätigung. Nach dem Senden kann der ESP bereits geändert sein; nicht automatisch erneut übertragen.",
-      "receiver_response": "Keine gültige Speicherbestätigung. Nach dem Senden kann der ESP bereits geändert sein; bitte den Empfänger prüfen."
+      "receiver_response": "Keine gültige Speicherbestätigung. Nach dem Senden kann der ESP bereits geändert sein; bitte den Empfänger prüfen.",
+      "journal_not_running": "Das Journal ist derzeit nicht geladen. Den Eintrag zuerst wieder laden.",
+      "journal_invalid_storage": "Die gespeicherten Journaldaten sind ungültig. Sie werden nicht überschrieben; stelle eine HA-Sicherung wieder her.",
+      "journal_storage_error": "Die Speicherung ist fehlgeschlagen. Daten sind vorläufig nur im Speicher; bitte Speicherung erneut versuchen.",
+      "journal_settings_changed": "Die Journaleinstellungen wurden inzwischen geändert. Aktuelle Werte prüfen und erneut bestätigen.",
+      "journal_currency_locked": "Bei vorhandenen Einträgen oder Tarifen bleibt die Währung fest.",
+      "journal_invalid_settings": "Einstellungen prüfen: ganze Watt und Minuten, Währung mit drei Großbuchstaben.",
+      "journal_invalid_price": "Bitte einen gültigen, nicht negativen Preis eingeben.",
+      "journal_tariff_history_locked": "Vergangene Tarife und der laufende Tag mit vorhandenen Einträgen bleiben unverändert. Einen künftigen Tag wählen.",
+      "journal_tariff_limit": "Die Grenze von 64 Tarifänderungen ist erreicht."
     },
     "progress": {
       "download_app": "Origin-Appdaten werden geladen und geprüft …",
@@ -877,7 +955,9 @@
       "receiver_erased": "Übertragene Origin-Netzwerkschlüssel auf dem ESP entfernt.",
       "check_entry_removed": "Der Integrationseintrag wurde entfernt. Es wurde nichts geändert.",
       "source_settings_changed": "Die gespeicherten Einstellungen wurden in einem anderen Vorgang geändert. Deine Vorschau wurde nicht übernommen. Öffne den Dialog erneut und prüfe den aktuellen Stand.",
-      "source_policy_cancelled": "Abgebrochen. Die gespeicherten Einstellungen bleiben unverändert."
+      "source_policy_cancelled": "Abgebrochen. Die gespeicherten Einstellungen bleiben unverändert.",
+      "journal_not_running": "Das Journal ist derzeit nicht geladen. Den Eintrag zuerst wieder laden.",
+      "journal_invalid_storage": "Die gespeicherten Journaldaten sind ungültig. Sie werden nicht überschrieben; stelle eine HA-Sicherung wieder her."
     }
   },
   "selector": {
@@ -950,6 +1030,20 @@
           "reconfigure": "Im Dialog zur Neukonfiguration der Quelle fortfahren.",
           "entry_missing": "Dieser Integrationseintrag oder Reparaturhinweis existiert nicht mehr.",
           "reconfigure_unavailable": "Die Neukonfiguration konnte nicht geöffnet werden. Öffne den Integrationseintrag und wähle „Neu konfigurieren“."
+        }
+      }
+    }
+  },
+  "services": {
+    "export_journal": {
+      "name": "Ladejournal exportieren",
+      "description": "Lokal erfasste Sitzungen als CSV-Antwort zurückgeben. Nur für Administratoren.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox"
+        },
+        "limit": {
+          "name": "Maximale Sitzungen"
         }
       }
     }

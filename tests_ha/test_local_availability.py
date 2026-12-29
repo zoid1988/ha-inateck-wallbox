@@ -102,7 +102,9 @@ async def test_faults_hide_measurements_without_replacing_with_zero(
         hass.states.get(bridge_id(entity_registry, entry, "energy_problem")).state
         == "on"
     )
-    assert not hass.services.async_services().get("inateck_wallbox")
+    assert set(hass.services.async_services().get("inateck_wallbox", {})) <= {
+        "export_journal"
+    }
 
 
 @pytest.mark.parametrize(

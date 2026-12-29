@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,6 +21,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers import restore_state as rs
+from homeassistant.helpers.storage import Store
 from pytest_homeassistant.common import MockConfigEntry, flush_store, mock_storage
 
 from custom_components.inateck_wallbox.const import DOMAIN, FIELDS
@@ -290,9 +292,96 @@ async def retained_transition(hass, storage, saved, scenario):
         )
 
 
+async def journal_transition(hass, storage, saved, scenario):
+    from custom_components.inateck_wallbox import cloud
+    from custom_components.inateck_wallbox.journal import KEY_PREFIX
+    from custom_components.inateck_wallbox.journal_model import Journal
+
+    if saved:
+        await hass.config_entries.async_initialize()
+    await registries(hass)
+    registry = er.async_get(hass)
+    if saved:
+        entry = hass.config_entries.async_get_entry(saved["entry_id"])
+    else:
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="Synthetic saved journal",
+            data={"backend": "origin", "origin": {"token": "synthetic-only"}},
+            options={"data_mode": "cloud"},
+        )
+        entry.add_to_hass(hass)
+        book = Journal("Europe/Vienna", "EUR")
+        now = datetime(2026, 12, 29, 12, tzinfo=UTC)
+        book.configure({"enabled": True, "use_energy": True, "idle_minutes": 1}, now)
+        book.add_tariff("2026-12-29", "0.30", now)
+        for seconds, power, counter in [
+            (0, 0, "1"),
+            (30, 2000, "1.01"),
+            (60, 2000, "1.03"),
+            (90, 0, "1.04"),
+            (120, 0, "1.04"),
+            (150, 0, "1.04"),
+            (180, 2000, "1.05"),
+        ]:
+            book.observe(
+                now + timedelta(seconds=seconds),
+                power,
+                counter,
+                source="local",
+                epoch="synthetic",
+                energy_ok=True,
+            )
+        await Store(hass, 1, KEY_PREFIX + entry.entry_id).async_save(book.dump())
+    with (
+        patch.object(cloud, "async_cached_secret", AsyncMock(return_value=None)),
+        patch.object(cloud, "make_origin_client") as account,
+        patch.object(cloud, "mqtt_client") as broker,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        journal = entry.runtime_data.journal
+        assert len(journal.book.records) == 2 and journal.book.current is None
+        complete, interrupted = journal.book.records
+        assert journal.book.public_row(complete)["energy_kwh"] == "0.04"
+        assert journal.book.public_row(complete)["cost"] == "0.0120"
+        assert journal.book.public_row(interrupted)["energy_kwh"] is None
+        assert interrupted["finish_reason"] == "restart"
+        fields = derived(registry, entry)
+        if not saved:
+            registry.async_update_entity(
+                fields["journal"]["entity_id"], name="Synthetic journal name"
+            )
+            await hass.async_block_till_done()
+            fields = derived(registry, entry)
+        else:
+            assert fields == saved["expected"]
+        await journal.async_save()
+        account.assert_not_called()
+        broker.assert_not_called()
+        await save_snapshot(
+            hass,
+            registry,
+            storage,
+            entry,
+            {},
+            saved["expected"] if saved else fields,
+            {
+                "journal_history_preserved": True,
+                "exact_energy_and_cost": True,
+                "interrupted_session_unknown": True,
+                "customization_preserved": True,
+                "account_not_requested": True,
+            },
+            scenario,
+        )
+
+
 SCENARIOS = ["local", "cloud", "local_control"]
 if os.environ.get("INATECK_RETAINED_CHECK") == "1":
     SCENARIOS.append("retained_local")
+if os.environ.get("INATECK_JOURNAL_CHECK") == "1":
+    SCENARIOS.append("journal")
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, indirect=True)
@@ -306,6 +395,9 @@ async def test_saved_installation_survives_package_transition(
     manifest = json.loads(manifest_path.read_text())
     assert manifest["version"] == os.environ["INATECK_TRANSITION_VERSION"]
     assert Path(component.__file__).resolve().is_relative_to(Path.cwd())
+    if scenario == "journal":
+        await journal_transition(hass, hass_storage, saved, scenario)
+        return
     if scenario == "retained_local":
         await retained_transition(hass, hass_storage, saved, scenario)
         return
@@ -501,7 +593,7 @@ async def test_saved_installation_survives_package_transition(
             assert metadata == saved["measurement_metadata"]
         account.assert_not_called()
         broker.assert_not_called()
-        assert not hass.services.async_services().get(DOMAIN)
+        assert set(hass.services.async_services().get(DOMAIN, {})) <= {"export_journal"}
         control_check = "not_advertised"
         if native_client is not None:
             control = getattr(entry.runtime_data, "control", None)

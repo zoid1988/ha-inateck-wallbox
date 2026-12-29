@@ -1,0 +1,19 @@
+export_journal:
+  name: Export charging journal
+  description: Return up to 500 locally recorded sessions as CSV. Requires an administrator and returns no credentials or device addresses.
+  fields:
+    entry_id:
+      name: Wallbox
+      required: true
+      selector:
+        config_entry:
+          integration: inateck_wallbox
+    limit:
+      name: Maximum sessions
+      default: 500
+      selector:
+        number:
+          min: 1
+          max: 500
+          step: 1
+          mode: box

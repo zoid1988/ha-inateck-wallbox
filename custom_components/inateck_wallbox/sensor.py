@@ -24,6 +24,7 @@ from .const import (
 from .control import PHASES
 from .control_entity import ControlEntity, register_when_supported
 from .entity import WallboxEntity
+from .journal_sensor import register_journal_sensors
 
 
 async def async_setup_entry(
@@ -31,6 +32,7 @@ async def async_setup_entry(
     entry: WallboxConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
+    register_journal_sensors(entry, async_add_entities)
     async_add_entities(
         WallboxSensor(entry, field)
         for field in (*FIELDS, ACTIVE_SOURCE_FIELD, LOCAL_STATUS_FIELD)

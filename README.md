@@ -9,7 +9,7 @@ and the first read-only Home Assistant integration alpha.
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.15
+## Home Assistant alpha — 0.1.0-alpha.16
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -42,6 +42,7 @@ are not released features. See [first-time setup limits](docs/marketplace.md).
 | Guided local onboarding | Alpha.12 adds receiver prerequisites, normalized HA-state preview, explicit save, editing/rechecking and energy-problem/offline guidance. [Workflow and limits](docs/release-notes-alpha12.md). |
 | Operation and self-diagnosis | Alpha.13 adds a guided read-only connection check, field coverage and actionable local/cloud/energy explanations. [Guide](docs/connection-check.md). |
 | Reviewed source switching | Alpha.14 adds policy review before Apply and confirmed cloud-to-local attachment with identity/history preservation. [Guide](docs/source-switching.md). |
+| Charging journal | Optional local sessions, reviewed-counter energy, dated prices, conservative costs, bounded storage and CSV. [Guide](docs/charging-journal.md). |
 | Receiver lifecycle | Alpha.15 adds replacement while the old ESP remains, explicit local detachment and retained entity identities for later reattachment. [Guide](docs/receiver-management.md). |
 | ESP key setup in HA | Explicit transfer/erase of Origin network slots to a compatible encrypted receiver; [guide](docs/receiver-provisioning.md). |
 | Origin login in HA | Fresh GUI preparation, real sign-in, device selection and broker connection verified. See the [dated check](docs/first-setup-check.md). |
@@ -77,7 +78,7 @@ not change the wallbox's own network use.
 
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
 No tagged release or downloadable release asset has been published yet.
-See [alpha.15 changes and verification limits](docs/release-notes-alpha15.md).
+See [alpha.16 changes and verification limits](docs/release-notes-alpha16.md).
 
 ## Community diagnostic helpers
 

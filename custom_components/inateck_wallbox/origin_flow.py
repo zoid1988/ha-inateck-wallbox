@@ -25,6 +25,7 @@ from .const import (
 )
 from .health_flow import ConnectionCheckSteps
 from .identity import origin_identity, same_wallbox
+from .journal_flow import JournalSteps
 from .origin_account import (
     async_cached_secret,
     async_prepare_secret,
@@ -277,14 +278,14 @@ class OriginSteps:
 
 
 class OriginOptionsFlow(
-    SourcePolicySteps, ConnectionCheckSteps, OriginSteps, OptionsFlow
+    JournalSteps, SourcePolicySteps, ConnectionCheckSteps, OriginSteps, OptionsFlow
 ):
     async def async_step_init(self, user_input=None):
         try:
             entry = self.config_entry
         except UnknownEntry:
             return self.async_abort(reason="check_entry_removed")
-        choices = ["connection_check", "origin_login"]
+        choices = ["connection_check", "origin_login", "journal"]
         if entry.data.get(CONF_SOURCE_DEVICE):
             choices.insert(0, "data_source")
             choices.append("receiver_setup")

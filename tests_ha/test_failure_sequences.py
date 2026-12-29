@@ -227,7 +227,9 @@ async def test_repeated_reload_closes_old_cloud_workers_and_retains_entity_ids(
     assert len(brokers) == 7 and all(b.entered == b.closed == 1 for b in brokers)
     assert client.async_profile.await_count == 7
     assert all(latest_request(b).command == 0x52 for b in brokers)
-    assert not hass.services.async_services().get("inateck_wallbox")
+    assert set(hass.services.async_services().get("inateck_wallbox", {})) <= {
+        "export_journal"
+    }
 
 
 @pytest.mark.parametrize("mode", ["local", "cloud"])

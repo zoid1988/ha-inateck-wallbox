@@ -361,6 +361,38 @@
           "disabled": "Disabled by the owner",
           "policy_changed": "Control policy changed"
         }
+      },
+      "journal": {
+        "name": "Charging journal",
+        "state": {
+          "disabled": "Recording off",
+          "waiting": "Waiting for readings",
+          "idle": "Idle",
+          "recording": "Recording",
+          "paused": "Paused",
+          "storage_error": "Storage problem"
+        }
+      },
+      "journal_last_energy": {
+        "name": "Last session energy"
+      },
+      "journal_last_cost": {
+        "name": "Last session cost"
+      },
+      "journal_last_duration": {
+        "name": "Last session duration"
+      },
+      "journal_today_energy": {
+        "name": "Journal energy today"
+      },
+      "journal_today_cost": {
+        "name": "Journal cost today"
+      },
+      "journal_month_energy": {
+        "name": "Journal energy this month"
+      },
+      "journal_month_cost": {
+        "name": "Journal cost this month"
       }
     },
     "binary_sensor": {
@@ -409,7 +441,8 @@
           "data_source": "Choose data source",
           "receiver_setup": "ESP · transfer Origin keys",
           "receiver_remove": "ESP · erase Origin keys",
-          "connection_check": "Check connection and data"
+          "connection_check": "Check connection and data",
+          "journal": "Charging journal · energy and costs"
         }
       },
       "origin_prepare": {
@@ -835,6 +868,42 @@
           "source_policy_review": "Recheck preview",
           "cancel_source_policy": "Cancel without changes"
         }
+      },
+      "journal": {
+        "title": "Charging journal",
+        "description": "Optional local recording starts when enabled. Set the electricity price first, then enable recording. Earlier sessions are not backfilled.\n\n**Recording enabled:** {enabled} · **Open session:** {open} · **Storage problem:** {storage}\n✓ = yes, — = no.\n\nCompleted records: {records}\nTimezone: {timezone} · Currency: {currency}\n\n**Recorded sessions today**\n- Fully attributed energy: {today_energy}\n- Attributed partial energy: {today_partial}\n- Calculable cost: {today_cost}\n- Incomplete-data findings: {issues}\n\n**Electricity prices from date**\n{tariffs}\n\nUnknown energy and costs stay —. Times and sessions are observations from HA readings. Up to 500 completed records for at most 365 days; data gaps and restarts split observations. Disabling retains existing records.",
+        "menu_options": {
+          "journal_tariff": "Set electricity price",
+          "journal_settings": "Recording settings",
+          "journal_export": "Show / copy CSV",
+          "init": "Back"
+        }
+      },
+      "journal_settings": {
+        "title": "Charging journal · recording",
+        "description": "Recording reads existing HA values and sends no device commands. Energy and costs require a suitable local cumulative counter; enable its use only after checking its unit and behavior. Cloud raw energy is not used. Sessions start above the power threshold; short pauses remain together. Stored data keeps timezone {timezone}. Currency cannot change once records or tariffs exist.",
+        "data": {
+          "enabled": "Record locally",
+          "use_energy": "Use reviewed local cumulative counter for energy and costs",
+          "threshold_w": "Power threshold",
+          "idle_minutes": "End session after this pause",
+          "currency": "Currency code, for example EUR"
+        }
+      },
+      "journal_tariff": {
+        "title": "Charging journal · electricity price",
+        "description": "Price per kWh in {currency}. Effective from local midnight in {timezone}. Set the initial tariff before recording. Later changes can be scheduled for future days; recorded costs are not rewritten retroactively. A counter interval spanning a price change has unknown cost.",
+        "data": {
+          "effective_date": "Effective from",
+          "price": "Price per kWh"
+        }
+      },
+      "journal_export": {
+        "title": "Charging journal · CSV",
+        "description": "The latest 50 records at most, newest first. Copy the CSV block and save as UTF-8. Empty energy/cost fields mean unknown, never zero. The response action `inateck_wallbox.export_journal` provides up to 500 records. The export contains charging times and stays private until you choose to share it.\n\n```csv\n{csv}\n```",
+        "menu_options": {
+          "journal": "Back to journal"
+        }
       }
     },
     "error": {
@@ -863,7 +932,16 @@
       "receiver_busy": "The receiver is busy. Retry explicitly later.",
       "receiver_login": "Renew this charger’s Origin sign-in first.",
       "receiver_timeout": "No timely confirmation. The ESP may already have changed after dispatch; no automatic retry.",
-      "receiver_response": "No valid storage confirmation. The ESP may already have changed after dispatch; check the receiver."
+      "receiver_response": "No valid storage confirmation. The ESP may already have changed after dispatch; check the receiver.",
+      "journal_not_running": "The journal is not loaded. Load the integration entry first.",
+      "journal_invalid_storage": "Saved journal data is invalid and will not be overwritten. Restore an HA backup.",
+      "journal_storage_error": "Saving failed. Observations are temporarily in memory only; retry saving.",
+      "journal_settings_changed": "Journal settings changed while this form was open. Review current values and confirm again.",
+      "journal_currency_locked": "Currency stays fixed once records or tariffs exist.",
+      "journal_invalid_settings": "Check settings: whole watts/minutes and a three-letter uppercase currency.",
+      "journal_invalid_price": "Enter a valid nonnegative price.",
+      "journal_tariff_history_locked": "Past tariffs and a current day with existing records stay unchanged. Choose a future day.",
+      "journal_tariff_limit": "The limit of 64 tariff changes has been reached."
     },
     "progress": {
       "download_app": "Downloading and verifying Origin app data …",
@@ -877,7 +955,9 @@
       "receiver_erased": "Transferred Origin network keys erased on the ESP.",
       "check_entry_removed": "The integration entry was removed. Nothing was changed.",
       "source_settings_changed": "Saved settings changed in another operation. Your preview was not applied. Reopen the dialog and review current settings.",
-      "source_policy_cancelled": "Cancelled. Saved settings remain unchanged."
+      "source_policy_cancelled": "Cancelled. Saved settings remain unchanged.",
+      "journal_not_running": "The journal is not loaded. Load the integration entry first.",
+      "journal_invalid_storage": "Saved journal data is invalid and will not be overwritten. Restore an HA backup."
     }
   },
   "selector": {
@@ -950,6 +1030,20 @@
           "reconfigure": "Continue in the source reconfiguration dialog.",
           "entry_missing": "This integration entry or repair no longer exists.",
           "reconfigure_unavailable": "Source reconfiguration could not be opened. Open the integration entry and choose Reconfigure."
+        }
+      }
+    }
+  },
+  "services": {
+    "export_journal": {
+      "name": "Export charging journal",
+      "description": "Return locally recorded sessions as a CSV response. Administrators only.",
+      "fields": {
+        "entry_id": {
+          "name": "Wallbox"
+        },
+        "limit": {
+          "name": "Maximum sessions"
         }
       }
     }

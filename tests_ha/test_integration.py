@@ -485,7 +485,7 @@ async def test_no_control_entities_or_services(hass, source, entity_registry):
         if e.config_entry_id == entry.entry_id
     ]
     assert {e.domain for e in entries} == {"sensor", "binary_sensor"}
-    assert not hass.services.async_services().get(DOMAIN)
+    assert set(hass.services.async_services()[DOMAIN]) == {"export_journal"}
 
 
 async def test_missing_source_fails_setup(hass):

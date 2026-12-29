@@ -1,0 +1,35 @@
+type: markdown
+title: Ladejournal
+content: |-
+  {% set journal = 'sensor.deine_wallbox_ladejournal' %}
+  {% set currency = state_attr(journal, 'currency') or '' %}
+  {% set today = state_attr(journal, 'today') or {} %}
+  {% set month = state_attr(journal, 'month') or {} %}
+  {% set rows = state_attr(journal, 'recent_sessions') or [] %}
+  {% set names = {'disabled': 'Aufzeichnung aus', 'waiting': 'Wartet auf Messwerte', 'idle': 'Bereit', 'recording': 'Ladeaktivität', 'paused': 'Pause', 'storage_error': 'Speicherproblem'} %}
+  **{{ names.get(states(journal), 'Journal nicht verfügbar') }}**
+
+  | Erfasste Sitzungen | Energie | Kosten |
+  | --- | ---: | ---: |
+  | Heute | {{ (today.energy_kwh | float | round(3)) ~ ' kWh' if today.get('energy_kwh') is not none else '—' }} | {{ (today.cost | float | round(2)) ~ ' ' ~ currency if today.get('cost') is not none else '—' }} |
+  | Dieser Monat | {{ (month.energy_kwh | float | round(3)) ~ ' kWh' if month.get('energy_kwh') is not none else '—' }} | {{ (month.cost | float | round(2)) ~ ' ' ~ currency if month.get('cost') is not none else '—' }} |
+
+  {% if today.get('issues') or month.get('issues') %}
+  ⚠️ Unvollständige Auswertung. **— bedeutet unbekannt.**
+  {% if month.get('recorded_energy_kwh') is not none %}
+  Zugeordnete Teilenergie dieses Monats: {{ month.recorded_energy_kwh | float | round(3) }} kWh.
+  {% endif %}
+  {% endif %}
+
+  {% if rows %}
+  | Beginn | Dauer | Energie | Kosten | Stand |
+  | --- | ---: | ---: | ---: | --- |
+  {% for row in rows -%}
+  | {{ (as_datetime(row.started_at) | as_local).strftime('%d.%m. %H:%M') }} | {{ (row.duration_seconds / 60) | round(0) | int }} min | {{ (row.energy_kwh | float | round(3)) ~ ' kWh' if row.energy_kwh is not none else '—' }} | {{ (row.cost | float | round(2)) ~ ' ' ~ row.currency if row.cost is not none else '—' }} | {{ '⚠️' if row.issues else '✓' }} {{ 'läuft' if row.ended_at is none else 'beendet' }} |
+  {% endfor %}
+  {% else %}
+  Noch keine aufgezeichneten Sitzungen.
+  {% endif %}
+
+  Beobachtete Zeiten aus HA; Pausen können zusammengefasst sein.
+  CSV und Einstellungen: **Integration → Konfigurieren → Ladejournal**.

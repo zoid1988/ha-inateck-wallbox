@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.storage import Store
 
 from .cloud import CloudSource
 from .cloud_entity import CLOUD_FIELDS
@@ -28,6 +29,8 @@ from .const import (
 )
 from .control import LocalControls
 from .identity import origin_identity
+from .journal import KEY_PREFIX, ChargingJournal, register_export
+from .journal_sensor import JOURNAL_FIELDS
 from .policy import SelectedSource, data_mode
 from .source import (
     LocalSource,
@@ -51,6 +54,7 @@ class WallboxRuntime:
     control: LocalControls | None = None
     unsubscribe: Callable[[], None] | None = None
     request_reload: Callable[[], None] | None = None
+    journal: ChargingJournal | None = None
 
 
 type WallboxConfigEntry = ConfigEntry[WallboxRuntime]
@@ -128,6 +132,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     runtime = WallboxRuntime(source, device_id, cloud, control)
     initial_source_config = source_configuration(entry)
     entry.runtime_data = runtime
+    register_export(hass)
+    runtime.journal = ChargingJournal(hass, entry, source)
+    await runtime.journal.async_load()
     # An explicitly removed optional mapping removes only our derived entity.
     registry = er.async_get(hass)
     active_ids = {f"{entry.entry_id}_{key}" for key in source.fields}
@@ -135,6 +142,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
         f"{entry.entry_id}_control_{key}"
         for key in ("start", "stop", "current", "status")
     )
+    if runtime.journal.visible:
+        active_ids.update(f"{entry.entry_id}_{key}" for key in JOURNAL_FIELDS)
     active_ids.update(f"{entry.entry_id}_cloud_{field.key}" for field in CLOUD_FIELDS)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.platform == DOMAIN and entity.unique_id not in active_ids:
@@ -192,6 +201,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
 
     async def shutdown(event):
         # A suspended stop listener must never switch to a replacement runtime.
+        await runtime.journal.async_stop()
         if runtime.control:
             await runtime.control.async_stop()
         await runtime.source.async_stop()
@@ -215,12 +225,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> b
     if control:
         await control.async_start()
     await entry.runtime_data.source.async_start()
+    await runtime.journal.async_start()
     _clear_checkpoint(hass, entry.entry_id)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> bool:
     if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        await entry.runtime_data.journal.async_stop()
         if local := entry.runtime_data.source.local:
             hass.data.setdefault(RECOVERY_CHECKPOINTS, {})[entry.entry_id] = (
                 local.recovery_checkpoint()
@@ -249,4 +261,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: WallboxConfigEntry) -> 
             if runtime.control:
                 await runtime.control.async_stop()
         finally:
-            await runtime.source.async_stop()
+            try:
+                await runtime.source.async_stop()
+            finally:
+                if runtime.journal:
+                    await runtime.journal.async_remove()
+    # Normal unload clears runtime_data before HA invokes entry removal.
+    await Store(hass, 1, KEY_PREFIX + entry.entry_id).async_remove()

@@ -1,7 +1,7 @@
 # Home Assistant alpha: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.15** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-alpha.16** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -102,7 +102,7 @@ developer files, compiler or phone backup. Building the separate experimental
 ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.15.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.16.zip`.
 Successful HA jobs also provide temporary [CI review downloads](ci.md#downloadable-ha-review-packages)
 of this archive and its synthetic test report.
 No tagged release asset is published yet. Public source visibility and passing
