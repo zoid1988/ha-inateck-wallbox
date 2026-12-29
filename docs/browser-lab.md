@@ -141,12 +141,17 @@ the browser runner's URL/report boundaries and process-group cleanup separately.
 Passing these journeys does not replace real cloud, public ESP firmware or
 receiver-stability acceptance, and does not unlock charging controls.
 
-## Dated local validation
+## Dated validation
 
 On 29 December 2026 the full four-case run passed **27 fixed checks per case**
 (108 total) against the Alpha-17 ZIP on native HA 2026.12.3, producing twelve
-synthetic screenshots. Both HA 2026.12.0 and .3 passed 480 existing/new HA tests;
-1,286 standalone/native tests passed, including 26 new browser-boundary cases.
+synthetic screenshots. The final [code revision](https://github.com/zoid1988/ha-inateck-wallbox/commit/1884c1d46659696517658fef28ecd892fd770018)
+also passed all four cases on Linux in the [GitHub HA workflow](https://github.com/zoid1988/ha-inateck-wallbox/actions/runs/52617913527).
+The downloaded CI artifact was reviewed: exactly twelve PNGs and a successful
+108-check report, with the same component ZIP hash as the local run.
+HA 2026.12.0/.2/.3 passed 480 existing/new HA tests per version;
+1,293 standalone/native tests passed, including 28 browser-boundary cases and
+five manifest-preparation cases.
 The native 60-check laboratory passed on Alpha 17, and the saved-storage
 Alpha-16 → Alpha-17 → Alpha-16 upgrade/rollback rehearsal passed with retained
 local roles and journal history. Hardware acceptance remains a separate task.
