@@ -131,6 +131,7 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
     output = Path(os.environ["INATECK_BROWSER_OUTPUT"])
     output.mkdir(parents=True, exist_ok=True)
     base = f"http://127.0.0.1:{port}"
+    assert "recorder" in hass.config.components
     user = await hass.auth.async_create_user("Synthetic UI owner")
     print("Browser fixture: owner created", flush=True)
     provider = hass.auth.get_auth_provider("homeassistant", None)
@@ -305,8 +306,9 @@ async def exercise_browser(hass, config, phase, origin, broker, port):
                     exact=True,
                 ).click()
                 search = page.get_by_role("textbox", name="", exact=True)
-                await search.fill(
-                    ("Inateck", "Inateck Wallbox", "Wallbox")[search_attempt]
+                await search.fill("")
+                await search.press_sequentially(
+                    ("Inateck", "Inateck Wallbox", "Wallbox")[search_attempt], delay=35
                 )
                 search_attempt += 1
                 await page.get_by_text("Inateck Wallbox", exact=True).click()

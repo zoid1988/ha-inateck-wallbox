@@ -33,6 +33,12 @@ therefore start the backend yet fail to render the frontend (for example, withou
 `hassil`). Preparation installs the packages only; it does not enable cameras,
 voice services or other integrations. The isolated laboratory still skips pip.
 
+Each disposable browser instance enables the real Recorder with its default
+temporary SQLite database: this frontend requests `recorder/info` during startup.
+An HA process without that integration can reject the startup request with
+`unknown_command`. The database stays in the temporary HA directory and is never
+published; no production history is loaded.
+
 The default installed browser cache is resolved before the child HOME is
 isolated. An explicit `PLAYWRIGHT_BROWSERS_PATH` directory can be shared by the
 installation and test commands; package-local mode `0` is deliberately unsupported.
@@ -87,6 +93,9 @@ asserted, rather than a platform-dependent pixel-perfect screenshot baseline.
 Selectors use visible text/accessible roles; decorative switch controls are
 clicked normally and their actual checked state is verified. Tests do not force
 clicks, change field values with JavaScript or drive flows through backend APIs.
+Reused dialogs wait for HA's native `dialog-closed` event before another flow is
+opened. Picker searches use ordinary keyboard typing. These lifecycle waits
+observe frontend events without changing flow state or suppressing errors.
 
 ## Boundaries and published evidence
 
@@ -108,9 +117,13 @@ bounded counters and requested case names. Successful cases must contain the
 entire expected check set. Stale reports/screenshots for requested cases are
 removed before a rerun. Failure summaries use fixed case names and keep earlier
 reviewed successful cases. Bounded failure diagnostics identify completed checks,
-timeout/assertion categories and local request/error counts, without URLs, raw
+timeout/assertion categories, allowlisted rejection codes/checkpoints and local
+request/error counts, without URLs, raw
 exceptions or page content. Initial HA login-page readiness has a separate
 60-second cold-start allowance; normal action deadlines remain bounded.
+Native service-catalogue failures print only fixed exception-class names and
+bounded installed-code fingerprints with line numbers; raw native logs remain
+in the optional local debug file.
 
 Screenshots are limited to fixed case/stage filenames. All accounts, devices,
 names and measurements are synthetic. CI publishes the report and PNGs only;

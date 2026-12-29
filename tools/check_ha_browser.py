@@ -162,6 +162,7 @@ def run_browser_lab(archive, python, output, cases=CASES, debug_log=None):
                 (config / "configuration.yaml").write_text(
                     "homeassistant:\n  name: Synthetic browser lab\n  latitude: 0\n  longitude: 0\n"
                     "  elevation: 0\n  time_zone: UTC\n  country: AT\n  currency: EUR\nlogger:\n  default: warning\n"
+                    "recorder:\n"
                 )
                 environment = {
                     key: value

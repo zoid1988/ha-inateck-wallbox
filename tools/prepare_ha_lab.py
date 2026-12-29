@@ -1,4 +1,4 @@
-"""Print/install the frontend pin required by the installed native HA runtime.
+"""Prepare installed-HA frontend and optional native-browser dependency pins.
 
 Run before the loopback-only laboratory. Unlike pytest's HA fixtures, native HA
 really loads its frontend dependency during startup. This explicit preparation
@@ -12,8 +12,9 @@ import subprocess
 import sys
 from importlib.metadata import distribution
 
-# Native get_services validates supported features against these base domains.
-# Read their installed HA manifests without starting any of the integrations.
+# Native get_services validates supported features against these base domains;
+# the frontend also requests Recorder's basic API. Read installed manifests
+# without starting any of the integrations during preparation.
 BROWSER_COMPONENTS = (
     "ai_task",
     "alarm_control_panel",
@@ -29,6 +30,7 @@ BROWSER_COMPONENTS = (
     "media_player",
     "notify",
     "remote",
+    "recorder",
     "siren",
     "todo",
     "update",
