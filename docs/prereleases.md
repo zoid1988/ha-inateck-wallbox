@@ -12,6 +12,8 @@ Alle Versionsangaben und die Datei `docs/releases/<Version>.md` zusammen committ
 Manifest: `0.1.0-beta.1`; Python-Paket: `0.1.0b1`; GitHub-Tag: `v0.1.0-beta.1`.
 Nur kanonische Beta-/RC-Versionen werden akzeptiert. Die beiden Kontrollsperren
 müssen im Quellcode weiterhin gesetzt sein.
+Release-Notizen verwenden absolute Links, damit sie auch als Download und im
+GitHub-Release-Text funktionieren.
 
 Für genau diesen Commit auf `main` müssen **Protocol tests**, **HA integration
 tests**, **ESPHome decoded receiver** und **Repository validation** erfolgreich

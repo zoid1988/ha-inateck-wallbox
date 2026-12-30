@@ -147,6 +147,15 @@ def test_rehashed_forged_notes_still_fail_source_comparison(tool, source, tmp_pa
         tool.verify(source, output, TAG, COMMIT)
 
 
+def test_release_notes_remain_portable_outside_repository(tool, source, tmp_path):
+    (source / "docs/releases/0.1.0-beta.1.md").write_text(
+        "# 0.1.0-beta.1\n[Install](../guide.md)\n"
+    )
+    with pytest.raises(ValueError, match="absolute links"):
+        tool.prepare(source, tmp_path / "download", TAG, COMMIT)
+    assert not (tmp_path / "download").exists()
+
+
 def test_all_required_ci_runs_are_bound_to_source_and_reduced(tool):
     evidence = tool.check_ci(
         "synthetic/project",

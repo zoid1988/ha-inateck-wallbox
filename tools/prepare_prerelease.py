@@ -84,8 +84,11 @@ def release_identity(root, tag):
     if declarations != ["false"]:
         raise ValueError("This prerelease path requires locked receiver controls")
     notes = root / "docs/releases" / (version + ".md")
-    if version not in notes.read_text():
+    notes_text = notes.read_text()
+    if version not in notes_text:
         raise ValueError("Versioned release notes are missing")
+    if re.search(r"\]\((?!https?://|mailto:|#)[^)]+\)", notes_text):
+        raise ValueError("Downloadable release notes require absolute links")
     return version, notes
 
 
