@@ -65,6 +65,12 @@ attempt to a startup, reconnection, test or CI path.
 
 ## Commit identity and privacy
 
+For a beta/RC package, follow the [manual prerelease procedure](docs/prereleases.md).
+The preparation mode builds a reviewed ZIP/checksum/source-identity bundle; only
+an explicitly selected publishing job creates a prerelease after exact-commit CI
+qualification. Existing tags/assets are never replaced. Software beta status does
+not complete device acceptance or enable charging controls.
+
 Use the GitHub-provided no-reply address for both author and committer when you
 want to keep your personal address private. Configure the repository's Git name
 and email before committing, and inspect both identities with

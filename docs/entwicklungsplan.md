@@ -538,6 +538,7 @@ Entwicklungszeit einplanen.
 | L5 | Softwareabnahme Alpha 16 bestanden: 479 HA-Tests jeweils .0/.3, 1.234 Python-/C++-Tests, native GUI/Dashboard, fünf Szenarien in drei kalten Prozessen und Alpha-15/16-Altformatprobe | Commitbezogene CI prüfen; reale Zähler-/Geräteabnahme bleibt offen |
 | L6 | Softwareabnahme bestanden: jeweils 60 Prüfpunkte in drei nativen HA-Prozessen auf .0/.3, 26 neue Laborgrenztests, insgesamt 1.260 Python-/C++-Tests und weiterhin 479 HA-Tests jeweils .0/.3; bestehende Paket-/Speicherprobe bestanden | Commitbezogene CI-Matrix .0/.2/.3; keine Ersetzung von B1/B2/B3 |
 | L7 | Softwareabnahme Alpha 17 bestanden: vier echte deutsche/englische Desktop-/Mobilstrecken lokal und auf Linux-CI mit 108 Prüfpunkten und zwölf Screenshots; 1.293 Python-/C++-Tests, 480 HA-Tests jeweils .0/.2/.3 und Alpha-16/17-Speicherprobe grün; verlorene Journaleingaben nach Validierungsfehler gefunden und korrigiert | [Browser- und Backend-CI](https://github.com/zoid1988/ha-inateck-wallbox/actions/runs/52617913527) bestätigt; reale Abnahmen bleiben B1/B2/B3 |
+| L8 | Beta-1-Auslieferung vorbereitet: einheitliche Versionsangaben, geprüfter Komponenten-Download mit Prüfsummen/Commit/CI-Belegen, manuell gestartete Vorbereitung und ausdrücklich gewählte Vorabveröffentlichung; lokale Alpha-17/Beta-1-Speicherprobe und Browserabnahme | [Vorabversions-Workflow](prereleases.md) auf dem vollständigen geprüften Commit ausführen; reguläres C1 und Geräteabnahmen bleiben offen |
 | A2 | Abgeschlossen am 29.12.: frische automatische Vorbereitung, reale GUI-Anmeldung, unterstützte Geräteauswahl und Broker-Verbindung mit öffentlichem Code; Testzugang bereinigt | B1 muss neue tatsächliche Geräteantworten bestätigen; keine weitere Herstelleranfrage |
 | B1/B2 | Blockiert: Geräte nicht verfügbar | Vereinbartes Zeitfenster mit eingeschalteter Wallbox/ESP |
 | B3 | Wartet auf B2 | Öffentlicher Build und unveränderter Testaufbau |
@@ -563,6 +564,11 @@ die [automatisierte Browser-Abnahme](browser-lab.md) und die dabei belegte
 [Journalformular-Korrektur in Alpha 17](release-notes-alpha17.md). Die Hardwarefreigaben
 bleiben auch damit unverändert. Danach gilt der nächste fehlende reale
 Abnahmepunkt; weitere Mini-Erweiterungen ersetzen keine Geräteabnahmen.
+L8 bereitet auf ausdrücklichen Nutzerauftrag die [Beta 1](releases/0.1.0-beta.1.md)
+als gezielte Vorabversion vor. Der [manuelle Workflow](prereleases.md) trennt
+Paketvorbereitung und Veröffentlichung. Beta-Status bestätigt den beschriebenen
+Softwareumfang; B1/B2/B3, reguläres C1 und die Steuerungssperren werden damit
+nicht als bestanden beziehungsweise freigegeben markiert.
 C1 erhält keine vorgezogene Freigabe. Private
 Testpfade, Zugangstoken und Mitschnitte gehören nicht ins Repo.
 

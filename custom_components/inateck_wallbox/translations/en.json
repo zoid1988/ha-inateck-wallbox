@@ -210,7 +210,7 @@
       "entry_missing": "This integration entry was removed. Close this dialog and start setup again if needed.",
       "source_missing": "The configured ESPHome device was not found.",
       "reconfigure_successful": "The source mapping was updated.",
-      "no_sources": "This alpha requires a configured ESPHome receiver with wallbox entities. The Origin cloud adapter is still in development.",
+      "no_sources": "Local setup requires a configured ESPHome receiver with decoded wallbox entities. You can also choose Origin cloud setup.",
       "origin_not_configured": "No Origin account is linked yet.",
       "reauth_successful": "Origin sign-in was renewed.",
       "attachment_changed": "The saved wallbox configuration changed in the meantime. Nothing was applied. Restart reconfiguration using current settings.",

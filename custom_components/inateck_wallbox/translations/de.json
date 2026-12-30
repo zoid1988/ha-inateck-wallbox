@@ -210,7 +210,7 @@
       "entry_missing": "Dieser Integrationseintrag wurde entfernt. Schließe diesen Dialog und starte die Einrichtung bei Bedarf erneut.",
       "source_missing": "Das konfigurierte ESPHome-Gerät wurde nicht gefunden.",
       "reconfigure_successful": "Die Zuordnung wurde aktualisiert.",
-      "no_sources": "Diese Alpha benötigt einen eingerichteten ESPHome-Empfänger mit Wallbox-Entitäten. Der Origin-Cloud-Adapter ist noch in Entwicklung.",
+      "no_sources": "Die lokale Einrichtung benötigt einen eingerichteten ESPHome-Empfänger mit dekodierten Wallbox-Entitäten. Alternativ kannst du die Origin-Cloud-Einrichtung wählen.",
       "origin_not_configured": "Es ist noch kein Origin-Konto verknüpft.",
       "reauth_successful": "Die Origin-Anmeldung wurde erneuert.",
       "attachment_changed": "Die gespeicherte Wallbox-Konfiguration wurde inzwischen geändert. Es wurde nichts übernommen. Starte die Neukonfiguration mit dem aktuellen Stand erneut.",

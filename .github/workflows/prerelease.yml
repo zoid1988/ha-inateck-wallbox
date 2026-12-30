@@ -1,0 +1,96 @@
+name: Prepare or publish prerelease
+run-name: Prerelease ${{ inputs.tag }} (publish=${{ inputs.publish }})
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact manifest tag, e.g. v0.1.0-beta.1
+        required: true
+        type: string
+      publish:
+        description: Publish a GitHub prerelease after successful preparation
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: inateck-prerelease
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - name: Prepare exact-commit prerelease with successful CI evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: >-
+          python tools/prepare_prerelease.py --tag "$RELEASE_TAG"
+          --expect-commit "$GITHUB_SHA" --check-ci
+          --repository "$GITHUB_REPOSITORY" --output dist/prerelease
+      - name: Upload the reviewed download package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: inateck-prerelease-${{ github.sha }}
+          path: dist/prerelease/*
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - name: Download only the package from this workflow run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+          --name "inateck-prerelease-$GITHUB_SHA" --dir dist/prerelease
+      - name: Reverify source, checksums, current CI and unused tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: >-
+          python tools/prepare_prerelease.py --tag "$RELEASE_TAG"
+          --expect-commit "$GITHUB_SHA" --check-ci --verify --require-unpublished
+          --repository "$GITHUB_REPOSITORY" --output dist/prerelease
+      - name: Create exact-commit tag, upload draft, publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" > /dev/null
+          release_tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')
+          test "$release_tag_commit" = "$GITHUB_SHA"
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease --latest=false \
+            --title "Inateck Wallbox ${RELEASE_TAG#v}" --notes-file dist/prerelease/RELEASE-NOTES.md \
+            "dist/prerelease/inateck-wallbox-ha-${RELEASE_TAG#v}.zip" \
+            dist/prerelease/RELEASE-NOTES.md dist/prerelease/release.json dist/prerelease/ci.json dist/prerelease/SHA256SUMS
+          release_tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')
+          test "$release_tag_commit" = "$GITHUB_SHA"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false --prerelease --latest=false

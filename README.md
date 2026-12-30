@@ -2,14 +2,14 @@
 
 Experimental support for the examined **Inateck VCS-Z4-22S** variant. The repository
 contains a transport-free protocol library, an optional Origin account client
-and the first read-only Home Assistant integration alpha.
+and a read-only Home Assistant integration beta candidate.
 
 ## Development approach
 
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant alpha — 0.1.0-alpha.16
+## Home Assistant beta candidate — 0.1.0-beta.1
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -77,8 +77,14 @@ No cloud raw counter is merged into existing local energy statistics. This does
 not change the wallbox's own network use.
 
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
-No tagged release or downloadable release asset has been published yet.
-See [alpha.16 changes and verification limits](docs/release-notes-alpha16.md).
+Published prereleases, when available, appear under
+[GitHub Releases](https://github.com/zoid1988/ha-inateck-wallbox/releases);
+`main` may contain a candidate that has not been published yet.
+See the [Beta 1 scope and limits](docs/releases/0.1.0-beta.1.md) and
+[installation, update and rollback guide](docs/beta-testing.md).
+Maintainers can use the [manual prerelease workflow](docs/prereleases.md) to
+prepare a versioned ZIP with checksums and exact-commit CI evidence before
+explicitly choosing publication.
 
 ## Community diagnostic helpers
 

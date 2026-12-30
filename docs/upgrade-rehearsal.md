@@ -86,6 +86,15 @@ Recorder/statistics database contents are not loaded or migrated by this test.
 Keep the documented full HA backup and component rollback procedure for real
 updates. Success does not resolve an ESP or BLE hardware fault.
 
+## Beta 1 qualification
+
+Beta 1 retains the Alpha-17 component storage formats. Release preparation uses
+the actual Alpha-17 archive as baseline and the built Beta-1 archive as candidate,
+with both `--retained-local` and `--journal`, to rehearse Alpha-17 → Beta-1 →
+Alpha-17 in fresh processes. This supplements the regular same-version CI
+rehearsal; it does not claim a real HA backup restore or physical device test.
+The [beta guide](beta-testing.md) describes the user-facing rollback procedure.
+
 ## Retained local roles from Alpha 15
 
 `python tools/check_ha_upgrade.py --retained-local --report retained.json` uses

@@ -1,4 +1,4 @@
-"""Inateck Wallbox alpha. The first adapter observes existing ESPHome data."""
+"""Inateck Wallbox read-only integration with local and Origin data sources."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
