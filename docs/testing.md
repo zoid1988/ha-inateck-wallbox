@@ -204,7 +204,9 @@ reply in German. Do not mark the overall model-switch acceptance complete.
 ```
 
 The operator checks that only PROJECT_STATE.md and docs/testing.md changed,
-that the exact marker is present, and that reported commands really ran. Do not
+that exactly one new marker was appended at EOF relative to the committed file,
+and that reported commands really ran. The prompt above already contains the
+same literal marker, so counting all occurrences as one would be incorrect. Do not
 silently install missing prerequisites to obtain a pass. Preserve the unfinished
 copy, close the session and start a different model/session in the same copy.
 This deliberately staged pause tests resumption without consuming a usage limit.
