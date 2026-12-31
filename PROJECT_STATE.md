@@ -22,19 +22,19 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
-**DeepSeek Cloud/Codex compatibility probe passed; full cross-provider P3 remains
-open.** The owner authorized actual testing of DeepSeek V4.1 Flash through Ollama
-Cloud. Three fresh Codex CLI sessions completed cold start, a bounded document
-write and independent-session resume in a disposable copy. This verifies basic
-workflow/tool compatibility, not application-code quality or both provider-switch
-directions. No model default, application code or HA/ESP/wallbox was changed.
+**P3 cross-provider CLI handoff accepted for the tested models/host.**
+Fresh OpenAI→DeepSeek and DeepSeek→OpenAI write/resume directions passed in two
+disposable clones. The earlier DeepSeek-only probe also remains valid. This
+establishes scoped CLI continuity without chat history, not general coding
+quality or Desktop model-picker acceptance. No application, HA/device,
+default-model, account-setting, publication or push change was made.
 Target workflow remains OpenAI-backed Codex ↔ Ollama Cloud through the Mac client.
-During this follow-up the owner could not operate the laptop, but repository and
-read-only CLI access remained available. The real model-switch procedure is now
-prepared in the existing testing guide. No application code, service startup,
-inference, model download or host configuration change was required. Communicate
-with the owner in German; maintain documentation in English. P0–P2 remains
-complete, including its repository-only handoff walkthrough.
+The owner could not operate the laptop during preparation, but repository/CLI
+access remained available. Read-only preflight was followed by the actual model
+sessions recorded below. No application changes, device operations, model-weight
+download or host/default configuration edit was needed. Communicate with the
+owner in German; maintain documentation in English. P0–P2 remains complete,
+including its repository-only handoff walkthrough.
 
 Completed in P0–P2:
 
@@ -100,10 +100,10 @@ session. Full historical environments and test totals remain in the plan/guides.
   see [access status](docs/origin-vendor-request.md).
 - Ruff target settings exist, but a pinned lint installation/CI step is not yet
   provided. Tooling changes are outside this documentation-only package.
-- Basic DeepSeek/Ollama Cloud Codex CLI read/write/resume behavior has now been
-  tested. Fresh OpenAI↔Ollama directions, Desktop model switching, real code-change
+- Codex CLI read/write/resume and both fresh OpenAI↔DeepSeek directions passed
+  for the recorded setup. Desktop model switching, substantive code-change
   quality and other model/host combinations remain unaccepted; do not generalize
-  the focused probe into universal compatibility.
+  the scoped workflow result into universal compatibility.
 
 ## Verification and evidence
 
@@ -163,63 +163,37 @@ This historical preparation record predates the actual compatibility run below.
   No new files, application changes or new hardware/CI acceptance claims are
   introduced.
 
-## Verified DeepSeek compatibility probe
+<a id="verified-deepseek-compatibility-probe"></a>
 
-- Execution timestamp: `2026-12-31T09:06:49+01:00`.
-- Tested public source/documentation revision: `3d8438dbe3248d1764a4405c5b2aca325419322d`.
-  A disposable local clone had detached HEAD at that commit, a clean initial
-  worktree and no push remotes. The synthetic edits were never merged.
-- Host: Codex CLI `0.180.0-alpha.5.1`, Mac Ollama `0.40.22`; requested model
-  `deepseek-v4.1-flash:cloud` with `--oss --local-provider ollama`. The cloud alias
-  was tested; an exact backend build/digest was not independently attested.
-- Sessions used `--ignore-user-config`, `--ephemeral`, `--no-read-memories`,
-  `--no-subagents` and disabled web search, with no inherited conversation. Cold
-  start/resume used read-only sandboxing; the temporary write probe used scoped
-  workspace-write. No approval/sandbox bypass or global profile change was used.
+## Current workflow acceptance
 
-| Stage | Observed result | Operator verification |
-| --- | --- | --- |
-| Cold start | Passed; exit 0, 59.0 s, 24 actual shell commands | Correct source-grounded purpose, code versus documentation baseline, release/gates, next task, canonical mirrors, test environments and restrictions; clone stayed clean. |
-| Bounded write | Passed; exit 0, 59.9 s, 26 actual shell commands | Real edit-tool events; exactly PROJECT_STATE.md and docs/testing.md changed, one added EOF marker, no new/staged files, unchanged HEAD. Actual whitespace/public-tree checks passed and an English unfinished checkpoint was recorded. |
-| Independent resume | Passed for this same-provider probe; exit 0, 34.6 s, 14 shell-command attempts | Fresh session identified commit versus uncommitted changes, recorded checks and next review step. It preserved both file hashes and HEAD; no commit/push or cleanup by the model. |
-
-Observed limits and criterion status:
-
-- R1–R4 and T1–T3 passed for the tested DeepSeek CLI path. I1/I2 passed for fresh
-  DeepSeek-to-DeepSeek sessions. H1 is established only for that selected path;
-  its other-provider portion and I3 (both OpenAI↔Ollama directions) are not run.
-- One resume read pipeline was denied by the sandbox (exit 1). The model continued
-  with another allowed read and completed the review; no permissions were relaxed.
-  Do not report every shell attempt as successful. The final model self-report
-  stayed conservative about overall P3; operator-observed tools/diffs, not that
-  self-report alone, establish the scoped pass.
-- The operator's first marker assertion counted the identical marker already in
-  the runbook. Comparing against the committed baseline confirmed exactly one new
-  EOF marker; no model retry or product change was needed for that harness fix.
-- No fresh OpenAI-backed probe, Desktop switch, substantive Python/C++ change,
-  application pytest/build/firmware, remote CI, Origin or device acceptance was
-  executed. The focused result does not close B1/B2/B3/C1 or enable controls.
-- Existing app and Codex-integration model selections were checked afterwards
-  and remained unchanged. No account balance or actual billed charge was queried.
-- Codex-reported cumulative usage across the three sessions: input `2248576`,
-  cached input `2000640`, output `32687` tokens. These are aggregate
-  multi-request counters, not a single context size or a billing statement.
-- Reduced facts are recorded here. The operator removed the disposable clone,
-  temporary runner/pointer and non-public tool traces after review. No synthetic
-  edit, raw transcript, model reasoning or credential was added to the project.
-  Only this status record and the existing guide's marker-verification wording
-  changed. No push or new release is part of this test.
+- CLI cross-provider continuity passed: `gpt-6.1-sol` through the existing ChatGPT
+  sign-in and `deepseek-v4.1-flash:cloud` through Mac Ollama. Four fresh serial
+  sessions covered both write→read directions without inherited conversations.
+- Tested documentation/source snapshot: `b21164e2fe5bf70e24f3cb71695aa6c3a4e3ce24`.
+  Both opposite-provider readers correctly identified the unfinished work and
+  preserved file hashes, HEAD and index. No application edits or synthetic test
+  changes were merged; default model selections remained unchanged.
+- H1, R1–R4, T1–T3 and I1–I3 passed **for the tested CLI scope**. Desktop switching,
+  substantive coding quality, other hosts/models and device gates remain separate.
+- Durable details: [both cross-provider directions](docs/testing.md#verified-cross-provider-cli-handoff)
+  and the earlier [DeepSeek-only probe](docs/testing.md#verified-deepseek-compatibility-probe).
+  The records include models, source revisions, commands, results, limitations and
+  the temporary-marker verifier correction; there is no need to rerun passed work.
+- Both disposable clones and private transient traces were removed after review.
+  No credentials, account balances/IDs, raw conversations or model reasoning are
+  published. The result is a local documentation checkpoint; no push or release.
 
 ## Recommended next action
 
-For full hybrid workflow P3, the next missing evidence is fresh cross-provider
-resumption in both OpenAI↔Ollama directions, using a disposable copy and the
-existing runbook. Preserve the successful DeepSeek evidence instead of repeating
-its same-provider probe. A separate bounded real-code task can assess coding
-quality later. Desktop model-picker switching is not established by CLI success.
-Do not change the owner's model defaults merely because a candidate passed this
-probe, and never assume every host automatically reads AGENTS.md.
-
+For practical use, the next host-specific step is to make the chosen Ollama
+Cloud model available in the owner's intended Desktop model picker and verify
+one small read-only task there. Configuration/default changes need a separate
+explicit instruction; the existing selections were preserved during testing.
+CLI users can already follow the tested model-specific launch and AGENTS/state
+startup procedure. Do not repeat the accepted CLI directions merely to increase
+test counts. Assess coding quality with a bounded real-code task when one is
+actually needed, retaining the existing regression checks.
 After this package, the next product acceptance
 is B1: confirm wallbox availability and follow the existing bounded read-only
 procedure in the development plan. If hardware remains unavailable, report the

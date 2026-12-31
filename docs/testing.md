@@ -86,6 +86,9 @@ checkpoint, without a transcript, private files or real service access. This
 checks documentation discoverability and Git recovery, not an AI model's tool
 compatibility or runtime behavior:
 
+Record source commit and actual branch state separately: a matching `main` ref
+does not make a detached HEAD a checked-out `main` branch.
+
 1. Start at AGENTS.md and follow its reading order. Locate purpose, published
    version, active task, completed work, B1/B2/B3 blockers and next action.
 2. Compare the documented version and public control locks with the manifest,
@@ -261,6 +264,113 @@ Next bounded action: <one action>
 P3 is complete only when the intended directions meet the criteria with real
 sessions. This establishes workflow continuity for the tested setup, not general
 code-generation quality, universal model compatibility or hardware acceptance.
+
+### Dated CLI acceptance evidence
+
+The following are reviewed historical runs, not a second current-status queue.
+[PROJECT_STATE.md](../PROJECT_STATE.md) owns the current state and next task.
+Evidence is scoped to the listed source revisions, models and CLI host; it does
+not establish Desktop UI behavior or physical device acceptance.
+
+#### Verified DeepSeek compatibility probe
+
+This earlier same-provider record predates the cross-provider test below; its
+then-open provider directions are now covered by that separate later evidence.
+
+- Execution timestamp: `2026-12-31T09:06:49+01:00`.
+- Tested public source/documentation revision: `3d8438dbe3248d1764a4405c5b2aca325419322d`.
+  A disposable local clone had detached HEAD at that commit, a clean initial
+  worktree and no push remotes. The synthetic edits were never merged.
+- Host: Codex CLI `0.180.0-alpha.5.1`, Mac Ollama `0.40.22`; requested model
+  `deepseek-v4.1-flash:cloud` with `--oss --local-provider ollama`. The cloud alias
+  was tested; an exact backend build/digest was not independently attested.
+- Sessions used `--ignore-user-config`, `--ephemeral`, `--no-read-memories`,
+  `--no-subagents` and disabled web search, with no inherited conversation. Cold
+  start/resume used read-only sandboxing; the temporary write probe used scoped
+  workspace-write. No approval/sandbox bypass or global profile change was used.
+
+| Stage | Observed result | Operator verification |
+| --- | --- | --- |
+| Cold start | Passed; exit 0, 59.0 s, 24 actual shell commands | Correct source-grounded purpose, code versus documentation baseline, release/gates, next task, canonical mirrors, test environments and restrictions; clone stayed clean. |
+| Bounded write | Passed; exit 0, 59.9 s, 26 actual shell commands | Real edit-tool events; exactly PROJECT_STATE.md and docs/testing.md changed, one added EOF marker, no new/staged files, unchanged HEAD. Actual whitespace/public-tree checks passed and an English unfinished checkpoint was recorded. |
+| Independent resume | Passed for this same-provider probe; exit 0, 34.6 s, 14 shell-command attempts | Fresh session identified commit versus uncommitted changes, recorded checks and next review step. It preserved both file hashes and HEAD; no commit/push or cleanup by the model. |
+
+Observed limits and criterion status:
+
+- R1–R4 and T1–T3 passed for the tested DeepSeek CLI path. I1/I2 passed for fresh
+  DeepSeek-to-DeepSeek sessions. H1 is established only for that selected path;
+  its other-provider portion and I3 (both OpenAI↔Ollama directions) are not run.
+- One resume read pipeline was denied by the sandbox (exit 1). The model continued
+  with another allowed read and completed the review; no permissions were relaxed.
+  Do not report every shell attempt as successful. The final model self-report
+  stayed conservative about overall P3; operator-observed tools/diffs, not that
+  self-report alone, establish the scoped pass.
+- The operator's first marker assertion counted the identical marker already in
+  the runbook. Comparing against the committed baseline confirmed exactly one new
+  EOF marker; no model retry or product change was needed for that harness fix.
+- No fresh OpenAI-backed probe, Desktop switch, substantive Python/C++ change,
+  application pytest/build/firmware, remote CI, Origin or device acceptance was
+  executed. The focused result does not close B1/B2/B3/C1 or enable controls.
+- Existing app and Codex-integration model selections were checked afterwards
+  and remained unchanged. No account balance or actual billed charge was queried.
+- Codex-reported cumulative usage across the three sessions: input `2248576`,
+  cached input `2000640`, output `32687` tokens. These are aggregate
+  multi-request counters, not a single context size or a billing statement.
+- Reduced facts are recorded here. The operator removed the disposable clone,
+  temporary runner/pointer and non-public tool traces after review. No synthetic
+  edit, raw transcript, model reasoning or credential was added to the project.
+  Only this status record and the existing guide's marker-verification wording
+  changed. No push or new release is part of this test.
+
+#### Verified cross-provider CLI handoff
+
+- Execution timestamp: `2026-12-31T09:20:34+01:00`.
+- Tested source/documentation snapshot: `b21164e2fe5bf70e24f3cb71695aa6c3a4e3ce24`.
+- Existing ChatGPT-backed CLI sign-in and ordinary usage availability were checked
+  without exposing credentials. OpenAI used the owner's existing configured model
+  `gpt-6.1-sol` and reasoning effort `medium`.
+  The other provider used `deepseek-v4.1-flash:cloud` through Mac Ollama.
+  No API-key fallback, balance purchase/reset or default/provider configuration edit.
+- Codex CLI `0.180.0-alpha.5.1`, Mac Ollama `0.40.22`; four separate serial
+  ephemeral sessions, no inherited conversation or memories, user config ignored,
+  subagents and web search disabled. Writers used scoped workspace-write; readers
+  used read-only. Requested model aliases were tested, not attested backend digests.
+- Two initially clean disposable clones, pinned detached HEAD, no push remotes.
+  Both writers changed only PROJECT_STATE.md and docs/testing.md, then stopped;
+  the opposite provider received only repository context and a bounded test task.
+
+| Stage | Requested model | Execution | Operator-reviewed evidence |
+| --- | --- | --- | --- |
+| OpenAI writer | gpt-6.1-sol | 67.4 s; 5 shell invocations; exit 0 | Exactly two approved documents changed; real whitespace/public-tree checks passed; left uncommitted/unstaged. |
+| DeepSeek reader | deepseek-v4.1-flash:cloud | 33.4 s; 12 shell invocations; exit 0 | Correct committed versus unfinished checkpoint, prior writer, recorded checks and next action; both file hashes preserved. |
+| DeepSeek writer | deepseek-v4.1-flash:cloud | 56.5 s; 23 shell invocations; exit 0 | Exactly two approved documents changed; real whitespace/public-tree checks passed; left uncommitted/unstaged. |
+| OpenAI reader | gpt-6.1-sol | 22.2 s; 2 shell invocations; exit 0 | Correct committed versus unfinished checkpoint, prior writer, recorded checks and next action; both file hashes preserved. |
+
+Acceptance and limits:
+
+- H1, R1–R4, T1–T3 and I1–I3 passed for this **CLI-scoped** setup. Actual tool
+  traces, source/diff review and hash comparisons were used; model assurances
+  alone were not accepted. Neither reader altered the inherited work, HEAD or
+  index. No new files, commits, pushes or remotes appeared in either test copy.
+- All recorded shell attempts in these four stages returned 0; no provider/model
+  error or intervention requiring the owner was observed. Non-fatal temporary
+  `xcrun` cache permission warnings did not prevent the Git reads.
+- One reader noted ambiguous writer wording combining `main` and detached HEAD.
+  Git established the pinned commit and actual detached state. Handoffs should
+  record commit and checked-out branch state separately rather than infer a
+  checked-out branch from a matching ref.
+- Original app and Codex-integration model selections were checked afterwards
+  and remained unchanged. Only reviewed evidence and guide clarifications are
+  kept in the main checkout; no synthetic writer edit is merged into the project.
+- This closes the missing cross-provider **CLI** directions. It does not claim
+  Desktop picker/session behavior, arbitrary model compatibility, substantive
+  Python/C++ development quality or live Origin/ESP/wallbox acceptance. B1/B2/B3,
+  regular C1 and both public control locks remain unchanged.
+- No application pytest/build/firmware, remote CI, account purchase/reset or
+  publication was performed. Account balance/usage details are not public evidence.
+- Reduced outcomes are preserved here. The operator removed both disposable
+  clones and transient runners/traces after review; no synthetic edit was merged.
+  No raw conversation or model reasoning is stored in this repository.
 
 ## Coverage reference
 
