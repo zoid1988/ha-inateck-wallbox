@@ -121,6 +121,7 @@ Append rationale and compatibility consequences when a decision changes.
 | D-06 | Public read-only scope precedes physical control acceptance. | Both `control.py:HARDWARE_ACCEPTED` and `receiver.h:HARDWARE_CONTROL_ACCEPTED` remain false. Startup/recovery never replays old control intent; [control adapter](control-adapter.md), [hardware procedure](hardware-acceptance.md). |
 | D-07 | Synthetic, private-prototype and public-device evidence are distinct. | B1/B2/B3 and the unchanged-setup 24-hour criterion cannot be closed by CI or Beta publication; [acceptance plan](entwicklungsplan.md), [hardware record](hardware-test-status.md). |
 | D-08 | Git is provider-neutral project memory; current status has one owner. | [AGENTS.md](../AGENTS.md) defines incremental handoffs; [PROJECT_STATE.md](../PROJECT_STATE.md) owns current work. No AI runtime dependency or provider-specific memory is required. |
+| D-09 | Optional development supervision uses fresh CLI sessions and bounded, explicit-quota fallback instead of changing an active chat's model or guessing balances. | [Runner procedure and limits](testing.md#opt-in-quota-aware-development-runner). It is outside HA/runtime dependencies, preserves Git checkpoints, serializes cooperating runs and stops on generic errors. Synthetic routing acceptance does not prove live quotas or mobile control. |
 
 <a id="home-assistant-setup-implemented-modes-and-remaining-boundaries"></a>
 

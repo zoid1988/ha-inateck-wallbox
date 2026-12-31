@@ -22,6 +22,16 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
+**Bounded, quota-aware development runner: initial CLI implementation complete.** The owner wants
+automatic OpenAI/Ollama Cloud task handoff rather than manual phone model
+selection. Added `tools/run_hybrid_task.py` and 38 transport-free regressions:
+one cooperating runner, narrow provider-limit detection, one bounded fallback,
+private reduced checkpoints and interruption/resume safeguards. Both real
+read-only provider paths also completed in disposable clones. Limits were
+simulated, not exhausted on real accounts. No host/default/GUI change, daemon,
+phone task interface, balance polling or device operation was introduced. This
+chat does not change its own model. See the [procedure and limitations](docs/testing.md#opt-in-quota-aware-development-runner).
+
 **P3 cross-provider CLI handoff accepted for the tested models/host.**
 Fresh OpenAI→DeepSeek and DeepSeek→OpenAI write/resume directions passed in two
 disposable clones. The earlier DeepSeek-only probe also remains valid. This
@@ -104,6 +114,10 @@ session. Full historical environments and test totals remain in the plan/guides.
   for the recorded setup. Desktop model switching, substantive code-change
   quality and other model/host combinations remain unaccepted; do not generalize
   the scoped workflow result into universal compatibility.
+- The optional runner is invoked per task. It does not yet accept phone chat
+  requests independently of an OpenAI session, monitor/reset account balances,
+  schedule work or survive host failure through an installed service. Its
+  process-completed status is not a claim that the task or tests succeeded.
 
 ## Verification and evidence
 
@@ -119,6 +133,10 @@ session. Full historical environments and test totals remain in the plan/guides.
 | P0–P2 synthetic interruption | Five checks passed in a disposable local Git repository: committed checkpoint recoverable, uncommitted step visible from a fresh process, saved/unfinished states distinguishable, no assumed completion, local/remote durability boundary documented. Temporary copy removed. |
 | Walkthrough reproducibility | Follow the [documented procedure](docs/testing.md#repository-only-handoff-walkthrough). The initial temporary harness had a wording-match error, corrected in the harness; final checks passed without a repository behavior change. |
 | Not run in P0–P2 | No fresh application pytest/build/firmware, remote CI dispatch, live account/device operation, publication, or actual Codex/Ollama model execution. Earlier CI/device results remain historical evidence. |
+| Runner source, 31 December | Based on `664c6d8e3a6d399c2d0f1c4832124e370a1103e5` plus the reviewed working patch. Only an optional development tool, its regressions and existing documentation changed; HA/protocol/receiver sources are untouched. Tool SHA-256: `51678b7541eec39f20873c310c190fb0a038a56d43b6a6e0e252b26b041fb46a`; tests SHA-256: `cc34d1ae747917ab492c53a442ae0d93a6f0442a66c04ae2fb27f8e201b05e69`. |
+| Runner synthetic acceptance | Python 3.14.5, pytest 9.2.0 and existing locked standalone dependencies: `python -m pytest -q tests/test_hybrid_runner.py` passed **38 tests**. Real synthetic subprocesses cover both fallback orders, both quotas exhausted, malformed/contradictory streams, non-quota failures, preserved partial edits, shared-worktree locking, timeout/descendant cleanup, SIGTERM, matching resume and private reduced output. No services are contacted by these tests. |
+| Runner regression suite | `python -m pytest -q` passed **1,358 tests in 21.21 seconds**, including native C++ regressions. New files also parsed with Python 3.11 syntax settings; this is not a separate Python 3.11 runtime run. No HA or firmware behavior changed or was newly accepted. |
+| Runner live smoke | Two disposable clones without push remotes; each used a short read-only AGENTS/state task. OpenAI primary and Ollama primary each returned `completed`, exit 0, with tracked diffs preserved. CLI 0.180.0-alpha.5.1 and existing sign-ins/models; no raw events/answers retained. The initial restricted-execution attempt returned a generic provider error and correctly did not switch; rerunning with outer service access and the same child read-only sandbox succeeded. Temporary clones/tasks removed. This establishes process routing only, not task correctness, live quota fallback or mobile integration. |
 
 ## P3 preparation and observed host boundary
 
@@ -186,14 +204,17 @@ This historical preparation record predates the actual compatibility run below.
 
 ## Recommended next action
 
-For practical use, the next host-specific step is to make the chosen Ollama
-Cloud model available in the owner's intended Desktop model picker and verify
-one small read-only task there. Configuration/default changes need a separate
-explicit instruction; the existing selections were preserved during testing.
-CLI users can already follow the tested model-specific launch and AGENTS/state
-startup procedure. Do not repeat the accepted CLI directions merely to increase
-test counts. Assess coding quality with a bounded real-code task when one is
-actually needed, retaining the existing regression checks.
+The owner is already connected from the phone and wants automatic provider
+routing; manual phone model selection is not a prerequisite. Next define the
+host entry point/task delivery and lifecycle for the existing optional runner,
+so authorized bounded tasks can reach it independently of this chat's OpenAI
+availability. The current CLI version has no mobile interface or installed
+background service. Do not claim that chat messages are already automatically
+routed, guess remaining balances, install a public listener, or silently start
+unbounded work. Preserve existing settings and separate any needed host/account
+setup from software acceptance. Do not repeat the accepted CLI/provider smoke
+tests merely to increase counts. Assess coding quality with a bounded real-code
+task when one is needed, retaining existing regression checks.
 After this package, the next product acceptance
 is B1: confirm wallbox availability and follow the existing bounded read-only
 procedure in the development plan. If hardware remains unavailable, report the

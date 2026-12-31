@@ -79,6 +79,99 @@ inspect Git diffs and existing process/output state before repeating an operatio
 A completed command, passing test, committed checkpoint and remote push are
 separate facts. [AGENTS.md](../AGENTS.md) defines the continuity procedure.
 
+### Opt-in quota-aware development runner
+
+`tools/run_hybrid_task.py` supervises one explicitly supplied repository task
+through separate fresh Codex CLI processes. It does not change this chat's
+model, desktop settings or the phone's model picker. There is no daemon,
+scheduler, public listener, phone interface or automatic background startup.
+It is a development tool and is not included in the HA integration runtime.
+
+The initial provider is OpenAI by default; `--prefer ollama` reverses the order.
+Defaults are the models already tested below: `gpt-6.1-sol` and
+`deepseek-v4.1-flash:cloud`. Model overrides are explicit flags. Each invocation
+allows at most two attempts, one per provider. The switch is **reactive**: an
+explicit provider quota failure triggers the other provider, rather than a
+guess about the remaining tokens. Different providers' balances are not a
+shared token pool. No account balances, credentials or account settings are
+read by this tool. Ollama's documented
+[usage/balance APIs](https://docs.ollama.com/cloud/usage) require a separately
+supplied API key; that is not configured or scraped here.
+
+Put a bounded development task in a private UTF-8 text file outside Git. Do
+not include secrets. At the repository root, preview routing without inference,
+a lock or a checkpoint:
+
+```sh
+python3 tools/run_hybrid_task.py --task-file /path/to/private-task.txt
+```
+
+Only `--execute` launches real model requests using the existing ChatGPT and
+Ollama sign-ins. Calls may consume the respective account allowance. Execution
+is read-only by default; `--write` selects the workspace-write sandbox for a
+development task. Neither mode bypasses approvals or trusts new MCP servers.
+The runner skips the user config to avoid silently importing unrelated model
+defaults/MCP integrations; repository instructions and execution rules still
+apply. It clears inherited thread IDs and OpenAI API-key/base-URL overrides in
+the child environment only. It never rewrites the user's configuration.
+
+```sh
+python3 tools/run_hybrid_task.py --task-file /path/to/private-task.txt --execute
+# Explicitly authorize repository edits for the bounded task:
+python3 tools/run_hybrid_task.py --task-file /path/to/private-task.txt --execute --write
+```
+
+New writable tasks require a clean worktree. Partial edits from a quota-limited
+attempt are preserved; the next agent must inspect Git and PROJECT_STATE.md
+before continuing. Agents are instructed not to commit, push, publish, deploy,
+change settings, operate devices or launch background jobs/other agents. These
+instructions do not make arbitrary task effects idempotent or turn the runner
+into a security boundary; normal sandbox/rules and human review remain needed.
+
+The common Git directory holds a cooperating-runner lock and a mode-0600,
+atomically replaced `hybrid-runner-state.json`. Linked worktrees share the lock.
+It does not block unrelated editors, interactive Codex sessions or Git commands.
+The state records only task hash, source/worktree identity, chosen models and
+fixed attempt outcomes/timestamps; it is private operational state, not another
+project-status authority. No task text, raw events, reasoning, credentials,
+assistant answers or stderr are saved or forwarded. The final JSON describes
+process completion, **not** task correctness or passed tests. Review the diff,
+the agent-maintained repository checkpoint and actual test results separately.
+
+Interrupted or blocked work requires an explicit `--resume` with the same task
+file, models, write mode, worktree and source HEAD. Inspect the worktree first;
+the runner does not reset or discard anything. A changed HEAD or staged diff
+during execution stops handoff. A completed checkpoint cannot be resumed as
+unfinished work. Timeouts/interruptions stop the local process group before the
+lock is released; the lock descriptor is also inherited by the child process.
+A hard host failure still requires checking for surviving work before resuming.
+
+```sh
+python3 tools/run_hybrid_task.py --task-file /path/to/private-task.txt --execute --resume
+```
+
+Only top-level `error`/`turn.failed` JSONL envelopes with an allowlisted quota
+code or narrow explicit usage/quota message permit fallback, with a nonzero
+process exit and no conflicting terminal outcome. Generic HTTP 429, network,
+authentication, tool/test errors, assistant text and unknown formats never do.
+Unknown, contradictory or oversized streams stop. Exit 0 means the CLI turn
+completed; 75 means both provider attempts exhausted quota; other failures use
+1, and interruption uses 130. Default timeout is 900 seconds per provider,
+configurable up to 3600. There are no automatic retries after both attempts fail.
+The event contract follows [Codex non-interactive JSONL](https://learn.chatgpt.com/docs/non-interactive-mode)
+and the [upstream exec event types](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs);
+future CLI/error-format changes need explicit compatibility review.
+
+Transport-free regression command (fake local executables only):
+
+```sh
+python -m pytest -q tests/test_hybrid_runner.py
+```
+
+Synthetic process tests do not establish live quota handling, remaining-balance
+selection, desktop/mobile integration or unattended restart after host failure.
+The tested standalone handoffs below remain separate live-model evidence.
+
 ### Repository-only handoff walkthrough
 
 Use a disposable source snapshot or clean local clone containing the reviewed
