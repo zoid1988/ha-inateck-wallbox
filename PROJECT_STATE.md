@@ -9,7 +9,7 @@ Update this file during work, not only when a session ends.
 ## Verified baseline
 
 - Checkpoint date: 31 December 2026.
-- Code baseline: `910c8e043d1aa04400e07a6c9b6765a27948468b` on `main`.
+- HA/protocol implementation baseline: `910c8e043d1aa04400e07a6c9b6765a27948468b` on `main`.
   This is the verified implementation baseline, not a claim that later working
   documentation changes have been committed or pushed.
 - Published prerelease: [v0.1.0-beta.1](https://github.com/zoid1988/ha-inateck-wallbox/releases/tag/v0.1.0-beta.1),
@@ -22,13 +22,30 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
-**Bounded, quota-aware development runner: initial CLI implementation complete.** The owner wants
+**Private queue/worker software complete; detached host acceptance blocked.**
+Added `tools/hybrid_queue.py`, 34 queue regressions and cancellation integration
+with the runner. It persists only explicitly submitted tasks in private local
+Git metadata, processes one bounded task per wake, never generates tasks, and
+parks uncertain/failed work for review. The owner selected already-submitted
+tasks only; no independent phone ingress is planned in this package.
+
+The per-user macOS launchd agent is installed and registered, using private
+content-addressed copies of the reviewed scripts and a 60-second awake scan.
+The host's first background Python start waits for macOS Documents-folder
+privacy access: filtered TCC records for that worker mention the Documents
+policy and an access request. No permission was granted or bypassed. The smoke
+job remained queued, with zero provider attempts, and was explicitly cancelled.
+There is no remaining queued/running model task. Registration is not accepted
+end-to-end operation; owner approval and a fresh detached task remain necessary.
+No account/default changes, public listener or device operations were introduced.
+
+**Previous milestone: bounded quota-aware CLI runner complete.** The owner wants
 automatic OpenAI/Ollama Cloud task handoff rather than manual phone model
 selection. Added `tools/run_hybrid_task.py` and 38 transport-free regressions:
 one cooperating runner, narrow provider-limit detection, one bounded fallback,
 private reduced checkpoints and interruption/resume safeguards. Both real
 read-only provider paths also completed in disposable clones. Limits were
-simulated, not exhausted on real accounts. No host/default/GUI change, daemon,
+simulated, not exhausted on real accounts. At that stage no host/default/GUI change, daemon,
 phone task interface, balance polling or device operation was introduced. This
 chat does not change its own model. See the [procedure and limitations](docs/testing.md#opt-in-quota-aware-development-runner).
 
@@ -109,15 +126,17 @@ session. Full historical environments and test totals remain in the plan/guides.
   planned according to that report. No repeated manufacturer inquiry is pending;
   see [access status](docs/origin-vendor-request.md).
 - Ruff target settings exist, but a pinned lint installation/CI step is not yet
-  provided. Tooling changes are outside this documentation-only package.
+  provided. The optional runner/queue work does not implement that deferred item.
 - Codex CLI read/write/resume and both fresh OpenAI↔DeepSeek directions passed
   for the recorded setup. Desktop model switching, substantive code-change
   quality and other model/host combinations remain unaccepted; do not generalize
   the scoped workflow result into universal compatibility.
-- The optional runner is invoked per task. It does not yet accept phone chat
-  requests independently of an OpenAI session, monitor/reset account balances,
-  schedule work or survive host failure through an installed service. Its
-  process-completed status is not a claim that the task or tests succeeded.
+- The standalone runner is invoked per task; the optional installed queue worker
+  provides scheduled same-host task processing, pending the privacy approval
+  above. Neither accepts new phone chat requests independently of an available
+  chat session or monitors/resets account balances. Uncertain execution after a
+  crash needs review, not automatic replay. Process completion is not proof of
+  task correctness or passed tests. Local queue inputs do not survive a fresh clone.
 
 ## Verification and evidence
 
@@ -137,6 +156,9 @@ session. Full historical environments and test totals remain in the plan/guides.
 | Runner synthetic acceptance | Python 3.14.5, pytest 9.2.0 and existing locked standalone dependencies: `python -m pytest -q tests/test_hybrid_runner.py` passed **38 tests**. Real synthetic subprocesses cover both fallback orders, both quotas exhausted, malformed/contradictory streams, non-quota failures, preserved partial edits, shared-worktree locking, timeout/descendant cleanup, SIGTERM, matching resume and private reduced output. No services are contacted by these tests. |
 | Runner regression suite | `python -m pytest -q` passed **1,358 tests in 21.21 seconds**, including native C++ regressions. New files also parsed with Python 3.11 syntax settings; this is not a separate Python 3.11 runtime run. No HA or firmware behavior changed or was newly accepted. |
 | Runner live smoke | Two disposable clones without push remotes; each used a short read-only AGENTS/state task. OpenAI primary and Ollama primary each returned `completed`, exit 0, with tracked diffs preserved. CLI 0.180.0-alpha.5.1 and existing sign-ins/models; no raw events/answers retained. The initial restricted-execution attempt returned a generic provider error and correctly did not switch; rerunning with outer service access and the same child read-only sandbox succeeded. Temporary clones/tasks removed. This establishes process routing only, not task correctness, live quota fallback or mobile integration. |
+| Queue source, 31 December | Based on `bce7b89` plus the reviewed working patch. Only development tools, their regressions and existing documentation changed. Queue SHA-256: `e045f57d827ea80993dc1fb3c4cc3c08012481c6ccfbf77a4b7dfac9c142b036`; extended runner: `7338453b8a211ed6b64ece79dd2152af089a42d4f764886cfb53862d7e3a6ba5`; queue tests: `6d02eb9a4e07247529c77ab9db7c0b9eb4897a2b959daa35fa14d48b5bacb6a8`. |
+| Queue software acceptance | Python 3.14.5 and pytest 9.2.0 in the existing locked standalone environment: `python -m pytest -q` passed **1,392 tests in 28.63 seconds**, including 34 new queue tests and 38 runner tests. New coverage includes idempotent submission, bounded serial processing, both fallback orders, cancellation, crash review, identity-safe resolution/resume, changed HEAD, private storage, malformed records and mocked service install/removal. Python 3.11 syntax parsing passed for new/changed tools; no separate 3.11 runtime run. The initial empty-ID regression exposed a fallback-to-new-ID bug; fixed and included in the passing suite. |
+| Queue host activation | macOS 27.3: previewed configuration, explicitly installed the per-user LaunchAgent and verified it registered. Runtime scripts are private versioned snapshots; no public endpoint or credential/default edit. An explicitly queued DeepSeek read-only smoke job and launchd kickstart reached an OS privacy request before queue claim/provider execution. Filtered own-worker privacy metadata confirmed the Documents-folder policy/request; no raw logs or process IDs are published. Job cancellation confirmed `cancelled`, empty attempts, no unfinished model work. Host end-to-end acceptance remains **blocked**, not passed. |
 
 ## P3 preparation and observed host boundary
 
@@ -204,17 +226,21 @@ This historical preparation record predates the actual compatibility run below.
 
 ## Recommended next action
 
-The owner is already connected from the phone and wants automatic provider
-routing; manual phone model selection is not a prerequisite. Next define the
-host entry point/task delivery and lifecycle for the existing optional runner,
-so authorized bounded tasks can reach it independently of this chat's OpenAI
-availability. The current CLI version has no mobile interface or installed
-background service. Do not claim that chat messages are already automatically
-routed, guess remaining balances, install a public listener, or silently start
-unbounded work. Preserve existing settings and separate any needed host/account
-setup from software acceptance. Do not repeat the accepted CLI/provider smoke
-tests merely to increase counts. Assess coding quality with a bounded real-code
-task when one is needed, retaining existing regression checks.
+The owner needs to review macOS's Documents-folder access request for the newly
+launched background Python process, because the repository is under Documents.
+Do not grant extra privacy access automatically, reset TCC, disable protection
+or claim service registration proves execution. After owner approval, verify
+the worker can become idle and submit one fresh bounded read-only job at the
+current HEAD; wait for its actual terminal state. The prior smoke job was
+cancelled and must not be replayed. Keep raw task inputs/status private.
+
+Manual phone model selection and a new phone interface are not prerequisites:
+the owner explicitly chose already-submitted tasks only. When host acceptance
+passes, submit only specifically authorized bounded tasks; writable tasks still
+need a clean worktree and prior edits require review. Do not infer new task
+authorization from the roadmap, claim this chat changes its own model, guess
+balances or repeat passed provider probes to increase counts. A paused or
+blocked OpenAI chat cannot receive new tasks through this local queue.
 After this package, the next product acceptance
 is B1: confirm wallbox availability and follow the existing bounded read-only
 procedure in the development plan. If hardware remains unavailable, report the

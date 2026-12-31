@@ -116,6 +116,7 @@ models and sessions; no provider-specific runtime is required.
 | What are the acceptance gates and priorities? | [Detailed development plan](docs/entwicklungsplan.md), [roadmap](docs/roadmap.md) |
 | How should I change and verify it? | [Contributing](CONTRIBUTING.md), [test-command selection](docs/testing.md#choose-checks-by-change-scope), [CI](docs/ci.md) |
 | How can a development task switch providers at a usage limit? | [Opt-in CLI supervisor and acceptance limits](docs/testing.md#opt-in-quota-aware-development-runner); separate from the HA runtime and phone model picker. |
+| Can submitted tasks continue independently of an AI chat? | [Private queue and optional macOS worker](docs/testing.md#durable-queue-and-macos-worker); explicitly submitted tasks only, no phone ingress or automatic task generation. |
 | What must stay private? | [Security and review](SECURITY.md) |
 
 ## Release and implementation history

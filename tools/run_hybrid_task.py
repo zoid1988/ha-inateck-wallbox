@@ -198,8 +198,10 @@ def stop_group(process):
     process.wait()
 
 
-def run_process(argv, prompt, timeout, lock_fd):
+def run_process(argv, prompt, timeout, lock_fd, should_cancel=None):
     events = Events()
+    if should_cancel and should_cancel():
+        return "cancelled"
     # Anonymous temporary stdin avoids command-line prompt disclosure and pipe
     # backpressure before the timeout starts. It is closed on every exit path.
     with tempfile.TemporaryFile() as source:
@@ -214,6 +216,8 @@ def run_process(argv, prompt, timeout, lock_fd):
             with selectors.DefaultSelector() as selector:
                 selector.register(process.stdout, selectors.EVENT_READ)
                 while selector.get_map():
+                    if should_cancel and should_cancel():
+                        return "cancelled"
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         return "timed_out"
@@ -256,7 +260,7 @@ def task_prompt(task, resume, write):
 
 
 def supervise(root, common, task, preferred, models, write, resume, timeout,
-              executable="codex"):
+              executable="codex", should_cancel=None):
     digest = hashlib.sha256(task.encode()).hexdigest()
     state_path = common / "hybrid-runner-state.json"
     with task_lock(common) as lock_fd:
@@ -272,10 +276,10 @@ def supervise(root, common, task, preferred, models, write, resume, timeout,
             except (ValueError, UnicodeError):
                 raise RunnerError("invalid_checkpoint") from None
         if resume:
-            if (not old or old.get("status") == "completed"
+            if (not old or old.get("status") in ("completed", "abandoned")
                     or any(old.get(k) != v for k, v in identity.items())):
                 raise RunnerError("checkpoint_does_not_match_task")
-        elif old and old.get("status") != "completed":
+        elif old and old.get("status") not in ("completed", "abandoned"):
             raise RunnerError("unfinished_task_requires_explicit_resume")
         if write and not resume and git(root, "status", "--porcelain"):
             raise RunnerError("new_write_task_requires_clean_worktree")
@@ -290,11 +294,14 @@ def supervise(root, common, task, preferred, models, write, resume, timeout,
                 state["attempts"].append(attempt)
                 save_state(state_path, state)
                 try:
-                    outcome = run_process(
+                    process_args = (
                         command(executable, provider, models[provider], root, write),
                         task_prompt(task, resume or len(state["attempts"]) > 1, write),
                         timeout, lock_fd,
                     )
+                    outcome = run_process(*process_args, *(
+                        (should_cancel,) if should_cancel is not None else ()
+                    ))
                 except OSError:
                     outcome = "launch_failed"
                 attempt["outcome"] = outcome

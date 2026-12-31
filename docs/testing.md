@@ -83,8 +83,9 @@ separate facts. [AGENTS.md](../AGENTS.md) defines the continuity procedure.
 
 `tools/run_hybrid_task.py` supervises one explicitly supplied repository task
 through separate fresh Codex CLI processes. It does not change this chat's
-model, desktop settings or the phone's model picker. There is no daemon,
-scheduler, public listener, phone interface or automatic background startup.
+model, desktop settings or the phone's model picker. The standalone command
+has no scheduler or automatic background startup. The optional queue below
+adds a per-user worker; neither form exposes a listener or phone interface.
 It is a development tool and is not included in the HA integration runtime.
 
 The initial provider is OpenAI by default; `--prefer ollama` reverses the order.
@@ -171,6 +172,108 @@ python -m pytest -q tests/test_hybrid_runner.py
 Synthetic process tests do not establish live quota handling, remaining-balance
 selection, desktop/mobile integration or unattended restart after host failure.
 The tested standalone handoffs below remain separate live-model evidence.
+
+### Durable queue and macOS worker
+
+`tools/hybrid_queue.py` accepts explicitly authorized tasks for the runner above.
+It does not read chat databases, infer new instructions from the roadmap, create
+tasks or provide an independent phone ingress. The owner selected processing
+already-submitted tasks only. An available chat/CLI can enqueue a task; the
+private queue then runs independently of that chat's OpenAI allowance. A blocked
+OpenAI chat cannot interpret new messages through this queue.
+
+Submit a bounded UTF-8 task file without secrets. Submission authorizes its
+eventual model execution by the enabled worker; it is not merely a preview.
+Read-only is the default. Writable tasks need an explicit `--write`:
+
+```sh
+python3 tools/hybrid_queue.py enqueue --task-file /path/to/private-task.txt
+python3 tools/hybrid_queue.py enqueue --task-file /path/to/private-task.txt --write
+python3 tools/hybrid_queue.py status
+```
+
+`--prefer ollama` chooses DeepSeek first; otherwise OpenAI is first. Both use the
+existing sign-ins and the tested model defaults. Optional `--request-id` is a
+32-character lowercase hexadecimal request identifier: repeating the same ID
+and intent returns the existing job, while a changed payload is rejected. Each
+job pins the current source HEAD; source changes before execution block it.
+Each provider has a maximum 900-second timeout, at most two attempts per job,
+and only one job is processed per worker wake. No silent retries after failure.
+
+The queue lives in the common Git directory under `hybrid-queue/`: directory
+permissions 0700, atomically replaced job files 0600. It **does persist the
+submitted task text privately** so the original input file/chat need not survive.
+The standalone runner checkpoint still contains no task text. Never put secrets
+in either input. Jobs are not committed, uploaded, encrypted by this tool or
+copied by Git; a fresh clone only recovers committed project checkpoints. Fixed
+status responses omit task text, repository paths, raw outputs and reasoning.
+PROJECT_STATE.md remains the project-status authority. Retention is bounded to
+128 records, including completed/resolved jobs; reaching the cap blocks new
+submissions rather than deleting records automatically.
+
+Processing and control are separate:
+
+```sh
+# Preview only; --execute is required for a one-job invocation:
+python3 tools/hybrid_queue.py work
+python3 tools/hybrid_queue.py work --execute
+python3 tools/hybrid_queue.py cancel --job-id JOB_ID
+python3 tools/hybrid_queue.py resume --job-id JOB_ID --reviewed
+python3 tools/hybrid_queue.py resolve --job-id JOB_ID --reviewed
+```
+
+Cancellation before start performs no inference. During a task it stops the
+local process group and preserves edits. Failed, timed-out, cancelled-running or
+uncertain work parks the entire queue for review. A stale `running` record after
+a crash becomes interrupted, never an automatic replay. `resume --reviewed`
+continues that same task when source/identity checks permit it. `resolve
+--reviewed` releases the reviewed task without calling it successful or
+discarding edits; only its own matching unfinished runner checkpoint can be
+marked abandoned. Writable tasks still require a clean worktree before a new
+task. They do not automatically commit their changes to unblock the next task.
+The locks serialize cooperating workers, not unrelated editors or chat sessions.
+
+On macOS, preview the per-user launchd configuration, then explicitly install
+and load it:
+
+```sh
+python3 tools/hybrid_queue.py install-service
+python3 tools/hybrid_queue.py install-service --apply
+python3 tools/hybrid_queue.py service-status
+```
+
+The installer uses absolute Python/Codex paths, a repository-specific label in
+the owner's `~/Library/LaunchAgents`, and a private content-addressed copy of
+both reviewed tool scripts. Later edits to repository tools do not silently
+replace that runtime; updating it requires stopping/removing the owned service
+and installing the reviewed revision. No account defaults or credentials are
+changed. The agent scans the queue every 60 seconds while the user is logged in
+and the Mac is awake. Idle scans make no model requests. Sleep/offline/locked
+credentials are not successful acceptance; there is no keep-awake change, public
+port, root daemon or new device permission. Interval events may be missed during
+sleep/running work; the next awake scan inspects durable jobs. See the installed
+`launchd.plist(5)` manual and [Apple's launchd overview](https://support.apple.com/guide/terminal/script-management-with-launchd-apdc6c1077b-5d5d-4d35-9c19-60f2397b2369/mac).
+
+Uninstallation previews by default; `--apply` stops only the validated owned
+service and removes its plist. Private jobs, checkpoints and runtime snapshots
+remain for review:
+
+```sh
+python3 tools/hybrid_queue.py uninstall-service
+python3 tools/hybrid_queue.py uninstall-service --apply
+python -m pytest -q tests/test_hybrid_runner.py tests/test_hybrid_queue.py
+```
+
+Ordinary tests use synthetic tasks/CLIs and mocked launchctl in temporary homes;
+they do not install a real service or contact a model. Host installation and a
+detached real-model task need their own dated evidence in PROJECT_STATE.md.
+
+A first background Python start can request macOS Files and Folders access
+when the repository/runtime is under Documents. The owner must review that OS
+request; do not grant it automatically, reset TCC or request Full Disk Access as
+a shortcut. A loaded service can still be waiting before Python reads its
+script. Confirm actual queue progress after approval. During the initial host
+attempt this permission blocked execution; the unstarted smoke job was cancelled.
 
 ### Repository-only handoff walkthrough
 
