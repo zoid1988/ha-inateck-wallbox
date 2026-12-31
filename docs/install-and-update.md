@@ -1,7 +1,7 @@
 # Install and update the development package
 
 This installs the Python protocol library and its local examples. The separate
-[HA alpha setup](ha-alpha.md) describes the read-only ESPHome component. Installing this
+[HA setup](ha-alpha.md) describes the read-only local/cloud integration. Installing this
 package does not change an ESP, charger, HA configuration or charge setting.
 No account or vehicle is needed for these steps.
 
@@ -66,8 +66,9 @@ python -m pytest
 If the checkout has diverged, reconcile its history and preserve local edits
 before continuing. Only this library is updated; it has no firmware deployment
 or automatic HA migration hook. Check the commit's GitHub Actions results as
-well as the local tests. There is no tagged end-user release or PyPI publication
-yet, so record the commit ID when reproducing a problem.
+well as the local tests. The HA integration has a published Beta 1 prerelease;
+there is no regular stable release or PyPI publication of this standalone
+package. Record the commit ID when reproducing a problem.
 
 ## Return to a known commit
 

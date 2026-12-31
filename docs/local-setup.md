@@ -1,201 +1,199 @@
-# Lokale Einrichtung und schnelle Fehlerhilfe
+<a id="lokale-einrichtung-und-schnelle-fehlerhilfe"></a>
 
-Diese Anleitung betrifft die Zuordnung bereits vorhandener ESPHome-Messwerte.
-Dafür benötigt die Integration keine Origin-Anmeldung. Der Empfänger muss seine
-Sensoren selbst bereitstellen; die Zuordnung installiert keine Firmware und
-startet keinen Ladevorgang.
+# Local setup and quick troubleshooting
 
-## Messwerte zuordnen
+This guide maps existing ESPHome readings into the integration. No Origin sign-in
+is required for that mapping. The receiver must expose its own sensors; assigning
+them neither installs firmware nor starts charging. English UI labels are used
+below; Home Assistant also provides the existing German translations.
 
-Der lokale Weg bleibt ab Alpha.12 auch ohne vorhandenes ESPHome-Gerät sichtbar.
-Der Vorbereitungsschritt erklärt die benötigten dekodierten Sensoren. Sobald
-der Empfänger in HA angelegt ist, prüft **Weiter** die Geräteliste erneut.
-Dabei wird keine Geräteverbindung geöffnet.
+<a id="messwerte-zuordnen"></a>
 
-1. Wähle in der Integration den lokalen ESPHome-Empfänger aus.
-2. Ordne **Betriebsstatus** und **Leistung** zu. Leistung bezeichnet den tatsächlichen
-   Verbrauch in W oder kW. Die Stromvorgabe in A ist ein eigenes, optionales Feld.
-3. Ergänze vorhandene Strom-, Spannungs-, Temperatur- und Energiesensoren.
-   Nicht vorhandene Zusatzsensoren bitte leer lassen. Jede Entität darf nur
-   einmal zugeordnet sein und muss zum ausgewählten Empfänger gehören.
-4. Ergänze nach Möglichkeit **Bluetooth-Verbindung** und **Alter der letzten
-   gültigen Wallbox-Antwort**. Bluetooth beschreibt die Verbindung vom ESP zur
-   Wallbox; die WLAN-/HA-Verbindung des ESP ist eine andere Diagnose.
-5. Prüfe die Übersicht der gemeldeten HA-Werte. Leistung, Strom, Spannung,
-   Temperatur und Energie werden in den bekannten Einheiten dargestellt.
-   **Zuordnung ändern**, **Anderen Empfänger auswählen** und **Messwerte erneut
-   prüfen** führen zurück in denselben Assistenten. Eigener Name und bewusst
-   leere Zusatzfelder bleiben beim Bearbeiten erhalten.
-6. Wähle ausdrücklich **Wallbox-Eintrag anlegen**. Erst dann wird gespeichert.
-   Ein ausgeschalteter oder vorübergehend offline befindlicher Empfänger lässt
-   sich mit seinen registrierten Entitäten zuordnen. Fehlende erforderliche
-   Werte und ein gemeldetes Energieproblem werden vorab erklärt. „—“ ist kein
-   Nullwert; gültige **0 W** bleiben als Messwert sichtbar.
+## Assign readings
 
-Die Übersicht liest vorhandene HA-Zustände ohne Abonnements, Kontoanmeldung
-oder Gerätebefehle. Ohne passende Antwortalter-/Frischequellen bestätigt sie
-keine unabhängige Aktualität. Beim Speichern werden Gerät, Zuordnung,
-Registryidentitäten und Einheiten nochmals geprüft; eine zwischenzeitlich
-entfernte, deaktivierte oder ersetzte Quelle wird nicht stillschweigend übernommen.
+Since Alpha 12, the local path stays visible without an existing ESPHome device.
+The preparation screen explains the decoded sensors it needs. Once the receiver
+has been added to HA, **Continue** checks HA's device list again. It opens no
+device connection.
 
-Übliche Einheiten wie kW statt W, Wh statt kWh oder °F statt °C werden umgerechnet.
-Eine vorhandene, offensichtlich falsche Einheit wird direkt am betreffenden Feld
-angezeigt. Bei einem offline befindlichen Sensor ohne Einheitenangabe wird die
-Einrichtung nicht blockiert; dadurch sind noch keine brauchbaren Livewerte bestätigt.
+1. Select the local ESPHome receiver in the integration.
+2. Assign **Status** (work state) and **Power**. Power is actual consumption in W or kW;
+   the requested current limit in A is a separate optional field.
+3. Add existing current, voltage, temperature and energy sensors. Leave missing
+   optional sensors empty. Each entity can be assigned only once and must belong
+   to the selected receiver.
+4. Where available, add **Bluetooth connection** and **Age of last valid charger
+   reply**. Bluetooth describes ESP-to-wallbox connectivity; the ESP's Wi-Fi/HA
+   connection is a separate diagnostic observation.
+5. Review the reported HA readings. Power, current, voltage, temperature and
+   energy use normalized runtime units. **Change assignments**, **Choose another
+   receiver** and **Check readings again** stay in the same wizard. Your name and
+   deliberately empty optional fields survive editing.
+6. Explicitly select **Create wallbox entry** to save. A powered-off or temporarily
+   offline receiver can be assigned through its registered entities. Missing
+   required readings and a reported energy problem are explained first. A dash
+   is not zero; valid **0 W** remains a measurement.
 
-Erscheint ein Fehler, bleiben die bisherigen Auswahlen erhalten. Ein bewusst
-geleertes optionales Feld wird nach einer Korrektur nicht automatisch wieder
-gefüllt. Bei einer fehlerhaften Neukonfiguration wird der bisher gespeicherte
-Eintrag erst nach erfolgreicher Korrektur ersetzt.
+The review reads existing HA states without subscriptions, account sign-in or
+device commands. Without suitable reply-age/freshness sources, it does not
+independently establish freshness. Saving rechecks device, mapping, registry
+identity and units; a removed, disabled or replaced source is not silently accepted.
 
-## Fehlermeldung im Zuordnungsformular
+Common units such as kW instead of W, Wh instead of kWh or Fahrenheit instead of
+Celsius are converted. A present but clearly wrong unit is shown at the relevant
+field. An offline sensor with no unit does not block setup; this does not confirm
+usable live readings.
 
-| Meldung | Nächster Schritt |
+On an error, previous choices remain. An optional field deliberately cleared is
+not automatically refilled after correction. Failed reconfiguration replaces
+the saved entry only after a successful correction.
+
+<a id="fehlermeldung-im-zuordnungsformular"></a>
+
+## Assignment-form errors
+
+| Message | Next step |
 | --- | --- |
-| Erforderliche Quelle fehlt | Betriebsstatus und tatsächliche Leistung auswählen. |
-| Mehrfach zugeordnet | Für jedes Feld eine eigene passende Entität verwenden. |
-| Falsches Gerät | Die Quelle desselben ausgewählten ESP verwenden; gegebenenfalls zuerst den Empfänger korrigieren. |
-| Entität entfernt | Eine noch vorhandene Quelle auswählen. Eine neue Entität mit demselben Namen ersetzt die alte Zuordnung nicht automatisch. |
-| Entität deaktiviert | Unter Einstellungen → Geräte & Dienste → Entitäten nach deaktivierten Entitäten suchen, die Quelle aktivieren oder eine andere wählen. |
-| Falscher Entitätstyp | Einen passenden Sensor beziehungsweise Binärsensor aus der Liste auswählen. |
-| Unpassende Einheit | Die Messgröße prüfen: W/kW für Leistung, A/mA für Strom, V/mV für Spannung, Wh/kWh für Energie und Sekunden/Minuten für Antwortalter. |
+| Required source missing | Select work state and actual power. |
+| Assigned more than once | Use a separate suitable entity for each field. |
+| Wrong device | Use sources from the selected ESP; correct the receiver first if necessary. |
+| Entity removed | Choose an existing source. A new entity using the same name does not automatically replace the old binding. |
+| Entity disabled | Look under Settings → Devices & services → Entities; enable the source or choose another. |
+| Wrong entity type | Choose an appropriate sensor or binary sensor from the list. |
+| Wrong unit | Check the quantity: W/kW for power, A/mA for current, V/mV for voltage, Wh/kWh for energy, seconds/minutes for reply age. |
 
-Die Prüfung kontrolliert Gerät, Typ, eindeutige Zuordnung und bekannte Einheiten.
-Sie kann beispielsweise zwei verschieden benannte Leistungssensoren desselben
-Geräts nicht fachlich voneinander unterscheiden. Prüfe deshalb, ob die ausgewählte
-Quelle tatsächlich die Wallbox beschreibt.
+Validation checks device, type, unique assignment and known units. It cannot
+semantically distinguish two differently named power sensors on the same device.
+Confirm that the selected source actually describes this wallbox.
 
-## Hinweis unter Reparaturen
+<a id="hinweis-unter-reparaturen"></a>
 
-Ab alpha.11 erscheint unter **Einstellungen → System → Reparaturen** ein Hinweis,
-wenn das gespeicherte ESPHome-Gerät oder eine zugeordnete Entität entfernt,
-deaktiviert oder durch eine andere Registrierung ersetzt wurde. Auch eine
-optionale, weiterhin gespeicherte Zuordnung kann diesen Hinweis auslösen.
+## Repairs notice
 
-Öffne den Hinweis und bestätige den Wechsel in den vorhandenen Dialog zur
-Neukonfiguration. Wähle die passenden Sensoren; eine nicht mehr benötigte
-optionale Zuordnung kannst du dort ausdrücklich entfernen. Bei einem entfernten
-Empfänger folgt der unten beschriebene Austausch. Gespeicherte Auswahlen werden
-erst nach deiner Bestätigung geändert. Ein bereits geöffneter
-Neukonfigurationsdialog wird wiederverwendet.
+Since Alpha 11, **Settings → System → Repairs** shows a notice when a saved
+ESPHome device or assigned entity is removed, disabled or replaced by another
+registration. An optional assignment still saved can also trigger it.
 
-Der Hinweis verschwindet, sobald die gespeicherte Zuordnung wieder gültig ist,
-etwa nach dem erneuten Aktivieren einer Quelle oder erfolgreicher Neukonfiguration.
-Bei einem bereits mit Einrichtungsfehler angehaltenen Eintrag prüft auch ein
-erneutes Laden oder Öffnen der Reparatur die Zuordnung. Ignorierte Hinweise
-werden durch erneute Prüfungen nicht wieder eingeblendet. Jeder Wallbox-Eintrag
-hat seinen eigenen Hinweis; das Entfernen des Eintrags entfernt auch den Hinweis.
+Open the notice and confirm the transition to existing reconfiguration. Select
+suitable sensors; explicitly remove optional mappings no longer needed. For a
+removed receiver, follow replacement below. Saved choices change only after your
+confirmation. An already-open reconfiguration flow is reused.
 
-Ist der lokale Eintrag mit einem Einrichtungsfehler angehalten, führt die
-Reparatur auch bei inzwischen gültiger Quelle zur Neukonfiguration. Bestätige
-dort die vorhandenen Sensoren. Das Speichern lädt den Eintrag erneut, auch wenn
-die Zuordnung unverändert bleibt. So kann er wieder aktuelle Messwerte liefern.
-Eine bereits geladene Integration benötigt bei gültiger Quelle keine solche
-Neukonfiguration. Entitätskennungen und eigene Namen bleiben erhalten.
+The notice disappears when the saved mapping becomes valid again, for example
+after re-enabling a source or successful reconfiguration. For an entry already
+stopped by a setup error, reload or opening Repairs also checks the mapping.
+Ignored notices are not recreated by rechecking. Each wallbox entry has its own
+notice; deleting the entry removes that notice too.
 
-Ein vorübergehender WLAN-/Bluetooth-Ausfall oder der Zustand „nicht verfügbar“
-allein erzeugt diesen Hinweis nicht. Dafür gibt es den lokalen Verbindungsstatus.
-Im bewusst gewählten Modus **Cloud** wird keine lokale Zuordnung verlangt;
-bei **Lokal bevorzugt** bleibt eine beschädigte lokale Zuordnung auch mit
-Cloud-Fallback relevant. Die Reparatur sendet keine Ladebefehle und installiert
-keine Firmware.
+If a local entry is stopped with a setup error, Repairs leads to reconfiguration
+even when its source has recovered. Confirm the existing sensors there. Saving
+reloads the entry even if the mapping is unchanged, allowing new readings again.
+An already-loaded integration with valid sources needs no such reconfiguration.
+Entity identifiers and custom names remain unchanged.
 
-## ESPHome-Empfänger verwalten oder ersetzen
+A temporary Wi-Fi/Bluetooth outage or unavailable state alone does not create
+this notice; use local connection status for those cases. Deliberately selected
+**Cloud** mode requires no local assignment. **Local preferred** still treats a
+broken local binding as relevant even with cloud fallback. Repairs sends no
+charging commands and installs no firmware.
 
-Öffne **vorhandener Wallbox-Eintrag → Neukonfigurieren → Anderen Empfänger
-zuordnen**. Ab Alpha 15 darf der alte ESP dabei weiterhin in HA vorhanden sein.
-Wähle den neuen, bereits in ESPHome eingerichteten Empfänger aus, ordne seine Sensoren zu
-und bestätige ausdrücklich, dass sie zu **derselben physischen Wallbox** gehören.
-Die Bestätigung zeigt ab Alpha.12 die gemeldeten Werte des Ersatzempfängers.
-Bis zu dieser Bestätigung bleibt die bisherige Konfiguration gespeichert;
-Abbrechen übernimmt keine neue Zuordnung.
+<a id="entfernten-esphome-empfänger-ersetzen"></a>
 
-Ist der Wallbox-Eintrag nach einem Startfehler wegen des entfernten Empfängers
-angehalten, kannst du diesen Austausch auch über seinen Hinweis unter
-**Einstellungen → System → Reparaturen** öffnen. Nach der abschließenden
-Bestätigung lädt HA denselben Wallbox-Eintrag mit der neuen Quelle erneut.
+<a id="esphome-empfänger-verwalten-oder-ersetzen"></a>
 
-Ein Empfänger, der schon einem anderen Wallbox-Eintrag zugeordnet ist, wird
-abgelehnt. Das wird unmittelbar vor dem Speichern erneut geprüft: Hat ein
-anderer, parallel geöffneter Dialog den Empfänger inzwischen übernommen, endet
-der überholte Dialog mit „bereits eingerichtet“. Die erfolgreiche Zuordnung
-bleibt erhalten; es wird kein zweiter Wallbox-Eintrag für diesen Empfänger
-angelegt. Entfernte, deaktivierte oder während der Einrichtung ersetzte
-Sensoren müssen erneut ausgewählt werden. Ein nur vorübergehend offline
-befindlicher, weiterhin registrierter ESP öffnet die normale Sensorzuordnung;
-ein Empfängerwechsel ist dafür nicht nötig.
+## Manage or replace an ESPHome receiver
 
-Wird der Wallbox-Integrationseintrag während eines offenen Dialogs in einem
-anderen Fenster gelöscht, endet der Dialog beim nächsten Schritt mit dem
-Hinweis, dass der Eintrag entfernt wurde. Das gilt auch bei der abschließenden
-Bestätigung eines Empfängertauschs. Die ESPHome-Quellen bleiben erhalten; eine
-erneute Einrichtung beginnt bei Bedarf über **Integration hinzufügen**.
+Open **existing wallbox entry → Reconfigure → Assign another receiver**. Since
+Alpha 15, the old ESP may still exist in HA. Select the new receiver already
+configured through ESPHome, assign its sensors and explicitly confirm that they
+belong to **the same physical wallbox**. Since Alpha 12, confirmation displays
+the replacement's reported readings. The old configuration stays saved until
+confirmation; cancelling applies no new assignment.
 
-Der bestehende Integrationseintrag, seine abgeleiteten Entitäts-IDs, eigenen
-Entitätsnamen, Optionen und eine vorhandene Origin-Verknüpfung bleiben erhalten.
-Die bisherige HA-Historie bleibt damit den bisherigen Entitäten zugeordnet.
-Ein neuer Energiezähler wird jedoch mit seinem tatsächlich gemeldeten Stand
-übernommen: Der Ablauf überträgt keinen ESP-Zählerstand, ergänzt keine fehlende
-Energie und korrigiert keine Langzeitstatistik. Prüfe deshalb insbesondere den
-Gesamtenergiezähler vor der Bestätigung. Für einen prüfbaren alten Zählerstand
-gibt es separat den [Offline-Migrationskandidaten](energy-checkpoint-migration.md).
+If removal of the receiver stopped the wallbox entry with a setup error, open
+this replacement through its notice under **Settings → System → Repairs**.
+Final confirmation reloads that same wallbox entry with the new source.
 
-Der Austausch betrifft lokale Einträge mit vorhandenem oder entferntem Empfänger.
-Er installiert keine Firmware und überträgt keine Wallbox-Zugangsdaten. Die Prüfung derselben
-physischen Wallbox erfolgt durch deine Bestätigung, nicht durch automatische
-Erkennung. Ein anderer Lader sollte als eigener Wallbox-Eintrag eingerichtet werden.
+A receiver assigned to another wallbox entry is rejected. This is rechecked
+immediately before saving: if another open dialog has already claimed it, the
+outdated dialog ends as already configured. The successful binding survives and
+no second entry is created. Removed, disabled or replaced sensors must be selected
+again. A temporarily offline but still registered ESP opens ordinary assignment;
+it does not require receiver replacement.
 
-## Warum fehlen aktuelle Werte?
+If another window deletes the integration entry while a dialog is open, its
+next step reports that removal, including final receiver confirmation. ESPHome
+sources remain intact; a new setup can begin through **Add integration**.
 
-Öffne am Gerät die Diagnose **Lokaler Verbindungsstatus** und anschließend die
-zugeordneten ESPHome-Quellen. Der erste angezeigte Fehler ist ein Hinweis auf die
-betroffene Verbindung oder Quelle; er beweist keinen bestimmten Hardwaredefekt.
+The integration entry, derived entity IDs, custom names, options and existing
+Origin link remain. HA history therefore remains attached to its existing
+entities. A replacement energy counter is used at its actually reported value:
+the flow transfers no ESP counter, fills no missing energy and repairs no
+long-term statistics. Review total energy before confirming. A separately
+[prepared offline migration candidate](energy-checkpoint-migration.md) can help
+review an old counter, but it does not perform device migration.
 
-| Anzeige | Was prüfen? |
+Replacement applies to local entries with present or removed receivers. It
+installs no firmware and transfers no wallbox credentials. Same-wallbox identity
+is your explicit confirmation, not automatic physical identification. Configure
+a different charger as a separate wallbox entry.
+
+<a id="warum-fehlen-aktuelle-werte"></a>
+
+## Why are current readings missing?
+
+Open the device's **Local connection status** diagnostic and then the mapped
+ESPHome sources. The first fault points to a connection/source to inspect; it
+does not prove a specific hardware defect.
+
+| Indication | What to check |
 | --- | --- |
-| ESP-Verbindung nicht verfügbar | Ist der ESP in der ESPHome-Integration erreichbar? Ist der zugeordnete Verbindungsstatus gültig? |
-| HA–ESP-Kommunikation nicht bestätigt | Meldet der vorhandene Bestätigungssensor tatsächlich eine neue Bestätigung? Ein WLAN-Symbol allein reicht nicht. |
-| Bluetooth-Status unbekannt | Existiert die ausgewählte Bluetooth-Entität und liefert sie einen gültigen Ein-/Aus-Status? |
-| Keine Bluetooth-Verbindung zur Wallbox | Stromversorgung und Funkreichweite prüfen. Diese Anzeige allein sagt nicht, ob die Wallbox ausgeschaltet ist. |
-| Aktualität der Antworten unbekannt | Liefert der Antwortalter-Sensor eine gültige, nichtnegative Dauer mit passender Einheit? |
-| Wallbox-Antworten veraltet | Es fehlt seit mehr als 60 Sekunden eine aktuelle gültige Antwort. Auch ein eingefrorener Alterssensor läuft in HA weiter auf „veraltet“. |
-| Warte auf neue Messwerte nach Wiederverbindung | Auf neue Status- und Leistungsberichte warten. Die Rückkehr einer Verbindung gibt alte Messwerte nicht automatisch frei. |
-| Messwertquelle oder Empfänger nicht verfügbar | Betriebsstatus-/Leistungsquelle, Entitätenzuordnung, Aktivierung und Einheiten prüfen. |
-| Antwortalter nicht zugeordnet | Vorhandene Werte können angezeigt werden; ohne diese Diagnose kann die Integration ihre Aktualität nicht unabhängig überwachen. Einen geeigneten vorhandenen Alterssensor über Neukonfigurieren ergänzen. |
-| Lokale Antworten aktuell | Die erforderlichen Messwerte und die konfigurierten Verbindungs-/Frischeprüfungen sind gültig. Das ist keine Bestätigung der tatsächlichen Ladefunktion. |
+| ESP connection unavailable | Is the ESP reachable through ESPHome? Is the assigned connection status valid? |
+| HA–ESP communication unconfirmed | Does the actual confirmation sensor report a new acknowledgement? A Wi-Fi icon alone is insufficient. |
+| Bluetooth status unknown | Does the selected Bluetooth entity exist and provide a valid on/off state? |
+| No Bluetooth connection to wallbox | Check power and radio range. This indication alone does not establish that the wallbox is powered off. |
+| Reply freshness unknown | Does the reply-age sensor provide a valid nonnegative duration in the correct unit? |
+| Wallbox replies stale | No current valid reply for more than 60 seconds. A frozen age source also continues aging to stale inside HA. |
+| Waiting for new readings after reconnect | Wait for new status and power reports. A recovered link does not release old measurements automatically. |
+| Source or receiver unavailable | Check state/power sources, entity mapping, enabled status and units. |
+| Reply age not assigned | Existing values can display, but freshness cannot be independently monitored without that diagnostic. Add a suitable existing age sensor through reconfiguration. |
+| Local replies current | Required readings and configured connection/freshness checks are valid. This does not confirm physical charging operation. |
 
-**0 W ist ein Messwert, „nicht verfügbar“ bedeutet fehlende gültige Daten.**
-Der Wert 0 darf deshalb auch längere Zeit gleich bleiben. Ein unveränderter Wert
-ist allein kein Beleg für eine eingefrorene Verbindung. Fehlende Werte werden
-nicht durch Null ersetzt. Energiewarnungen und unvollständige Historie werden
-nicht durch eine Wiederverbindung repariert.
+**0 W is a measurement; unavailable means missing valid data.** Zero may remain
+unchanged for a long time. An unchanged value alone does not prove a frozen link.
+Missing values are not replaced with zero. Reconnection does not repair energy
+warnings or incomplete history.
 
-Details zu den Beobachtungsgrenzen und zur Wiederverbindung stehen unter
-[Local availability and recovery](local-availability.md). Diese Hilfe verändert
-keine Cloud-Auswahl, Messwerte, Zählerstände oder automatischen Ladeeinstellungen.
+For observation limits and recovery, see [local availability](local-availability.md).
+This guide does not change cloud selection, readings, counter totals or automatic
+charging settings.
 
-## Nach der Einrichtung
+<a id="nach-der-einrichtung"></a>
 
-Ab Alpha 13 führt **Konfigurieren → Verbindung und Daten prüfen** durch lokale
-Verbindung, Cloud-Zustand, Energiequalität und Sensorabdeckung. Erneut prüfen
-wertet vorhandene Zustände aus und startet keine Geräteabfrage. Details und
-Grenzen: [Verbindungscheck](connection-check.md).
+## After setup
 
-## Vom Cloud-Eintrag zum lokalen Empfänger
+Since Alpha 13, **Configure → Check connection and data** guides you through
+local connectivity, cloud status, energy quality and sensor coverage. Rechecking
+evaluates existing states without querying the device. See the
+[connection check and its limits](connection-check.md).
 
-Ab Alpha 14 bleibt beim Hinzufügen eines lokalen Empfängers die bisherige
-Cloud-Konfiguration bis zur ausdrücklichen Bestätigung derselben physischen
-Wallbox erhalten. Vorschau, Bearbeiten und erneutes Prüfen sind vor dem
-Speichern möglich. Danach gilt lokal bevorzugt, ohne Cloud-Fallback und ohne
-separate Cloud-Diagnose. Eintrag, Kontoverknüpfung und bestehende Entitätsidentitäten
-bleiben erhalten; Energie wird nicht zwischen Quellen übertragen.
-[Quellenwechsel und Grenzen](source-switching.md).
+<a id="vom-cloud-eintrag-zum-lokalen-empfänger"></a>
 
-## Lokale Zuordnung lösen und später wieder verwenden
+## Attach a local receiver to a cloud entry
 
-Ab Alpha 15 bietet die Empfängerverwaltung einen ausdrücklich bestätigten Wechsel
-auf die vorhandene Cloud-Verknüpfung. Lokale Wallbox-Anzeigen bleiben mit ihren
-Registrierungen und Namen erhalten, sind ohne Quelle aber nicht verfügbar. ESP
-und Quellsensoren werden nicht gelöscht; auf dem ESP verbleibende Schlüssel werden
-nicht entfernt. Details, spätere Wiederanbindung und wichtige Grenzen bei einem
-Downgrade: [Empfänger-Lebenszyklus](receiver-management.md).
+Since Alpha 14, adding a local receiver preserves the existing cloud configuration
+until explicit same-physical-wallbox confirmation. Preview, editing and rechecking
+are available before saving. Afterwards, local preferred applies with fallback
+and separate cloud diagnostics off. Entry, account link and existing entity
+identities remain; energy is not transferred between sources. See
+[source switching and limits](source-switching.md).
+
+<a id="lokale-zuordnung-lösen-und-später-wieder-verwenden"></a>
+
+## Detach and later reuse a local assignment
+
+Since Alpha 15, receiver management offers an explicitly confirmed switch to
+the existing cloud link. Local wallbox displays retain their registrations and
+names but remain unavailable without sources. The ESP and source sensors are
+not deleted; keys remaining on the ESP are not erased. For reattachment and
+important downgrade limits, see [receiver lifecycle](receiver-management.md).

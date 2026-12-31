@@ -1,8 +1,10 @@
-# Install the alpha from a Marketplace link
+<a id="install-the-alpha-from-a-marketplace-link"></a>
+
+# Install the read-only integration from a Marketplace link
 
 The public repository can be added as a custom repository before it is in the
 searchable catalog. **Installation and a working first-time charger setup are
-separate checks.** This project is still an experimental read-only alpha for
+separate checks.** This project is an experimental read-only beta for
 the examined Inateck VCS-Z4-22S.
 
 ## Install
@@ -14,9 +16,11 @@ the examined Inateck VCS-Z4-22S.
 3. Paste `https://github.com/zoid1988/ha-inateck-wallbox`. If asked for a category,
    choose **Integration**. Alternatively use the
    [Marketplace link](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zoid1988&repository=ha-inateck-wallbox&category=integration).
-4. Open **Inateck Wallbox**, review its alpha limitations and install it. There
-   is no published release yet: the selected source is the current default
-   branch, not a frozen stable version. Later development can change that branch.
+4. Open **Inateck Wallbox**, review its limitations and select the intended
+   version. [Beta 1](https://github.com/zoid1988/ha-inateck-wallbox/releases/tag/v0.1.0-beta.1)
+   is a published prerelease: opt into/select that prerelease explicitly. Check
+   the selected tag/version; the default branch can contain newer development
+   work and is not a frozen stable version.
 5. Follow the Marketplace's restart request if one appears. A first installation
    with a config flow can load without restarting; updating an already loaded
    integration needs a restart.
@@ -46,14 +50,15 @@ and removal. The separate [fresh Origin check](first-setup-check.md) subsequentl
 preparation, real sign-in, device selection and broker connection on 29 December.
 Live cloud measurements, public receiver acceptance and charger reliability
 remain separate.
-See the [bootstrap limitation](release-notes-alpha8.md),
+See the [historical bootstrap limitation](release-notes-alpha8.md),
 [receiver scope](decoded-receiver.md) and [hardware record](hardware-test-status.md).
 
 ## Later: appear in the searchable catalog
 
 This is not necessary for installation from a link. The remaining publishing
-steps are a published GitHub release after passing validation, then a completed
-submission to the `integration` list in `hacs/default`. That repository still
+steps include a suitable published GitHub release and a completed submission
+to the `integration` list in `hacs/default`. Beta 1 is already published; no
+catalog submission is claimed by this record. That repository still
 provides the built-in Marketplace catalog. Acceptance and review timing are
 controlled by its maintainers; publication alone does not put us in the catalog.
 

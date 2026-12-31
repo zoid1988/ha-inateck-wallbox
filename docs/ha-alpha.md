@@ -1,7 +1,9 @@
-# Home Assistant alpha: scope and setup
+<a id="home-assistant-alpha-scope-and-setup"></a>
+
+# Home Assistant integration: scope and setup
 
 The self-contained custom integration is in `custom_components/inateck_wallbox`.
-Version **0.1.0-alpha.16** supports both Origin cloud setup without an ESP receiver
+Version **0.1.0-beta.1** supports both Origin cloud setup without an ESP receiver
 and local ESPHome readings. It is an experimental, read-only integration for the
 examined **VCS-Z4-22S**, not a finished consumer release or default-catalog listing.
 
@@ -62,9 +64,11 @@ On Home Assistant 2026.12.0 or later, testers can already install this public
 repository through **Settings → Marketplace → Add from link**. A GitHub
 connection in the Marketplace is needed for repositories added from links.
 See the [step-by-step guide and first-time setup limitations](marketplace.md).
-Catalog inclusion is not needed for this route. No tagged release exists yet,
-so the Marketplace installs the current default branch rather than a fixed
-release. Back up HA before an installation or update.
+Catalog inclusion is not needed for this route. Beta 1 is published as
+[v0.1.0-beta.1](https://github.com/zoid1988/ha-inateck-wallbox/releases/tag/v0.1.0-beta.1);
+select the desired prerelease explicitly rather than assuming it is a stable
+update. For a fixed source, check the selected version/tag; `main` can contain
+newer changes. Back up HA before an installation or update.
 
 After installation, follow any restart request shown by the Marketplace, then
 add **Inateck Wallbox** under Devices & services and configure its source as
@@ -102,11 +106,13 @@ developer files, compiler or phone backup. Building the separate experimental
 ESP receiver does require ESPHome; compatible firmware can receive account
 network keys through the explicit GUI step. The HA folder contains its runtime,
 translations, license and brand icons. Developers can build the same folder as a local review archive with
-`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-alpha.16.zip`.
+`python tools/build_ha_alpha.py`, producing `dist/inateck-wallbox-ha-0.1.0-beta.1.zip`.
 Successful HA jobs also provide temporary [CI review downloads](ci.md#downloadable-ha-review-packages)
 of this archive and its synthetic test report.
-No tagged release asset is published yet. Public source visibility and passing
-HACS validation do not imply inclusion in a default catalog.
+Published Beta 1 assets are available from the release link above; see
+[installation, update and rollback](beta-testing.md). Public source visibility,
+prerelease publication and passing HACS validation do not imply inclusion in a
+default catalog. The historical filename of this guide is retained for links.
 
 ## Data modes
 
@@ -194,7 +200,7 @@ receiver/type, deleted/disabled entity or incompatible known unit. Compatible
 units are accepted. Missing readings/metadata while offline do not prevent
 assignment, and existing runtime mappings are still validated structurally.
 Cleared optional selections stay empty after an error. See the
-[German local setup and troubleshooting guide](local-setup.md).
+[local setup and troubleshooting guide](local-setup.md).
 
 ## Troubleshooting
 
@@ -202,7 +208,7 @@ If HA requests a restart when removing the integration after a platform unload
 failure, follow that request. Removal also closes this entry's own observers,
 connections and timers; HA can still need a restart for remaining platform state.
 
-The integration's diagnostic payload uses schema 7 and includes `entry_state`
+The integration's diagnostic payload uses schema 9 and includes `entry_state`
 and `runtime_available`. A failed setup or an unloaded entry can still produce
 a diagnostic download. Without a loaded runtime it contains only fixed setup
 and policy fields; runtime counters, active source and field availability are

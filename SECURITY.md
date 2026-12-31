@@ -7,9 +7,13 @@ their filenames look harmless.
 
 All protocol keys must be supplied by the caller. The protocol core performs no implicit credential discovery or device operations.
 The optional account transport makes only explicitly awaited account requests.
-The HA MQTT observer connects only when enabled in Options, subscribes to exact
-owned-device/account topics and publishes fixed read/heartbeat requests. It has
-no charge-control path; disabling it closes its connection.
+The HA read-only MQTT worker is enabled by the selected cloud data mode,
+eligible explicitly opted-in fallback, or a separately enabled local diagnostic
+observer. Merely linking an account does not enable every role. It subscribes
+to exact owned-device/account topics and publishes fixed read/heartbeat
+requests, with no charge-control path. Disabling all applicable cloud roles
+closes the connection; disabling diagnostic observation alone does not disable
+a selected cloud source. See [source policy](docs/source-switching.md).
 The explicit bootstrap reader accepts a digest-pinned public app file; the HA
 provider offers its one-time, consented download and private local cache. No app
 code or manufacturer key table is distributed or executed. No password is stored.

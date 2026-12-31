@@ -1,114 +1,125 @@
-# Geräteabnahme: öffentlicher Empfänger und Ladesteuerung
+<a id="geräteabnahme-öffentlicher-empfänger-und-ladesteuerung"></a>
 
-Dieser Ablauf ist vorbereitet, **noch nicht am Gerät bestanden**. Der öffentliche
-Build bleibt lesend und enthält unabhängige ESP-/HA-Freigabesperren. Mit diesem
-Build können Start-/Stopp-Schaltflächen auch nach Aktivierung in der Entitäten-
-Registry keine Ladung schalten. Der Ablauf löst weder Installation noch Befehle
-aus. Für die spätere Gerätephase wird ein eigenes Wartungsfenster vereinbart.
+# Hardware acceptance: public receiver and charging controls
 
-## Vor der Installation
+This procedure is prepared, **not yet passed on hardware**. The public build
+remains read-only with independent ESP/HA release locks. In this build, start/stop
+buttons cannot switch charging even if enabled in the entity registry. The
+procedure itself performs no installation or commands. A separate maintenance
+window must be agreed for later device work. These phase/case IDs are local to
+this procedure, not the similarly named development-plan packages.
 
-- Bisherige ESP-Konfiguration, zugehörige Includes, echtes OTA-Image,
-  Partitionierung und Energie-/Entitätsstand sichern. Das öffentliche
-  Empfängerformat übernimmt den alten privaten NVS-Zähler nicht automatisch.
-  Ein [Offline-Konverter](energy-checkpoint-migration.md) bereitet lediglich einen
-  logischen Prüfkandidaten vor; er ersetzt weder Export noch tatsächlichen Import.
-- Commit, ESPHome-/SDK-Version, SHA256 des tatsächlich installierbaren Images
-  und freien OTA-Slot festhalten. Ein synthetischer Compile-Test ist kein
-  Nachweis für die Partitionierung des vorhandenen ESP.
-  Die [Offline-Größenprüfung](ota-size-check.md) vergleicht ein Image mit einer
-  gespeicherten Tabelle; sie ersetzt keine aktuelle Geräte-/Imageprüfung.
-- Eigenes Netzteil/Kabel und einen festen Standort wählen. Immer nur eine
-  Einflussgröße ändern und notieren. Keine Ladung während Firmwarearbeiten.
-- Installations-/Rollback-Weg prüfen. Falls OTA nicht erreichbar ist oder der
-  Slot nicht passt, benötigt der Nutzer einen USB-Anschluss; zuvor wird kein
-  ungesichertes Ersatz-Image übertragen.
+<a id="vor-der-installation"></a>
 
-## A — ESP und HA, noch ohne Wallbox/Auto
+## Before installation
 
-| Fall | Durchführung und erwarteter Nachweis |
+- Back up the existing ESP configuration, includes, actual OTA image, partition
+  layout and energy/entity state. The public receiver format does not automatically
+  import the old private NVS counter. The [offline converter](energy-checkpoint-migration.md)
+  only prepares a logical review candidate; it replaces neither export nor an
+  actual device import.
+- Record commit, ESPHome/SDK version, SHA-256 of the installable image and free OTA
+  slot. A synthetic compile is not evidence of the existing ESP's partitioning.
+  The [offline size check](ota-size-check.md) compares an image with a saved table;
+  it does not replace current device/image inspection.
+- Use one power supply, cable and fixed location. Change and record one variable
+  at a time. No charging during firmware work.
+- Verify installation and rollback. If OTA is unavailable or the image does not
+  fit, the owner must provide USB access; do not upload an unbacked replacement
+  image first.
+
+<a id="a--esp-und-ha-noch-ohne-wallboxauto"></a>
+
+## A — ESP and HA, without wallbox or car
+
+| Case | Procedure and expected evidence |
 | --- | --- |
-| A1 Identität | Installierten Commit/Image-Hash zuordnen; Bootursache und fortlaufende Betriebszeit aufzeichnen. Ein Konfigurations-Hash allein reicht nicht. |
-| A2 Sperren | Steuerentitäten sind standardmäßig deaktiviert. Eine bewusst aktivierte Testentität bleibt nicht verfügbar; direkter Aufruf wird als gesperrt abgelehnt. HA-Diagnose zählt keine Steuer-RPCs. |
-| A3 Neustart | ESP-/HA-Neustart getrennt testen: kein gespeicherter Ladeauftrag wird wiederholt, alte Messwerte begründen keine Freigabe. |
-| A4 Verbindung | Bei normalem HA-Verbindungsverlust keine periodischen API-/WLAN-Timeout-Reboots. Beide `reboot_timeout` bleiben 0. Das beweist noch keine Fehlerfreiheit des ESP. |
+| A1 Identity | Associate the installed commit/image hash; record boot reason and advancing uptime. A configuration hash alone is insufficient. |
+| A2 Locks | Control entities are disabled by default. A deliberately enabled test entity stays unavailable and direct invocation is rejected as locked. HA diagnostics show no control RPCs. |
+| A3 Restart | Test ESP and HA restart separately: no saved charging intent is replayed; old readings do not establish authorization. |
+| A4 Connection | Ordinary HA connection loss causes no periodic API/Wi-Fi timeout reboot. Both `reboot_timeout` values stay 0. This does not prove a fault-free ESP. |
 
-## B — Wallbox eingeschaltet, weiterhin ohne Auto
+<a id="b--wallbox-eingeschaltet-weiterhin-ohne-auto"></a>
 
-| Fall | Durchführung und erwarteter Nachweis |
+## B — Wallbox powered, still without car
+
+| Case | Procedure and expected evidence |
 | --- | --- |
-| B1 Lesepfad | FFE0/FFE1-Verbindung und neue korrelierte Read-Antworten bestätigen. Schreibabschluss, ACK und Telemetrie getrennt beurteilen. Ein grünes Verbindungsflag allein genügt nicht. |
-| B2 Zustände | C300/C20A/C310/C30A sowie passende 11-Geräteinfo- und 55-Metadatenantworten tatsächlich beobachtet und plausibel; fehlende Felder bleiben fehlend. Geräteinfo/Metadaten dürfen weder Messwerte aktualisieren noch einen Ladeauftrag bestätigen. |
-| B3 Freigaben | Lokale Benutzerfreigabe und Installations-Stromgrenze unabhängig von Messwerten prüfen. Beide Veröffentlichungssperren bleiben aktiv. Geräteinfo/Metadaten und ein vollständiger frischer Preflight brauchen noch die Geräteabnahme; Namen, Netzwerkflag und vorhandene Schlüssel ersetzen keine Zustimmung oder Zustandsprüfung. |
-| B4 Unterbrechung | Wallbox aus/ein und Funkverlust getrennt prüfen. Alte Antworten dürfen keine neue Verbindung bestätigen. Read-Versuche bleiben begrenzt; kein wiederholter SET-Auftrag. |
-| B5 Zähler | Vorher-/Nachherstand und Datenqualitätswarnung über ESP-Neustart vergleichen. Keine Übernahme eines alten Gesamtzählers oder lückenlosen Intervalls behaupten. |
-| B6 Stabilität | Mit aktiver BLE-Last mindestens ein festes 24-Stunden-Fenster beobachten. Uptime, neue Read-Antworten und Ressourcen müssen fortschreiten; eingefrorene Flags zählen nicht als Beleg. |
+| B1 Read path | Confirm FFE0/FFE1 connection and new correlated read replies. Judge write completion, ACK and telemetry separately. A green connected flag alone is insufficient. |
+| B2 States | Actually observe plausible C300/C20A/C310/C30A and matching 11 device-info/55 metadata replies; missing fields remain missing. Info/metadata must not refresh measurements or confirm a charging command. |
+| B3 Permissions | Check local owner opt-in and installation current ceiling independently of measurements. Both publication locks stay active. Info/metadata and a complete fresh preflight still need hardware acceptance; names, network flag and existing keys do not replace consent or state checks. |
+| B4 Interruption | Test wallbox power cycle and radio loss separately. Old replies must not confirm a new connection. Read attempts stay bounded; no repeated SET command. |
+| B5 Counters | Compare before/after totals and quality warnings across ESP restart. Do not claim automatic import of an old total or an uninterrupted interval. |
+| B6 Stability | Observe at least one fixed 24-hour window under active BLE load. Uptime, new read replies and resource observations must advance; frozen flags are not evidence. |
 
-Ein vollständig frischer Preflight-Austausch und ein ausdrücklich geprüftes
-Test-Firmware-Paket müssen vor Phase C vorliegen. Das Ändern zweier Konstanten
-allein erfüllt diese Voraussetzungen nicht. Eine erfolgreiche reine Lesephase
-gibt Ladebefehle nicht automatisch frei.
+A fully fresh preflight exchange and an explicitly reviewed test-firmware
+package must exist before phase C. Changing two constants alone does not meet
+those conditions. A successful read-only phase does not release charging commands.
 
-Die [Gerätetests vom 21. Dezember 2026](hardware-test-status.md) betreffen den
-bereits installierten privaten Prototyp. Sie ergänzen die Beobachtungen, ersetzen
-aber keine der hier vorgesehenen Abnahmen des öffentlichen Empfängers.
+The [21 December 2026 device tests](hardware-test-status.md) concern the already
+installed private prototype. They supplement observations but do not replace
+any public-receiver acceptance case in this procedure.
 
-## C — beaufsichtigter Test mit Auto
+<a id="c--beaufsichtigter-test-mit-auto"></a>
 
-Die folgenden Fälle benötigen später eine separat geprüfte Testversion und eine
-bekannte Installations-Stromgrenze. Werte oberhalb dieser Grenze werden nicht
-getestet. Jede Änderung wird einzeln abgeschlossen; kein automatischer Testlauf.
+## C — Supervised vehicle test
 
-| Fall | Erwarteter Nachweis |
+These later cases need a separately reviewed test build and a known installation
+current ceiling. Never test values above that ceiling. Complete one change at a
+time; no automatic test sequence.
+
+| Case | Expected evidence |
 | --- | --- |
-| C1 Stromvorgabe | Mit vereinbartem niedrigen Wert beginnen, z. B. 6 A, dann 10 A innerhalb der Installationsgrenze. Jeweils genau ein SET, passende ACK und neuer C20A-Wert. Sollwert und tatsächlicher Fahrzeugstrom getrennt notieren. |
-| C2 Start | Genau ein Auftrag, tatsächlicher C300-Zustand und neue C302-Leistung plus Anzeige am Auto. Batterieheizung oder fahrzeugseitige Begrenzung separat festhalten. |
-| C3 Stopp | Genau ein Auftrag, ACK, neuer Pausenzustand und wiederholte niedrige Leistung. Zusätzlich bestätigen, dass das Auto wirklich gestoppt hat. |
-| C4 Unbestätigt | Wenn die Box quittiert, das Auto aber weiterlädt: Ergebnis unbestätigt, kein automatisches Wiederholen. Test beenden und die Ladung regulär über Auto/Herstellersteuerung beenden. |
-| C5 Abbruch/Neustart | Nur im vereinbarten Zustand Verbindung/HA-Monitoring unterbrechen. Kein Auftrags-Replay bei Wiederkehr; aus verlorener Bestätigung keinen Erfolg ableiten. |
-| C6 Energie | Reale Sitzung und Neustart separat vergleichen; keine Messgenauigkeit oder Abrechnungstauglichkeit aus einer erfolgreichen Schaltung ableiten. |
+| C1 Current limit | Start at an agreed low value, for example 6 A, then 10 A within the installation ceiling. Exactly one SET, matching ACK and fresh C20A value each time. Record requested limit separately from actual vehicle current. |
+| C2 Start | Exactly one command, actual C300 state, new C302 power and vehicle indication. Record battery heating or vehicle-side limits separately. |
+| C3 Stop | Exactly one command, ACK, fresh paused state and repeated low power. Also confirm that the vehicle actually stopped. |
+| C4 Unconfirmed | If the box acknowledges but the vehicle keeps charging, mark unconfirmed and do not retry automatically. End the test and stop normally through the vehicle/manufacturer controls. |
+| C5 Abort/restart | Interrupt connection/HA monitoring only in the agreed state. No command replay on return and no inferred success from a lost confirmation. |
+| C6 Energy | Compare a real session and restart separately; successful switching does not prove meter accuracy or billing suitability. |
 
-Die bisherigen 100-W-/50-W-/Zwei-Sekunden-Grenzen sind vorläufige Softwarewerte.
-Erst Gerätebeobachtungen entscheiden, ob sie den tatsächlichen Verlauf abbilden.
+The existing 100 W/50 W/two-second thresholds are provisional software values.
+Only device observations can establish whether they describe the actual behavior.
 
-## Gezielte Diagnose statt Rohdaten
+<a id="gezielte-diagnose-statt-rohdaten"></a>
 
-Der Empfänger erzeugt beim Booten eine reduzierte `diag boot`-Zeile und alle
-30 Sekunden zwei `diag`-Zeilen auf INFO-Level:
+## Focused diagnostics instead of raw data
 
-- Betriebszeit `t` und lokale Verbindungsgeneration `gen`, Link, Writer-Belegung,
-  Quarantäne sowie aktuelle Transaktionsphase und Grund.
-- Masken `missing`, `stale`, `unsupported`: Bit 0 Produkt, 1 Arbeitszustand,
-  2 reserviert (keine Benutzerfreigabe), 3 Alarm, 4 Lade-Schreibrecht, 5 Strom-Schreibrecht,
-  6 Stromstufen, 7 aktueller Grenzwert. Summen sind Bitmasken. `unsupported`
-  beschreibt auch blockierende Werte wie einen aktiven Alarm; es ist keine
-  pauschale Entscheidung für jede Aktion, insbesondere nicht für Stopp.
-- Verbindungsaufbauten/-verluste, eingereihte Schreibvorgänge, darunter
-  Ladebefehle, Schreibfehler, Writer-Timeouts, ACKs und korrelierte Read-Antworten.
-  Bestätigte Metadaten-/Geräteinfoantworten werden separat als `metadata`/`info` gezählt.
-  ACK-Zähler umfasst auch fremde/negative ACKs und ist kein Erfolgszähler.
-- Akzeptierte/abgelehnte Frames, fehlende Schlüssel sowie freier interner Heap,
-  größter interner Block und bisheriges Heap-Minimum, jeweils für interne
-  8-Bit-fähige Speicherbereiche. Heap-Minimum ist seit Boot, kein exakter Zeitpunkt.
+At boot the receiver emits a reduced `diag boot` line; every 30 seconds it emits
+two `diag` lines at INFO level:
 
-Zähler sättigen statt überzulaufen und beginnen nach einem Neustart neu.
-`writes` zählt die Annahme durch den BLE-Stack, nicht Zustellung oder Wirkung.
-Eine Diagnosezeile ist kein Heartbeat, wenn ihre Betriebszeit nicht weiterläuft.
-Sie enthält keine Frames, Schlüssel, MACs, Konto-/Request-/Boot-IDs oder Rohwerte
-von Leistung/Energie. Die reduzierte HA-Diagnose ergänzt Sperrstatus und
-Aufrufzähler ohne zusätzliche RPCs. Andere ESPHome-/WLAN-Logs sind damit nicht
-automatisch bereinigt; keine vollständigen Konfigurationen öffentlich anhängen.
+- Uptime `t`, local connection generation `gen`, link, writer occupancy,
+  quarantine, transaction phase and reason.
+- `missing`, `stale`, `unsupported` masks: bit 0 product, 1 work state,
+  2 reserved (not owner opt-in), 3 alarm, 4 charge-write permission,
+  5 current-write permission, 6 current offers, 7 current limit. Values are
+  bitmasks. `unsupported` includes blocking values such as active alarms; it is
+  not a blanket decision for every action, especially stop.
+- Connections/disconnections, queued writes including charging commands, write
+  errors, writer timeouts, ACKs and correlated read replies. Confirmed metadata
+  and device-info replies are counted separately as `metadata`/`info`. ACK count
+  includes unrelated/negative ACKs and is not a success count.
+- Accepted/rejected frames, missing keys, free internal heap, largest internal
+  block and minimum heap, for internal 8-bit-capable regions. Minimum heap is
+  since boot, not an exact event timestamp.
 
-Für die Fehleranalyse einen kurzen Diagnoseclient verwenden; HA und ein
-Diagnoseclient belegen bereits die zwei API-Slots. Wenn der ESP wieder nicht
-erreichbar ist, braucht es gegebenenfalls USB-/serielle Aufzeichnung vor einem
-Reset. Fehlende Netzwerklogs allein unterscheiden Funk-, Strom-, Firmware- und
-Speicherprobleme nicht. Die neuen Zeilen beheben oder beweisen die Ursache nicht.
+Counters saturate instead of overflowing and restart after reboot. `writes`
+counts BLE-stack acceptance, not delivery or effect. A diagnostic line is not a
+heartbeat unless its uptime advances. It contains no frames, keys, MACs,
+account/request/boot IDs or raw power/energy readings. Reduced HA diagnostics add
+lock state and invocation counts without extra RPCs. Other ESPHome/Wi-Fi logs
+are not thereby sanitized; do not attach full configurations publicly.
 
-## Protokoll pro Fall
+Use a short-lived diagnostic client: HA plus one diagnostic client already use
+the two API slots. If the ESP becomes unreachable again, USB/serial recording
+may be needed before reset. Missing network logs alone cannot distinguish radio,
+power, firmware and memory faults. These lines neither fix nor establish the cause.
 
-Festhalten: Fall-ID, Datum/Zeit mit Zeitzone, Commit/Image-Hash, Standort und
-Stromversorgung, Ausgangszustand, genau eine Aktion, Erwartung, Beobachtung,
-Ergebnis `bestanden / fehlgeschlagen / nicht geprüft` und offene Abweichung.
-Messwerte nur im privaten Prüfprotokoll; für öffentliche Fehlerberichte die
-reduzierten Zähler/Phasen verwenden. Ein übersprungener Fall gilt nie als bestanden.
+<a id="protokoll-pro-fall"></a>
+
+## Per-case record
+
+Record case ID, timestamp/timezone, commit/image hash, location/power supply,
+initial state, exactly one action, expectation, observation, result
+`passed / failed / not tested` and unresolved deviation. Keep readings in the
+private test record; use reduced counters/phases for public reports. A skipped
+case never counts as passed.

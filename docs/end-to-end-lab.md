@@ -41,7 +41,7 @@ An explicit trusted archive/interpreter can be selected:
 
 ```sh
 python tools/check_ha_end_to_end.py \
-  --archive dist/inateck-wallbox-ha-0.1.0-alpha.16.zip \
+  --archive dist/inateck-wallbox-ha-0.1.0-beta.1.zip \
   --python "$VIRTUAL_ENV/bin/python" \
   --report dist/inateck-end-to-end.json
 ```
@@ -140,9 +140,11 @@ Local validation on 29 December 2026 passed all **60 fixed checks per version**
 transport-free lab boundary tests are part of 1,260 passing Python/native tests;
 the existing 479 HA tests passed on each of those two versions. The existing
 five-scenario, three-process saved-storage rehearsal also passed. The integration
-ZIP remains Alpha 16 with the same 47 production files; this package changes test
-infrastructure and documentation only. Commit-specific CI evidence is available
-from the HA workflow's per-version artifacts.
+ZIP at that historical checkpoint remained Alpha 16 with the same 47 production
+files: that package changed test infrastructure and documentation only. Later
+software/publication status belongs in [PROJECT_STATE.md](../PROJECT_STATE.md).
+Commit-specific CI evidence is available from the HA workflow's per-version
+artifacts; temporary downloads are not the only durable status record.
 
 Passing synthetic clients/servers cannot prove compatibility with a changed
 Origin service, real cloud measurement replies, public ESP provisioning,

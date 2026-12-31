@@ -2,14 +2,16 @@
 
 Experimental support for the examined **Inateck VCS-Z4-22S** variant. The repository
 contains a transport-free protocol library, an optional Origin account client
-and a read-only Home Assistant integration beta candidate.
+and an experimental, read-only Home Assistant integration.
 
 ## Development approach
 
 All project code, including the Home Assistant integration, was created through
 **vibe coding with OpenAI Codex**.
 
-## Home Assistant beta candidate — 0.1.0-beta.1
+<a id="home-assistant-beta-candidate--010-beta1"></a>
+
+## Home Assistant Beta 1 — 0.1.0-beta.1
 
 This is an experimental, read-only custom integration for Home Assistant
 **2026.12.0+**, examined with the **VCS-Z4-22S**. It is not a finished consumer
@@ -56,7 +58,7 @@ are not released features. See [first-time setup limits](docs/marketplace.md).
 | Decoded ESPHome receiver | Experimental [external component](docs/decoded-receiver.md), compiled with synthetic keys. Explicit GUI transfer of Origin network keys in alpha.9; live BLE acceptance remains open. |
 
 **Start with [the HA installation and setup guide](docs/ha-alpha.md).** For local sensor
-assignment and connection messages, see the [German setup and troubleshooting guide](docs/local-setup.md).
+assignment and connection messages, see the [local setup and troubleshooting guide](docs/local-setup.md).
 Install the integration, then add **Inateck Wallbox** under Devices & services. Choose local ESPHome or
 Origin cloud; no receiver is required for cloud setup. Python development tools
 and the protocol package are not needed on HA. Local setup requires an existing
@@ -77,9 +79,10 @@ No cloud raw counter is merged into existing local energy statistics. This does
 not change the wallbox's own network use.
 
 A local review ZIP can also be built with `python tools/build_ha_alpha.py`.
-Published prereleases, when available, appear under
-[GitHub Releases](https://github.com/zoid1988/ha-inateck-wallbox/releases);
-`main` may contain a candidate that has not been published yet.
+[Beta 1](https://github.com/zoid1988/ha-inateck-wallbox/releases/tag/v0.1.0-beta.1)
+was published as a prerelease on 30 December 2026. Select a prerelease explicitly;
+`main` can contain newer development work. See
+[GitHub Releases](https://github.com/zoid1988/ha-inateck-wallbox/releases) for published assets.
 See the [Beta 1 scope and limits](docs/releases/0.1.0-beta.1.md) and
 [installation, update and rollback guide](docs/beta-testing.md).
 Maintainers can use the [manual prerelease workflow](docs/prereleases.md) to
@@ -98,7 +101,42 @@ Bug reports and observations from other setups are welcome through the guided
 [GitHub issue forms](https://github.com/zoid1988/ha-inateck-wallbox/issues/new/choose).
 See [contributing](CONTRIBUTING.md) for useful evidence and review boundaries.
 
-Development follows the [ordered work plan and acceptance criteria](docs/entwicklungsplan.md).
+## Development reading map
+
+Agents start with [AGENTS.md](AGENTS.md), inspect Git status and read
+[PROJECT_STATE.md](PROJECT_STATE.md) for the current goal, completed work,
+blockers, evidence and next action. Git is the durable project context across
+models and sessions; no provider-specific runtime is required.
+
+| Question | Authority |
+| --- | --- |
+| What is the project and how do I install it? | This README, [HA setup](docs/ha-alpha.md), [beta installation](docs/beta-testing.md) |
+| What is happening now? | [PROJECT_STATE.md](PROJECT_STATE.md), the sole current-status record |
+| How does it work, and why? | [Architecture and decisions](docs/integration-plan.md) |
+| What are the acceptance gates and priorities? | [Detailed development plan](docs/entwicklungsplan.md), [roadmap](docs/roadmap.md) |
+| How should I change and verify it? | [Contributing](CONTRIBUTING.md), [test-command selection](docs/testing.md#choose-checks-by-change-scope), [CI](docs/ci.md) |
+| What must stay private? | [Security and review](SECURITY.md) |
+
+## Release and implementation history
+
+Version notes below describe their dated scope, including development versions;
+this index does not claim that every Alpha had a published GitHub release. Git
+history contains earlier changes without a separate version note. Current
+publication and acceptance status belongs in PROJECT_STATE.md.
+
+| Version | Change record |
+| --- | --- |
+| Beta 1 | [Read-only prerelease scope and limitations](docs/releases/0.1.0-beta.1.md) |
+| Alpha 17 | [Browser journeys and journal-form recovery](docs/release-notes-alpha17.md) |
+| Alpha 16 | [Local charging journal, energy and costs](docs/release-notes-alpha16.md) |
+| Alpha 15 | [Receiver lifecycle and retained identities](docs/release-notes-alpha15.md) |
+| Alpha 14 | [Reviewed source switching](docs/release-notes-alpha14.md) |
+| Alpha 13 | [Connection/data self-diagnosis](docs/release-notes-alpha13.md) |
+| Alpha 12 | [Guided local onboarding](docs/release-notes-alpha12.md) |
+| Alpha 11 | [Local-source repairs](docs/release-notes-alpha11.md) |
+| Alpha 9 | [Explicit receiver provisioning](docs/release-notes-alpha9.md) |
+| Alpha 8 | [Pinned preparation and historical download limitation](docs/release-notes-alpha8.md) |
+| Alpha 7 | [Runtime lifecycle and source recovery](docs/release-notes-alpha7.md) |
 
 The [native HA end-to-end laboratory](docs/end-to-end-lab.md) checks the built
 integration with synthetic HTTPS/MQTT peers and real HA restarts, without a
@@ -128,7 +166,7 @@ or hardware I/O and do not load credentials. They remain independently testable.
   confirmation rules. Alpha.10 connects a [locked adapter](docs/control-adapter.md)
   to the receiver writer and prepares local HA controls; physical release remains blocked.
 - [Preflight evidence and state guards](docs/preflight-evidence.md), reduced
-  operational diagnostics and a [German hardware test procedure](docs/hardware-acceptance.md).
+  operational diagnostics and a [hardware test procedure](docs/hardware-acceptance.md).
 - A [BLE write arbiter](docs/esp-link-stability.md) with completion ownership,
   bounded timeouts and reconnect quarantine; no command queue or replay.
 - A transport-free [HA outage journal](docs/esp-link-stability.md#evidence-after-ha-reconnects)
@@ -239,16 +277,18 @@ See [protocol notes](docs/protocol.md), [testing](docs/testing.md),
 [reduced diagnostics](docs/diagnostics.md), [roadmap](docs/roadmap.md),
 [profile/recovery behavior](docs/profile-and-recovery.md),
 [installation and updates](docs/install-and-update.md),
-[future integration plan](docs/integration-plan.md) and [security](SECURITY.md).
+[architecture and integration design](docs/integration-plan.md) and [security](SECURITY.md).
 
 ## Publication status
 
 Maintained in [zoid1988/ha-inateck-wallbox](https://github.com/zoid1988/ha-inateck-wallbox)
-as a development prototype. The initial GitHub Actions run passed on all four
-configured environments, including tests and source/wheel builds. This is not
-an end-user release or a PyPI publication. No original-app binaries or decompiled
-app source are included. This project is independent and is not affiliated with
-Inateck.
+as an experimental community project. Beta 1 is a published read-only
+prerelease, not a regular stable release or a default-catalog listing. The
+standalone Python package has not been published on PyPI. Current acceptance
+gates and verified evidence are recorded in [PROJECT_STATE.md](PROJECT_STATE.md);
+a successful synthetic test does not establish device acceptance. No original-app
+binaries or decompiled app source are included. This project is independent and
+is not affiliated with Inateck.
 
 ## License
 

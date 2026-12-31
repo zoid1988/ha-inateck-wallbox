@@ -79,14 +79,15 @@ or suppress warnings. Its retention follows your recorder/logbook configuration.
 Keep notes free of credentials and raw frames. When testing the marker itself,
 use an explicit note such as **TEST only; no physical action**.
 
-## Kurz auf Deutsch
+<a id="kurz-auf-deutsch"></a>
 
-Unter **Einstellungen → Automatisierungen & Szenen → Blueprints** die oben
-verlinkten Dateien importieren und daraus Skripte erstellen. Beim Diagnosebericht
-nur vorhandene Sensoren zuordnen; der Bericht erscheint in den HA-Mitteilungen.
-Der Marker schreibt ausschließlich eine Ankündigung in das Aktivitätsprotokoll.
-Beide Skripte schalten nichts und starten keine Geräte neu. Alte oder unbekannte
-Zustände sind kein Beweis für einen Absturz; der Bericht ersetzt keinen Dauertest.
+## Quick reference
+
+Import the linked files under **Settings → Automations & scenes → Blueprints**
+and create scripts. Assign only existing diagnostic sensors; the snapshot appears
+in HA notifications. The marker only announces an intervention in Activity.
+Neither script switches charging or restarts devices. Old or unknown states do
+not prove a crash, and a snapshot does not replace a continuous observation test.
 
 ## Verification
 

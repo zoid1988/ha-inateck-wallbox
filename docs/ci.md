@@ -3,7 +3,11 @@
 Repository validation runs on every push and pull request: public-tree checks,
 hassfest and Marketplace validation. None of their checks is ignored. The three
 expensive workflows use matching `push.paths` and `pull_request.paths` filters.
-All four workflows keep `workflow_dispatch`, so every suite can be run manually.
+All four test workflows keep `workflow_dispatch`, so every suite can be run
+manually. A fifth workflow, `prerelease.yml`, separately prepares/publishes an
+explicitly requested prerelease; it is not another automatic test suite.
+See [test commands](testing.md#choose-checks-by-change-scope) and the
+[prerelease procedure](prereleases.md).
 
 | Change | HA tests and archive rehearsal | Python/native tests and package rehearsal | ESPHome validation/compile |
 | --- | --- | --- | --- |
@@ -38,22 +42,29 @@ this expected behavior.
 
 ## Downloadable HA review packages
 
-Each successful HA matrix job uploads its component ZIP and synthetic
-`inateck-storage-rehearsal.json` report. The artifact name contains the tested HA
-version, full source commit and run attempt; retention is 30 days. Upload happens
-only after that job's integration tests, archive build and cold-process rehearsal
-pass. Check the other required jobs before accepting a commit: an artifact from
-one successful matrix job does not mean the entire workflow passed.
+Each successful HA matrix review artifact contains three files:
+
+- `inateck-wallbox-ha-<version>.zip`: the built component;
+- `inateck-storage-rehearsal.json`: synthetic cold-process storage results;
+- `inateck-end-to-end.json`: native loopback laboratory results.
+
+The artifact name contains the tested HA version, full source commit and run
+attempt; retention is 30 days. Upload follows successful integration tests,
+archive building and storage rehearsal. It also runs when the subsequent native
+laboratory fails, so a failed run can still provide reduced diagnostic evidence.
+A failed run can have only the reports actually produced before failure. The
+presence of an artifact is not a pass: inspect the job and report outcomes.
+Check the browser job and all other required jobs before accepting a commit.
 
 Open [HA integration tests](https://github.com/zoid1988/ha-inateck-wallbox/actions/workflows/ha-tests.yml),
 choose the intended commit's run, and download `ha-review-<HA version>-<commit>-<attempt>`
 under **Artifacts**. GitHub requires a signed-in account for this download.
 Extract the outer artifact ZIP first. It contains the component review ZIP and
-the JSON report, without private HA storage, account data or firmware. The
+the two reduced JSON reports, without private HA storage, account data or firmware. The
 component ZIP retains `custom_components/inateck_wallbox/`; it is not the
 direct-root archive required by HACS `zip_release`, which remains disabled.
 
-The report's `sha256` in the `upgrade` phase identifies the exact inner component ZIP used in
+The storage report's `sha256` in the `upgrade` phase identifies the exact inner component ZIP used in
 the rehearsal. Checkout timestamps and permissions are normalized in that ZIP,
 so unchanged sources produce identical bytes with the same Python/zlib build
 environment. Cross-version compressor output is not guaranteed identical.
@@ -65,6 +76,12 @@ These are temporary development review artifacts, not published releases or
 automatic installations. Version numbers, HACS source installation, device
 acceptance requirements and charging-control locks remain unchanged.
 
+### Historical artifact verification
+
+The following record predates addition of the native laboratory report. Its two
+outer files and 38 component files describe that source revision, not the current
+three-file artifact contract.
+
 Verified on commit `e05ee38f313994092039878e71fc254ccf98177e`:
 [all three HA jobs passed](https://github.com/zoid1988/ha-inateck-wallbox/actions/runs/52118360118)
 and created the three named artifacts. The HA 2026.12.3 download was checked:
@@ -72,3 +89,18 @@ exactly the two documented outer members, all 38 inner component files matching
 the source bytes, normalized ZIP metadata, and the same component SHA-256 in
 all three report phases. The report confirms synthetic checks only and no
 version change. This evidence concerns the review download, not device behavior.
+
+## Documentation checkpoints and release qualification
+
+AGENTS.md and PROJECT_STATE.md are Markdown and follow the documentation-only
+path policy above. A status checkpoint must not claim that skipped suites ran
+on its new commit. Preserve the verified code revision and distinguish inherited
+CI from new local checks. Store concise reviewed results in PROJECT_STATE.md;
+30-day artifacts or private temporary directories cannot be the only handoff.
+
+The prerelease gate requires all four successful test workflows on the exact
+selected `main` commit. A documentation-only checkpoint can legitimately skip
+expensive push checks, but a later publication from that commit still needs the
+missing workflows dispatched there explicitly. Do not weaken the gate or cite
+an older green commit as equivalent. This release-only requirement does not mean
+that every ordinary documentation edit needs firmware compilation.

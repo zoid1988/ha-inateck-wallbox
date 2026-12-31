@@ -1,8 +1,8 @@
 # Roadmap
 
-The ordered work plan, acceptance gates and current next task now live in
-[Verbindlicher Entwicklungsplan](entwicklungsplan.md) (German, 27 December 2026).
-Use it to choose the next task. The numbered topics below remain background
+The current next task, completed work and blockers live only in
+[PROJECT_STATE.md](../PROJECT_STATE.md). The [development plan](entwicklungsplan.md)
+owns ordered work packages and acceptance criteria. The numbered topics below remain background
 and links to existing implementation evidence, not a second work queue.
 
 1. Keep the clean protocol/guard/counter core independently testable.
@@ -50,8 +50,10 @@ and links to existing implementation evidence, not a second work queue.
    cloud failure/recovery and repeated-reload sequences with synthetic transports;
    see [release notes](release-notes-alpha7.md).
    Alpha.8 pins the Android bootstrap build and handles cancellation races and
-   bounded preparation, but a successful fresh public download remains blocked
-   by the observed mirror refusal; see [bootstrap notes](release-notes-alpha8.md).
+   bounded preparation. Its mirror refusal is historical: fresh preparation and
+   real GUI account/device setup passed on 29 December 2026; see the
+   [first-setup record](first-setup-check.md). Live cloud replies remain a separate
+   gate. The [Alpha 8 notes](release-notes-alpha8.md) retain the earlier failure.
    A public [decoded receiver prototype](decoded-receiver.md) now provides the
    read-only local entities with owner-supplied keys. Native synthetic tests,
    schema validation and a classic ESP32 build are available. Alpha.9 adds

@@ -1,5 +1,111 @@
 # What is verified
 
+## Choose checks by change scope
+
+Start at the repository root and inspect Git status. Use separate virtual
+environments for standalone and HA work; commands below must use the active
+environment's Python. Dependencies and browser preparation may require network
+access; ordinary pytest runs do not contact real accounts, devices or services.
+Native/browser laboratories are explicitly invoked synthetic loopback exceptions.
+
+| Change | Required local verification | Additional evidence when applicable |
+| --- | --- | --- |
+| Documentation only, including agent/state files | `git diff --check`, `python tools/check_public_tree.py`, review changed claims against sources and check local Markdown links/anchors | Repository-only cold-start/interruption walkthrough for handoff changes. Do not rebuild unchanged firmware or report historical CI as a fresh run. |
+| Standalone Python, portable C++ or shared protocol | Locked standalone environment, targeted regressions, then `python -m pytest` (includes native C++), public-tree and diff checks | Build/install rehearsal for packaging/CLI changes; relevant HA mirrors/tests and receiver checks for shared code. |
+| HA runtime, flows, entities or blueprints | Separate HA environment; targeted cases then `python -m pytest -c pytest-ha.ini`, public-tree and diff checks | Build archive; saved-storage/native/browser rehearsals for lifecycle, persisted data, distribution or GUI changes. HA CI covers .0/.2/.3. |
+| Receiver schema, firmware or relevant shared headers | Native protocol regressions; pinned ESPHome schema check and, for relevant firmware/build changes, compile | Compile is not installation or public BLE/provisioning acceptance. Follow [hardware acceptance](hardware-acceptance.md) separately. |
+| Release tooling/metadata | Matching package/archive checks, synthetic storage compatibility and `tests/test_prerelease.py` in the standalone suite | Exact-source CI qualification and explicit publishing authorization; [procedure](prereleases.md). |
+
+### Standalone and native checks
+
+Python 3.11+ and C++17 (`c++`, or the documented `CXX` override):
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-test.lock
+python -m pip install --no-build-isolation --no-deps -e .
+python tools/check_public_tree.py
+python -m pytest
+```
+
+For package/CLI changes, additionally run:
+
+```sh
+python -m build --no-isolation
+python tools/check_diagnostic_package.py --wheel dist/*.whl
+```
+
+Use a clean `dist/` or select one explicit wheel if multiple versions exist.
+Reinstall the editable package after version metadata changes; installed package
+identity can otherwise lag behind the source. These commands do not publish.
+
+### Home Assistant checks
+
+Python 3.14.2+ in a separate environment:
+
+```sh
+python3.14 -m venv .venv-ha
+source .venv-ha/bin/activate
+python -m pip install -r requirements-ha-test.txt
+python -m pytest -c pytest-ha.ini
+python tools/build_ha_alpha.py
+```
+
+The requirements file pins HA 2026.12.3; CI explicitly installs the matching
+fixture versions for 2026.12.0/.2/.3. Native/browser execution needs its separate
+preparation, not just pytest dependencies. Use the existing guides rather than
+copying a developer's transient environment or private configuration:
+
+- [Saved-storage upgrade/rollback](upgrade-rehearsal.md), including retained-local
+  and journal scenarios for applicable versions.
+- [Native loopback end-to-end laboratory](end-to-end-lab.md).
+- [German/English desktop/mobile browser journeys](browser-lab.md).
+- [Receiver schema/compile checks](decoded-receiver.md), pinned by
+  `.github/workflows/receiver.yml`.
+- [CI filters, artifacts and release qualification](ci.md).
+
+Ruff target settings are declared in `pyproject.toml`, but Ruff installation is
+not pinned in the test lock and no explicit lint CI step currently exists.
+If using a separately installed Ruff, record its version; do not claim a locked
+lint result merely because pytest passed.
+
+### Recording evidence and resuming
+
+Record source revision, environment, exact command or durable workflow link,
+result and limits in [PROJECT_STATE.md](../PROJECT_STATE.md). Label synthetic,
+live, historical, interrupted and not-run evidence accurately. On interruption,
+inspect Git diffs and existing process/output state before repeating an operation.
+A completed command, passing test, committed checkpoint and remote push are
+separate facts. [AGENTS.md](../AGENTS.md) defines the continuity procedure.
+
+### Repository-only handoff walkthrough
+
+Use a disposable source snapshot or clean local clone containing the reviewed
+checkpoint, without a transcript, private files or real service access. This
+checks documentation discoverability and Git recovery, not an AI model's tool
+compatibility or runtime behavior:
+
+1. Start at AGENTS.md and follow its reading order. Locate purpose, published
+   version, active task, completed work, B1/B2/B3 blockers and next action.
+2. Compare the documented version and public control locks with the manifest,
+   package metadata and source. Locate canonical modules, mirror rules, separate
+   Python environments and relevant checks through the design/testing guides.
+3. In the disposable repository only, ensure PROJECT_STATE.md is committed, then
+   append an explicitly synthetic unfinished-step marker without committing it.
+4. From a new process inspect `git status --short`,
+   `git diff -- PROJECT_STATE.md` and `git show HEAD:PROJECT_STATE.md`. The saved
+   checkpoint and unfinished change must remain distinguishable. Follow the
+   recorded next step only after checking whether the interrupted operation ran.
+5. Remove the disposable copy. Record the result and limitations in the real
+   PROJECT_STATE.md; do not describe the exercise as independent Codex/Ollama
+   execution, a remote push, or acceptance of any live hardware.
+
+## Coverage reference
+
+The sections below describe existing coverage and its limits; use the scoped
+command matrix above to select checks for a change.
+
 ## Native HA end-to-end laboratory
 
 The complementary [browser laboratory](browser-lab.md) drives actual Chromium

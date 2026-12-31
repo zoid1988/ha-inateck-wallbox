@@ -1,8 +1,11 @@
 # Profile validation and connection recovery
 
-These are transport-free building blocks for the future adapter. They do not
-sign in, decrypt responses, save sessions, connect, wait or schedule retries.
-The current ESPHome/HA installation does not use them automatically.
+These helpers are transport-free: they do not sign in, decrypt responses, save
+sessions, connect, wait or schedule retries. They are also used by existing
+clients: `origin.py` calls `parse_mqtt_profile`, and `origin_http.py` uses
+`retry_after_seconds`. Their reviewed HA copies therefore participate in the
+implemented account/cloud path. Not every standalone helper is the HA runtime
+policy; [architecture](integration-plan.md) identifies the adapters and owners.
 
 ## Origin profile data
 
@@ -16,7 +19,7 @@ The result normalizes the broker host/scheme and explicit port. Credentials keep
 significant whitespace. It rejects missing fields, conflicting aliases, invalid
 schemes/ports, URI user information, paths, query strings, fragments, controls and
 malformed hosts. The parser does no DNS lookup and is not a network destination
-authorization policy. Such policy belongs to the future transport.
+authorization policy. Destination policy belongs to the calling transport.
 
 The observed AES-256-CBC response envelope requires an explicitly supplied
 `resolved_mqtt_credentials` mapping from the caller's authorized decryptor. The
@@ -29,7 +32,7 @@ status must be checked before interpreting the profile.
 its message never contains the response or a failed credential. `MqttProfile`
 hides every field in `repr`, but the object **contains credentials** for the
 connection client. Do not serialize it into logs, diagnostics or issue reports.
-Profile parsing does not update a saved session. A future adapter must commit
+Profile parsing does not update a saved session. Calling adapters must commit
 validated replacements atomically and retain a working old session on failure.
 
 ## Retry decisions
@@ -43,8 +46,9 @@ successful sign-in or assume that 403 can be fixed by retrying a password.
 one second and a local backoff cap of 60 seconds. Counts 1–5 permit retries;
 count 6 stops. A caller maintains that consecutive-failure count and resets it
 only after verified recovery. This is prototype policy, not a claim about
-Origin's required limits. Production transport scheduling and jitter remain to
-be implemented and tested with the chosen adapter.
+Origin's required limits. It is not the HA worker's actual retry schedule:
+`cloud.py` separately implements bounded reconnect delays and lifecycle cleanup.
+Do not infer runtime jitter or scheduling from this pure helper.
 
 Authentication requests reauthentication. Access denial, invalid profiles and
 unexpected responses stop automatic attempts. Server waiting hints are never
@@ -58,7 +62,7 @@ hidden clock read. Bad headers produce no hint. A past date or zero hint still
 uses the local backoff, preventing a tight retry loop.
 
 This policy is for connections and read recovery. An unconfirmed current/start/
-stop write must never be resubmitted by this helper's future caller. The helper
+stop write must never be resubmitted by this helper's caller. The helper
 accepts no command payload and performs no action itself.
 
 ## Freshness across reconnects

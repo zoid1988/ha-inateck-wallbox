@@ -1,48 +1,51 @@
-# Reale Marketplace-Installationsprobe — 27. Dezember 2026
+<a id="reale-marketplace-installationsprobe--27-dezember-2026"></a>
 
-Planpaket **A1** wurde mit einem eigenständigen HA-Core-Prozess **2026.12.3**
-und Frontend **20261125.7** auf macOS geprüft. Die Konfiguration war für diese
-Probe neu angelegt, ohne Inateck-Eintrag, ESPHome-Gerät oder Origin-Cache.
-Die allgemeine HA-Ersteinrichtung einschließlich eines lokalen Testbesitzers
-erfolgte über die normale Onboarding-API. Der eigentliche Marketplace-Ablauf
-wurde anschließend in der echten HA-Oberfläche durchgeführt.
+# Real Marketplace installation probe — 27 December 2026
 
-Die Instanz war ausschließlich lokal gebunden. Eine produktive HA-Installation,
-Wallbox und ESP wurden nicht angesprochen. Es wurden weder Origin-Zugangsdaten
-eingegeben noch Bootstrap-Download, Provisionierung oder Ladebefehle ausgeführt.
+Plan package **A1** was checked with an independent native HA Core **2026.12.3**
+process and frontend **20261125.7** on macOS. The configuration was created for
+this probe, without an Inateck entry, ESPHome device or Origin cache. General HA
+onboarding, including a local test owner, used the normal onboarding API. The
+actual Marketplace sequence then ran through the real HA frontend.
 
-| Prüfung | Beobachtung |
+The instance listened only locally. No production HA installation, wallbox or
+ESP was contacted. No Origin credentials, bootstrap download, provisioning or
+charging commands were used.
+
+| Check | Observation |
 | --- | --- |
-| Repository hinzufügen | Einstellungen → Marketplace → Über Link hinzufügen mit dem öffentlichen GitHub-Repository funktionierte. |
-| GitHub-Voraussetzung | Die reguläre Geräteaktivierung wurde nach ausdrücklicher Nutzerfreigabe abgeschlossen. GitHub zeigte nur lesenden Zugriff auf öffentliche Informationen. |
-| Erstinstallation | Der Marketplace installierte Commit `2e90308`, Manifest `0.1.0-alpha.11`. Kein manuelles Kopieren von Komponenten oder privater Entwicklerdateien. |
-| Paketinhalt | Alle 38 installierten Komponentendateien wurden mit den Dateien des genannten öffentlichen Commits abgeglichen. |
-| Einrichtungsdialog | „Verbindung wählen“ öffnete sich ohne Import-/Abhängigkeitsfehler. Ohne ESPHome-Gerät wurde erwartungsgemäß nur der Cloud-Einstieg angeboten; der Dialog wurde abgebrochen. |
-| Neustart | Nach Beenden und erneutem Start des HA-Prozesses blieb die Installation erhalten; der Assistent ließ sich erneut öffnen. |
-| Gefundene Warnung | HA meldete die veraltete Verwendung von `device_registry.devices.values()`. Commit `952ba7f` verwendet die unterstützte Iteration und öffentliche Entitätsabfragen pro Gerät. |
-| Update | „Informationen aktualisieren“ bot `952ba7f` an. Das Update wurde über die normale Update-Entität installiert; erneut stimmten alle 38 Dateien mit dem öffentlichen Commit überein. |
-| Update-Neustart | Die reguläre Neustartfunktion wurde in der Testoberfläche ausgelöst, der beendete Core-Prozess erneut gestartet. Der Assistent öffnete sich; die Inateck-Kompatibilitätswarnung trat nicht mehr auf. |
-| Deinstallation | Der normale Marketplace-Dialog entfernte die Komponentendateien. Die Oberfläche zeigte wieder „Nicht installiert“. Der erwartete Neustarthinweis für bereits geladenen Code wurde beobachtet; das abschließende Beenden der Testinstanz entfernte diesen Code aus dem laufenden Prozess. |
-| Aufräumen | Der ausschließlich für die Probe verwendete Marketplace-Konfigurationseintrag samt lokal gespeichertem GitHub-Zugang wurde über die normale HA-API entfernt. Die gespeicherte Konfiguration enthielt danach weder Marketplace- noch Inateck-Eintrag. Der temporäre API-Zugang wurde entfernt und die Testinstanz beendet. Bestehende globale HACS-App-Freigaben anderer Installationen wurden nicht widerrufen. |
+| Add repository | Settings → Marketplace → Add from link worked with the public GitHub repository. |
+| GitHub prerequisite | Normal device activation completed after explicit owner approval. GitHub displayed read-only access to public information. |
+| First installation | Marketplace installed commit `2e90308`, manifest `0.1.0-alpha.11`; no manual component or private developer-file copying. |
+| Package content | All 38 installed component files matched that public commit. |
+| Setup dialog | Connection selection opened without import/dependency errors. With no ESPHome device, only the cloud entry point appeared as expected; the flow was cancelled. |
+| Restart | The installation survived stopping/restarting the HA process and the wizard opened again. |
+| Warning found | HA reported deprecated `device_registry.devices.values()` usage. Commit `952ba7f` uses supported iteration and public per-device entity queries. |
+| Update | Refresh information offered `952ba7f`. The normal update entity installed it; all 38 files again matched the public commit. |
+| Update restart | The normal restart action was triggered in the frontend and the stopped Core process was started again. The wizard opened without the Inateck compatibility warning. |
+| Uninstall | The normal Marketplace dialog removed component files and showed Not installed. The expected restart notice for loaded code appeared; final test-instance shutdown removed that code from the running process. |
+| Cleanup | The probe-only Marketplace entry and locally stored GitHub access were removed through the normal HA API. Saved configuration then contained neither Marketplace nor Inateck entries. Temporary API access was removed and the instance stopped. Existing global HACS application grants for other installations were not revoked. |
 
-Der Regressionstest prüft die Geräteauswahl mit einer Sammlung ohne veraltete
-Dictionary-Methoden. Lokal bestanden **298 HA-Tests** auf 2026.12.0 und .3 sowie
-**1.234 Python-/C++-Tests**. Auf `952ba7f` bestanden die GitHub-Workflows für HA
-einschließlich .2, Repository-Validierung und Python/native. Der unveränderte
-ESP-Build wurde bei dieser reinen HA-Änderung entsprechend A0 nicht gestartet.
+The regression test exercises device selection with a collection lacking the
+deprecated dictionary methods. Locally, **298 HA tests** passed on 2026.12.0 and
+.3, plus **1,234 Python/C++ tests**. On `952ba7f`, GitHub HA workflows including
+.2, Repository validation and Python/native passed. The unchanged ESP build did
+not run for this HA-only change, following A0.
 
-## Grenzen des Nachweises
+<a id="grenzen-des-nachweises"></a>
 
-Dies ist ein tatsächlicher Marketplace-/Browser-/Core-Prozesstest, keine
-umbenannte Fixture- oder ZIP-Probe. Er ist jedoch kein vollständiger HA-OS-/
-Container-Test und kein eingerichteter Wallbox-Betrieb. Es gab keine Quelle,
-deren Messwerte oder reale Historie hätten geprüft werden können. Daher bleiben
-frischer Origin-Zugang, öffentliche ESP-Provisionierung, BLE-Kommunikation,
-Messwerte und Langzeitstabilität eigene offene Abnahmen. Die native macOS-
-Testumgebung meldete außerdem systembezogene Hinweise zur Installationsmethode
-und nicht benötigten Medienbibliotheken; diese wurden nicht als Inateck-Fehler
-oder als Betriebsfreigabe interpretiert.
+## Evidence limits
 
-Private Pfade, Kontodaten, Gerätecodes, Token und vollständige Protokolle gehören
-nicht zu diesem öffentlichen Nachweis. Es wurde kein Release veröffentlicht und
-keine allgemeine Katalogaufnahme beantragt.
+This was an actual Marketplace/browser/Core-process test, not a relabelled
+fixture or ZIP rehearsal. It was not a full HA OS/container test or a configured
+charger installation. There was no source whose measurements or real history
+could be checked. At that date, fresh Origin access, public ESP provisioning,
+BLE communication, measurements and long-term stability remained separate open
+acceptance items. Fresh Origin setup subsequently passed on 29 December; see the
+[separate record](first-setup-check.md) and [current state](../PROJECT_STATE.md).
+The native macOS environment also reported installation-method and unused media
+library notices; these were not interpreted as Inateck faults or device acceptance.
+
+Private paths, account data, device codes, tokens and complete logs are excluded
+from this public record. This probe did not publish a release or request catalog
+inclusion. Its dated versions, file counts and outcomes remain historical evidence.
