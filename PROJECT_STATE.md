@@ -22,7 +22,8 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
-**P3 test preparation complete; actual-model acceptance remains pending.**
+**P3 test preparation complete; actual-model acceptance remains pending.
+Target: OpenAI-backed Codex ↔ Ollama Cloud through the Mac client.**
 During this follow-up the owner could not operate the laptop, but repository and
 read-only CLI access remained available. The real model-switch procedure is now
 prepared in the existing testing guide. No application code, service startup,
@@ -120,30 +121,49 @@ session. Full historical environments and test totals remain in the plan/guides.
   that read-only command with sufficient execution permissions succeeded;
   `ollama list` and all five `ollama show` calls then succeeded too. The initial
   warning is not evidence that the owner's daemon was stopped.
-- Installed model inventory: `llama3:8b`, `llama3.2:3b`, `phi3:mini`, `mistral:7b`
-  and `gemma3:1b`. Only `llama3.2:3b` and `mistral:7b` declare `tools` in the
-  inspected metadata. This is not a Codex compatibility or coding-quality pass.
-  Actual serving context, selected model and inference/tool behavior are untested.
+- Downloaded local model inventory: `llama3:8b`, `llama3.2:3b`, `phi3:mini`,
+  `mistral:7b` and `gemma3:1b`. Two declare tools. This inventory does not identify
+  the owner's actual app/integration selection and is not the intended alternate
+  inference path or a Codex compatibility/coding-quality pass.
+- The owner clarified that the Mac client uses Ollama Cloud. Read-only inspection
+  confirmed cloud features enabled, a cloud-model app selection and a cloud-model
+  Codex integration selection. Recent response model metadata also named cloud
+  models; no conversation content was read. The local API reported no loaded
+  models at inspection. Neither the empty local loaded list nor downloaded weights
+  contradicts cloud use. Exact personal settings/history are not exported here.
+- Corrected earlier interpretation: the intended choice is between OpenAI and
+  Ollama Cloud usage allowances, not OpenAI credits versus Mac inference memory.
+  A local API can relay cloud requests. See [Ollama Cloud](https://docs.ollama.com/cloud)
+  and [usage](https://docs.ollama.com/cloud/usage). Current account balances and
+  actual Codex provider requests/tool behavior were not tested.
 - `codex --help` exposes local Ollama provider selection, a named model, read-only
   sandboxing and working-directory selection. The guide records an unexecuted
   launch template; Desktop GUI behavior and actual provider requests were not
-  tested. No personal configuration or credential file was inspected directly.
-- No service was started, model loaded/downloaded, account operation performed
-  or host setting changed. Preflight was read-only; actual sessions remain pending.
+  tested. The later cloud clarification inspected only relevant non-secret
+  selection/settings fields. No credential/key file or message content was read.
+- No model inference/download, account change or host setting change was
+  requested. The original CLI preflight started no service; the cloud
+  clarification read only routing, selection and model metadata. Actual model
+  sessions remain pending.
 - Follow-up verification: documentation diff and public-tree check passed. The
   actual-model prompts and criteria were reviewed, not run as an AI evaluation.
-  Static checks covered all 62 Markdown files, 332 local links including 18
-  section links, and 52 literal implementation paths, with no error. Only the two
-  existing Markdown files changed; there are no new files, application changes
-  or new hardware/CI acceptance claims.
+  The preceding preparation passed static checks of 62 Markdown files, 332 local
+  links including 18 section links and 52 literal paths. The subsequent cloud
+  clarification adds official source links and updates only this file and the
+  testing guide. The cloud clarification passed `git diff --check`, the
+  public-tree check and the same 62-file/332-link/18-section/52-path static checks.
+  No new files, application changes or new hardware/CI acceptance claims are
+  introduced.
 
 ## Recommended next action
 
-For hybrid workflow P3, choose the intended model/host and execute the prepared
-runbook in a disposable copy using independent sessions. Start with Prompt A;
+For hybrid workflow P3, use the intended OpenAI-backed and Ollama-Cloud-backed
+Codex hosts/models and execute the prepared runbook in a disposable copy using
+independent sessions. Do not select a small local model solely because it appeared
+in the CLI inventory. Start with Prompt A;
 review actual tool evidence before the temporary write probe. Basic local service
-access and installed metadata are verified; serving context, model quality and
-Codex tool compatibility still need execution. Never assume every host
+access and cloud selections are verified; actual context, model quality, request
+routing in Codex and tool compatibility still need execution. Never assume every host
 automatically reads AGENTS.md. Do not repeat the already-passed static walkthrough
 as a substitute for these actual sessions.
 

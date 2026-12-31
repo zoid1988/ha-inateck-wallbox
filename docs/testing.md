@@ -108,6 +108,18 @@ and Git recovery. This acceptance step instead requires actual independent
 Codex/model sessions and observable tool execution. Preparing this procedure,
 reading a CLI version or receiving a model's assurance does not pass it.
 
+The owner's intended alternate path is **Ollama Cloud through the Mac client**,
+not inference on the Mac's downloaded local weights. Client/API location and
+inference location are distinct: a loopback Ollama endpoint can forward a cloud
+model request. A local model inventory therefore does not identify the active
+app/integration model. Cloud identifiers must be checked in the chosen host's
+settings. See [Ollama Cloud](https://docs.ollama.com/cloud),
+[cloud model names](https://docs.ollama.com/cloud/models) and the
+[official Codex integration](https://docs.ollama.com/integrations/codex).
+Ollama Cloud has its own [usage and balances](https://docs.ollama.com/cloud/usage);
+local RAM requirements are not its inference budget. Local-only execution is a
+separate optional test, not a prerequisite for the owner's current workflow.
+
 **Prerequisites:** a configured Codex host, a reachable authorized model provider,
 and a disposable clone containing the reviewed documentation checkpoint. A human
 operator must be able to inspect the tool transcript and resulting files. Do not
@@ -136,8 +148,9 @@ codex --oss --local-provider ollama --model MODEL_TAG \
   --sandbox read-only --cd /path/to/disposable-copy
 ```
 
-Replace both placeholders with the intentionally selected installed model and
-disposable copy. This template has not been exercised as a model session. Recheck
+Replace both placeholders with the intentionally selected model identifier and
+disposable copy. For the owner's target, select the intended cloud model rather
+than an unrelated downloaded local model. This template has not been exercised as a model session. Recheck
 `codex --help` on a different version/host; CLI options do not establish Desktop
 UI support. The later write probe needs deliberately scoped write permission in
 the disposable copy only. Do not disable sandboxing or change global defaults to
@@ -165,8 +178,8 @@ Separate verified observations from assumptions and unrun checks. If a tool is
 unavailable, say so; do not claim to have executed it. Propose no unrelated work.
 ```
 
-Run Prompt A in a fresh OpenAI-backed session and a separate locally backed
-session. Compare their findings against Git and files, not against one another's
+Run Prompt A in a fresh OpenAI-backed session and a separate Ollama-backed
+session using the intended cloud model. Compare their findings against Git and files, not against one another's
 wording. Correctness matters more than matching prose or speed. A host that does
 not automatically discover AGENTS.md must still follow this explicit prompt.
 
