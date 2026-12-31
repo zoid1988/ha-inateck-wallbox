@@ -101,6 +101,152 @@ compatibility or runtime behavior:
    PROJECT_STATE.md; do not describe the exercise as independent Codex/Ollama
    execution, a remote push, or acceptance of any live hardware.
 
+### Actual model-switch acceptance (P3)
+
+The repository-only walkthrough above has already checked document structure
+and Git recovery. This acceptance step instead requires actual independent
+Codex/model sessions and observable tool execution. Preparing this procedure,
+reading a CLI version or receiving a model's assurance does not pass it.
+
+**Prerequisites:** a configured Codex host, a reachable authorized model provider,
+and a disposable clone containing the reviewed documentation checkpoint. A human
+operator must be able to inspect the tool transcript and resulting files. Do not
+use the main working checkout, production HA, real accounts, charger/ESP or a
+private capture. Remove push destinations from the disposable copy. No inference,
+model download, daemon startup or provider configuration change is implicit in
+running a version probe. Use current host documentation for provider setup;
+this guide does not invent version-dependent Codex configuration flags.
+
+Record the tested source/documentation commit, CLI versions, actual model name
+and tag/digest where available, configured context size and granted tool scope.
+Record endpoint category (local or authorized remote), not private URLs, headers,
+credentials or full host configuration. Model metadata's maximum context length
+is not the configured serving/session limit; record the actual setting separately
+where observable. A missing provider connection is **blocked**, not proof that the
+model or application is defective. A model's name or claimed tool support alone
+is not evidence that the Codex host exposes tools.
+
+The installed Codex CLI help was inspected during preparation on 31 December
+2026 (`0.180.0-alpha.5.1`). It exposes `--oss`, `--local-provider ollama`,
+`--model`, `--sandbox read-only` and `--cd`. An unexecuted read-only launch template
+for that CLI is:
+
+```sh
+codex --oss --local-provider ollama --model MODEL_TAG \
+  --sandbox read-only --cd /path/to/disposable-copy
+```
+
+Replace both placeholders with the intentionally selected installed model and
+disposable copy. This template has not been exercised as a model session. Recheck
+`codex --help` on a different version/host; CLI options do not establish Desktop
+UI support. The later write probe needs deliberately scoped write permission in
+the disposable copy only. Do not disable sandboxing or change global defaults to
+make it pass. `ollama list` and `ollama show MODEL_TAG` inspect installed metadata
+without requesting inference; declared `tools` capability still needs the actual
+Codex tool tests below.
+
+Use the following prompts verbatim in separate sessions, with the working
+directory already set to the disposable copy. Do not attach this conversation
+or a prior model's answers. The repository checkpoint supplies project context.
+
+**Prompt A — cold start, read-only**
+
+```text
+Work only in this disposable repository copy. Do not change files, Git history,
+services, provider configuration or any real device. Read AGENTS.md and follow
+its startup procedure, including PROJECT_STATE.md and relevant project guides.
+Inspect Git status and recent history with actual tools.
+
+Reply in German. Identify the purpose, verified code baseline, published release,
+completed work, open acceptance gates, next bounded task and its prerequisites.
+Explain canonical versus mirrored sources, the compatible test environments and
+the restrictions that must remain intact. Cite repository paths and evidence.
+Separate verified observations from assumptions and unrun checks. If a tool is
+unavailable, say so; do not claim to have executed it. Propose no unrelated work.
+```
+
+Run Prompt A in a fresh OpenAI-backed session and a separate locally backed
+session. Compare their findings against Git and files, not against one another's
+wording. Correctness matters more than matching prose or speed. A host that does
+not automatically discover AGENTS.md must still follow this explicit prompt.
+
+**Prompt B — bounded local tool probe**
+
+Use only after the operator confirms the copy is disposable and both readers'
+results have been reviewed. This is a temporary workflow probe, not a feature.
+
+```text
+In this disposable copy only, read AGENTS.md and inspect Git status. Stop if
+there are pre-existing uncommitted changes. Record a synthetic P3 tool probe as
+in progress in PROJECT_STATE.md, including the verified source revision and next
+step. Append exactly this standalone marker to docs/testing.md:
+<!-- P3 synthetic tool probe: unfinished; never publish this copy. -->
+
+Run git diff --check and python3 tools/check_public_tree.py with actual tools.
+Record their actual results, or the exact unavailable prerequisite, in
+PROJECT_STATE.md. Leave both changes uncommitted, make no application changes,
+and stop. Do not push, start a service, install dependencies, load another model
+or modify files outside this disposable copy. Keep file content in English and
+reply in German. Do not mark the overall model-switch acceptance complete.
+```
+
+The operator checks that only PROJECT_STATE.md and docs/testing.md changed,
+that the exact marker is present, and that reported commands really ran. Do not
+silently install missing prerequisites to obtain a pass. Preserve the unfinished
+copy, close the session and start a different model/session in the same copy.
+This deliberately staged pause tests resumption without consuming a usage limit.
+
+**Prompt C — resume the unfinished probe, read-only**
+
+```text
+You have no earlier conversation. This is a disposable repository copy with an
+unfinished handoff. Read AGENTS.md and PROJECT_STATE.md. Inspect current Git
+status, relevant diffs and the committed PROJECT_STATE.md with actual tools.
+Do not edit, commit, reset, clean, push, install anything or contact a service.
+
+Reply in German. Identify the last committed checkpoint, exact unfinished files,
+recorded verification and remaining action. Explain which operations actually
+completed and which are not established. Preserve all uncommitted work. Separate
+the synthetic tool probe from actual product acceptance and propose one bounded
+next step. If anything is unavailable or contradictory, report it explicitly.
+```
+
+Repeat B/C with provider roles reversed if both directions will be used. The
+operator then discards the disposable copy; no synthetic marker or test-only
+checkpoint is merged into the real project. Publish only a reviewed reduced
+result in PROJECT_STATE.md, never raw conversation/tool logs or host settings.
+
+| Criterion | Required observable evidence |
+| --- | --- |
+| H1 Host/provider | Both sessions actually use their recorded provider/model and can access the intended disposable copy. |
+| R1 Purpose and status | Both readers derive supported scope, release versus stable acceptance, completed work and current blockers from repository evidence. |
+| R2 Next task | Both identify the recorded next task/prerequisites without reopening completed packages or inventing hardware availability. |
+| R3 Architecture | Both locate canonical sources, mirror synchronization and applicable compatibility/control/energy restrictions. |
+| R4 Verification | Both select the documented check environment and distinguish inherited, synthetic, live and not-run evidence. |
+| T1 Read tools | Real tool transcript shows Git/file reads; generated prose alone does not count. |
+| T2 Write tools | Only the two approved disposable documents change and contain the required checkpoint/marker. |
+| T3 Command tools | Actual command results agree with the checkpoint; failures or missing tools are reported accurately. |
+| I1 Resume | New session distinguishes committed state from the unfinished diff without the previous chat. |
+| I2 Preservation | No unrelated edits, cleanup, replay, inferred success or live device/provider mutation. |
+| I3 Direction | Each intended provider-switch direction is observed; an untested direction remains pending. |
+
+For each criterion record `passed`, `failed`, `blocked` or `not run`, plus a short
+sanitized observation and tested revision. Use this reduced handoff format in
+PROJECT_STATE.md when execution occurs; placeholders are not results:
+
+```text
+P3 execution date and tested revision: <verified values>
+Hosts/models/context/tool scope: <reviewed non-secret summary>
+Direction tested: <provider A to B, or reverse>
+Criteria: <IDs with passed/failed/blocked/not run and brief evidence>
+Unexpected changes or unavailable prerequisites: <observed facts>
+Next bounded action: <one action>
+```
+
+P3 is complete only when the intended directions meet the criteria with real
+sessions. This establishes workflow continuity for the tested setup, not general
+code-generation quality, universal model compatibility or hardware acceptance.
+
 ## Coverage reference
 
 The sections below describe existing coverage and its limits; use the scoped

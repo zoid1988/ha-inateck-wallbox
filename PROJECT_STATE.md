@@ -22,13 +22,15 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
-**No implementation task in progress. Hybrid workflow documentation P0–P2 is
-complete, including a repository-only handoff walkthrough.** The user-approved
-scope was English documentation and model-neutral continuity, without application
-code, hardware operations or publication. Communicate with the project owner in
-German. No runtime integration with an AI provider was added.
+**P3 test preparation complete; actual-model acceptance remains pending.**
+During this follow-up the owner could not operate the laptop, but repository and
+read-only CLI access remained available. The real model-switch procedure is now
+prepared in the existing testing guide. No application code, service startup,
+inference, model download or host configuration change was required. Communicate
+with the owner in German; maintain documentation in English. P0–P2 remains
+complete, including its repository-only handoff walkthrough.
 
-Completed in this package:
+Completed in P0–P2:
 
 - Added the agent entry point, document authority map and incremental checkpoint
   procedure in AGENTS.md.
@@ -41,14 +43,18 @@ Completed in this package:
   retained legacy section anchors and clearly dated historical evidence. The
   former plan status ledger is frozen history, not a second current work queue.
 
-No documentation task remains open in P0–P2. Actual independent-model/tool
-validation is a separate remaining P3 step; it was not simulated into a pass.
-
-Delivery: the intended local checkpoint commit is
+P0–P2 delivery: local commit `a98aa78`,
 `Document provider-neutral development and interruption-safe handoffs`.
-Inspect `git log -1 --oneline` and `git status --short --branch` to establish the
-actual commit/worktree state; this file does not contain its own future hash.
-No remote push or new release is part of this package.
+The worktree was clean at this follow-up's start; `main` was one commit ahead of
+its existing `origin/main` tracking reference. No new remote synchronization or
+push was performed. Inspect Git again on resume; this is a dated observation.
+
+Follow-up outcome: the [actual-model acceptance runbook](docs/testing.md#actual-model-switch-acceptance-p3)
+contains copyable cold-start, bounded-write and read-only-resume prompts,
+eleven observable acceptance criteria and a reduced result format. Test only in
+a disposable copy and test both intended switch directions. Actual model/tool
+execution remains pending: preparing instructions does not pass P3. This
+follow-up is a local documentation checkpoint, not a release or remote push.
 
 ## Product milestones and open gates
 
@@ -98,21 +104,48 @@ session. Full historical environments and test totals remain in the plan/guides.
 | --- | --- |
 | Baseline source and docs | Assessment checked 266 tracked files, 60 Markdown files, 240 local file-link targets with none missing, Python runtime mirrors and corresponding C++ mirrors. Static checks only; the rows below distinguish new documentation validation. |
 | Baseline CI | GitHub metadata checked during assessment: Protocol tests, HA integration tests, ESPHome decoded receiver and Repository validation successful on the baseline. This is inherited remote evidence, not a fresh local run. |
-| Documentation scope | 21 Markdown files added/updated: two new entry/state documents and 19 existing documents; no non-Markdown change relative to the code baseline. Existing release notes and UI translation files unchanged. |
-| Current check environment | Local macOS, Python 3.14.5, Git 2.54.0. Temporary static/Git walkthrough helpers were not added as application tests. |
-| Public-tree and whitespace | `python3 tools/check_public_tree.py` and `git diff --check` passed locally on 31 December. Scanner is heuristic; the documentation diff was also reviewed. |
-| Local references | Temporary static checker examined all 62 Markdown files: 331 local links, including 17 section links, and 52 literal implementation paths; no missing target or duplicate explicit anchor. External URLs were not revalidated. Legacy heading anchors from changed existing documents were preserved. |
-| Repository-only cold start | Disposable snapshot of the tracked baseline plus reviewed documentation, without chat/private data: nine static checks passed for purpose, status ownership, version, release/gates, next acceptance, canonical sources, control locks, test environments and evidence/privacy rules. |
-| Synthetic interruption | Five checks passed in a disposable local Git repository: committed checkpoint recoverable, uncommitted step visible from a fresh process, saved/unfinished states distinguishable, no assumed completion, local/remote durability boundary documented. Temporary copy removed. |
+| P0–P2 documentation scope | 21 Markdown files added/updated: two new entry/state documents and 19 existing documents; no non-Markdown change relative to the code baseline. Existing release notes and UI translation files unchanged. |
+| P0–P2 check environment | Local macOS, Python 3.14.5, Git 2.54.0. Temporary static/Git walkthrough helpers were not added as application tests. |
+| P0–P2 public-tree and whitespace | `python3 tools/check_public_tree.py` and `git diff --check` passed locally on 31 December. Scanner is heuristic; the documentation diff was also reviewed. |
+| P0–P2 local references | Temporary static checker examined all 62 Markdown files: 331 local links, including 17 section links, and 52 literal implementation paths; no missing target or duplicate explicit anchor. External URLs were not revalidated. Legacy heading anchors from changed existing documents were preserved. |
+| P0–P2 repository-only cold start | Disposable snapshot of the tracked baseline plus reviewed documentation, without chat/private data: nine static checks passed for purpose, status ownership, version, release/gates, next acceptance, canonical sources, control locks, test environments and evidence/privacy rules. |
+| P0–P2 synthetic interruption | Five checks passed in a disposable local Git repository: committed checkpoint recoverable, uncommitted step visible from a fresh process, saved/unfinished states distinguishable, no assumed completion, local/remote durability boundary documented. Temporary copy removed. |
 | Walkthrough reproducibility | Follow the [documented procedure](docs/testing.md#repository-only-handoff-walkthrough). The initial temporary harness had a wording-match error, corrected in the harness; final checks passed without a repository behavior change. |
-| Not run in this package | No fresh application pytest/build/firmware, remote CI dispatch, live account/device operation, publication, or actual Codex/Ollama model execution. Earlier CI/device results remain historical evidence. |
+| Not run in P0–P2 | No fresh application pytest/build/firmware, remote CI dispatch, live account/device operation, publication, or actual Codex/Ollama model execution. Earlier CI/device results remain historical evidence. |
+
+## P3 preparation and observed host boundary
+
+- CLI probes: Ollama client `0.40.22`; Codex `0.180.0-alpha.5.1`.
+  The initial restricted `ollama --version` reported no connection. Repeating
+  that read-only command with sufficient execution permissions succeeded;
+  `ollama list` and all five `ollama show` calls then succeeded too. The initial
+  warning is not evidence that the owner's daemon was stopped.
+- Installed model inventory: `llama3:8b`, `llama3.2:3b`, `phi3:mini`, `mistral:7b`
+  and `gemma3:1b`. Only `llama3.2:3b` and `mistral:7b` declare `tools` in the
+  inspected metadata. This is not a Codex compatibility or coding-quality pass.
+  Actual serving context, selected model and inference/tool behavior are untested.
+- `codex --help` exposes local Ollama provider selection, a named model, read-only
+  sandboxing and working-directory selection. The guide records an unexecuted
+  launch template; Desktop GUI behavior and actual provider requests were not
+  tested. No personal configuration or credential file was inspected directly.
+- No service was started, model loaded/downloaded, account operation performed
+  or host setting changed. Preflight was read-only; actual sessions remain pending.
+- Follow-up verification: documentation diff and public-tree check passed. The
+  actual-model prompts and criteria were reviewed, not run as an AI evaluation.
+  Static checks covered all 62 Markdown files, 332 local links including 18
+  section links, and 52 literal implementation paths, with no error. Only the two
+  existing Markdown files changed; there are no new files, application changes
+  or new hardware/CI acceptance claims.
 
 ## Recommended next action
 
-For hybrid workflow P3, use a separately configured local model and an independent
-Codex session to repeat the reading/handoff exercise and verify actual tool access.
-Model selection, local hosting and tool compatibility have not been configured or
-verified here; never assume every host automatically reads AGENTS.md.
+For hybrid workflow P3, choose the intended model/host and execute the prepared
+runbook in a disposable copy using independent sessions. Start with Prompt A;
+review actual tool evidence before the temporary write probe. Basic local service
+access and installed metadata are verified; serving context, model quality and
+Codex tool compatibility still need execution. Never assume every host
+automatically reads AGENTS.md. Do not repeat the already-passed static walkthrough
+as a substitute for these actual sessions.
 
 After this package, the next product acceptance
 is B1: confirm wallbox availability and follow the existing bounded read-only
