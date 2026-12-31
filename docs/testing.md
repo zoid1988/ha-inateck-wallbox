@@ -25,6 +25,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-test.lock
 python -m pip install --no-build-isolation --no-deps -e .
+python -m ruff check .
 python tools/check_public_tree.py
 python -m pytest
 ```
@@ -65,10 +66,12 @@ copying a developer's transient environment or private configuration:
   `.github/workflows/receiver.yml`.
 - [CI filters, artifacts and release qualification](ci.md).
 
-Ruff target settings are declared in `pyproject.toml`, but Ruff installation is
-not pinned in the test lock and no explicit lint CI step currently exists.
-If using a separately installed Ruff, record its version; do not claim a locked
-lint result merely because pytest passed.
+The test lock pins Ruff 0.17.8, `pyproject.toml` requires that exact version and
+CI runs the same `python -m ruff check .` command after installing the lock. The
+repository-wide gate intentionally selects only Pycodestyle errors `E4`, `E7`,
+`E9` and Pyflakes `F`. This is a reproducible correctness baseline, not the
+broader Ruff default style set; do not broaden it or apply bulk fixes as part of
+an unrelated change.
 
 ### Recording evidence and resuming
 

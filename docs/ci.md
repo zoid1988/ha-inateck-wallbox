@@ -9,6 +9,13 @@ explicitly requested prerelease; it is not another automatic test suite.
 See [test commands](testing.md#choose-checks-by-change-scope) and the
 [prerelease procedure](prereleases.md).
 
+The Python/native test job installs `requirements-test.lock`, then runs the
+blocking `python -m ruff check .` step before package installation and tests.
+Ruff `0.17.8` is pinned in both the lock and `pyproject.toml`; a mismatched local
+version fails instead of silently changing the result. The repository-wide
+selection is deliberately limited to Pycodestyle errors `E4`, `E7`, `E9` and
+Pyflakes `F`, not the broader Ruff default style set.
+
 | Change | HA tests and archive rehearsal | Python/native tests and package rehearsal | ESPHome validation/compile |
 | --- | --- | --- | --- |
 | README, docs and other Markdown only | No | No | No |

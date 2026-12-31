@@ -54,20 +54,23 @@ temporary Chromium against the same loopback fixtures. Keep HTTP/WebSocket
 routing restricted, credentials synthetic and profiles disposable. Publish only
 the fixed reduced report and synthetic PNGs, not browser traces or session data.
 
-For code changes, run the public-tree check, Python tests and native C++ tests
-before committing, plus the relevant HA/release checks. For documentation-only
-changes, follow the bounded checks in [the testing guide](docs/testing.md#choose-checks-by-change-scope);
-do not compile unchanged firmware or claim inherited CI as a fresh run.
-Native tests must remain portable across Linux and macOS. Document unknown
-protocol fields instead of guessing their electrical meaning.
+For code changes, run `python -m ruff check .`, the public-tree check, Python
+tests and native C++ tests before committing, plus the relevant HA/release
+checks. For documentation-only changes, follow the bounded checks in
+[the testing guide](docs/testing.md#choose-checks-by-change-scope); do not
+compile unchanged firmware or claim inherited CI as a fresh run. Native tests
+must remain portable across Linux and macOS. Document unknown protocol fields
+instead of guessing their electrical meaning.
 
 Standalone library code, tools and protocol tests support Python 3.11+.
-Ruff's project settings keep their syntax compatible with 3.11; only the HA
-component and its HA/release fixtures target Python 3.14. Use the project
-settings when formatting so a newer interpreter does not introduce unsupported
-syntax into the standalone tools. Ruff is not pinned in the test lock or run as
-an explicit CI step yet; record the tool version if invoking it, and do not claim
-that locked installation currently includes lint verification.
+`requirements-test.lock` pins Ruff 0.17.8, `pyproject.toml` enforces that exact
+version, and CI runs the same `python -m ruff check .` command. Ruff's project
+settings keep syntax compatible with 3.11; only the HA component and its
+HA/release fixtures target Python 3.14. Use the project settings when linting or
+formatting so a newer interpreter does not introduce unsupported syntax into the
+standalone tools. The repository-wide lint gate intentionally selects only the
+Pycodestyle error families `E4`, `E7`, `E9` and Pyflakes `F`; broader Ruff
+defaults are not part of this baseline.
 
 Device operations and changes to the existing Home Assistant integration need
 review appropriate to their scope. Do not add a generic arbitrary-register writer

@@ -17,12 +17,52 @@ Update this file during work, not only when a session ends.
   was verified through GitHub metadata during the preceding repository assessment.
 - HA manifest: `0.1.0-beta.1`; Python package: `0.1.0b1` (equivalent version).
   HA minimum: 2026.12.0. Public scope is experimental and read-only.
-- Git status was clean before this documentation package. Inspect current status
+- Git status was clean at the start of the Ruff package. Inspect current status
   and diffs on every resume; this checkpoint is not a live working-tree monitor.
+- Repository development baseline for the active Ruff package:
+  `29828193c938c409fecb4311e1f3e2d85c305b00` on `main`, with a clean worktree and
+  eight local commits ahead of `origin/main`. The owner authorized publication of
+  those eight commits and the new Ruff package. Normal Git push is currently
+  blocked because the terminal has no HTTPS GitHub username/credential. The
+  Desktop UI tool cannot access a window, and SSH has no trusted host entry.
+  Fetch confirmed a fast-forward before the failed push. No new credential,
+  host trust, force-push or remote-history replacement was attempted.
 
 ## Active package
 
-**Private queue/worker ready for explicitly submitted bounded tasks.**
+**Reproducible Ruff baseline complete; GitHub publication blocked by sign-in.**
+Ruff `0.17.8` is pinned in the test lock and required by project configuration.
+The explicit repository-wide `E4/E7/E9/F` baseline and existing `py311`/`py314`
+targets are documented. CI runs the same blocking `python -m ruff check .`
+command after locked installation, with existing tests/builds/filters retained.
+The six scoped findings were fixed through unused-import cleanup and an explicit
+same-name pytest-fixture re-export. No broad formatting or application changes.
+
+The installed detached worker continues using its reviewed private runtime
+snapshot; repository import cleanup did not replace the installed snapshot,
+host service or any runtime file. Hardware/control locks
+remain unchanged.
+
+**Reviewed scope:** exactly these nine files changed:
+`requirements-test.lock`, `pyproject.toml`, `.github/workflows/test.yml`,
+`CONTRIBUTING.md`, `docs/testing.md`, `docs/ci.md`, `PROJECT_STATE.md`,
+`tools/run_hybrid_task.py` and `tests/test_hybrid_queue.py`. The detached DeepSeek
+job left all changes unstaged/uncommitted; the root review then stabilized one
+pre-existing resume test in that same test file. Its setup now uses explicit
+synthetic quota failures and a 5-second success budget instead of assuming
+Python starts within 100 ms. Existing timeout/cancellation tests remain intact.
+
+**Independent review passed:** Python 3.14.5, pytest 9.2.0 and Ruff 0.17.8 in the
+existing standalone environment. Ruff passed; the targeted runner/queue suite
+passed **72 tests in 15.45 seconds**, and the full self-contained/native suite
+passed **1,392 tests in 27.90 seconds**. Public-tree and whitespace checks passed.
+Pin/rule selection, Python targets and CI ordering were independently inspected.
+The initial detached run's timing failure is retained in the dated evidence
+below; it was resolved before this acceptance. No HA/firmware test, hardware
+operation, host setting change or installed runtime update was performed. No
+remote CI was run or accepted, because publication remains blocked.
+
+**Previous milestone: private queue/worker ready for explicitly submitted bounded tasks.**
 Added `tools/hybrid_queue.py`, 34 queue regressions and cancellation integration
 with the runner. It persists only explicitly submitted tasks in private local
 Git metadata, processes one bounded task per wake, never generates tasks, and
@@ -128,11 +168,17 @@ session. Full historical environments and test totals remain in the plan/guides.
 - The owner already contacted the manufacturer: no official API is available or
   planned according to that report. No repeated manufacturer inquiry is pending;
   see [access status](docs/origin-vendor-request.md).
-- Ruff target settings exist, but a pinned lint installation/CI step is not yet
-  provided. The optional runner/queue work does not implement that deferred item.
+- Ruff 0.17.8 is pinned in the test lock and required by project configuration;
+  CI runs the same repository-wide `python -m ruff check .` command. The gate is
+  intentionally limited to Pycodestyle errors `E4`, `E7`, `E9` and Pyflakes `F`,
+  so broader default style findings remain outside this baseline.
+- The pre-existing 100 ms queue-resume test assumption was exposed in the first
+  detached Ruff run and resolved in the reviewed test follow-up above. Earlier
+  successful runs remain dated evidence; they did not guarantee absence of flakiness.
 - Codex CLI read/write/resume and both fresh OpenAI↔DeepSeek directions passed
-  for the recorded setup. Desktop model switching, substantive code-change
-  quality and other model/host combinations remain unaccepted; do not generalize
+  for the recorded setup. The first bounded Ruff write task is reviewed here;
+  Desktop switching, broader coding quality and other model/host combinations
+  remain unaccepted; do not generalize
   the scoped workflow result into universal compatibility.
 - The standalone runner is invoked per task; the optional installed queue worker
   provides scheduled same-host task processing; the post-approval detached
@@ -163,6 +209,8 @@ session. Full historical environments and test totals remain in the plan/guides.
 | Queue software acceptance | Python 3.14.5 and pytest 9.2.0 in the existing locked standalone environment: `python -m pytest -q` passed **1,392 tests in 28.63 seconds**, including 34 new queue tests and 38 runner tests. New coverage includes idempotent submission, bounded serial processing, both fallback orders, cancellation, crash review, identity-safe resolution/resume, changed HEAD, private storage, malformed records and mocked service install/removal. Python 3.11 syntax parsing passed for new/changed tools; no separate 3.11 runtime run. The initial empty-ID regression exposed a fallback-to-new-ID bug; fixed and included in the passing suite. |
 | Queue initial host activation | macOS 27.3: previewed configuration, explicitly installed the per-user LaunchAgent and verified it registered. Runtime scripts are private versioned snapshots; no public endpoint or credential/default edit. An explicitly queued DeepSeek read-only smoke job and launchd kickstart reached an OS privacy request before queue claim/provider execution. Filtered own-worker privacy metadata confirmed the Documents-folder policy/request; no raw logs or process IDs are published. Job cancellation confirmed `cancelled`, empty attempts, no unfinished model work. Host end-to-end acceptance was **blocked at that checkpoint**; the later result below is separate evidence. |
 | Detached post-approval acceptance, 31 December | Source `1d6ff3ec0f2dc33677154568bee154a833ec36b7`, macOS 27.3, existing Python/Codex/Ollama versions and sign-ins. Owner explicitly reported Documents access allowed. Service first showed idle/exit 0. Enqueued one fresh read-only AGENTS/state task with Ollama preferred and a 120-second per-provider bound, then kickstarted only the owned launchd service. Fixed queue/runner status confirmed `completed`, exactly one Ollama attempt, read-only mode, matching source HEAD and no review flag; installed scripts byte-match source. Service returned to not-running/exit 0; the old cancelled job was not replayed. Only the operator's PROJECT_STATE.md checkpoint was modified before the test; no worker changes appeared. No raw inputs, model answers, credentials or job/process identifiers are published. This verifies detached delivery/process completion, not answer quality, real quota fallback, writable-task acceptance or hardware. Documentation/public-tree/diff checks are fresh; the earlier 1,392-test suite was not rerun for this documentation-only checkpoint. |
+| Initial detached Ruff submission, 31 December | Source `29828193c938c409fecb4311e1f3e2d85c305b00` plus nine allowed unstaged files. Python 3.14.5, pytest 9.2.0, Ruff 0.17.8. The operator verified Ruff through PyPI and installed it only in the temporary standalone environment before submission; the model needed no network install. Ruff reproduced 52 broad-default and six scoped findings before configuration; `python -m ruff check .` passed after explicit scope/import cleanup. The model's full suite produced **1 failed, 1,391 passed in 128.38 seconds**; its isolated 100 ms queue-resume failure also reproduced at unchanged `HEAD`. The model correctly reported the failure and did not broaden its assigned test edits. Public-tree/diff checks passed; no commit/push or device operation. This was an initial failed test result, not final package acceptance. |
+| Reviewed Ruff acceptance, 31 December | Same source baseline plus the reviewed nine-file patch and root's targeted test stabilization. The installed detached worker completed one real writable task using Ollama/DeepSeek, without inherited chat, commit, push or runtime/default changes. Root independently verified exact pin 0.17.8, `E4/E7/E9/F`, retained py311/py314 targets, CI ordering and scope; lint passed, **72 targeted tests passed in 15.45 seconds** and **1,392 full Python/native tests passed in 27.90 seconds**. Public-tree/diff checks passed. No application/firmware source or runtime snapshot changed. Remote fetch confirmed the eight earlier commits were a fast-forward; HTTPS push failed without credentials, Desktop tooling failed, and strict SSH stopped at absent host trust. Publication is authorized but **not completed**; no remote CI result is claimed. |
 
 ## P3 preparation and observed host boundary
 
@@ -230,25 +278,23 @@ This historical preparation record predates the actual compatibility run below.
 
 ## Recommended next action
 
-The bounded detached read-only acceptance is complete; do not repeat it or ask
-for the already-approved Documents permission again. There are no pending model
-tasks. Use the existing queue only for a specifically authorized bounded task;
-writable work still requires a clean worktree and review of previous edits.
-Record its actual results and remaining work through the existing Git checkpoint
-procedure. The owner selected already-submitted tasks only, so no additional
-phone interface or automatic roadmap task generation is pending.
+The Ruff package and targeted test stabilization have passed independent local
+review. Publish the scoped checkpoint together with the eight earlier commits
+once the owner supplies a working normal GitHub sign-in/Push origin action.
+Publication is already authorized; do not ask for it again. Fetch/recheck the
+remote before any retry, never force-push or recreate history through the API,
+and verify the actual remote SHA and relevant new CI runs after publication.
+No credentials should be sent in chat or stored in documentation. Desktop tools
+currently cannot access the app window; do not repeat long failed UI probes.
 
-Do not claim this live chat changes its own model, compare guessed balances,
-generalize synthetic quota tests into real exhausted-account acceptance, or
-interpret process completion as code correctness. The Mac must remain awake,
-online and logged in for the worker. A blocked OpenAI chat cannot interpret new
-phone messages through this queue; it can only process tasks already submitted.
-After this package, the next product acceptance
-is B1: confirm wallbox availability and follow the existing bounded read-only
-procedure in the development plan. If hardware remains unavailable, report the
-blocker rather than reopening completed onboarding or starting another protocol
-research branch. B2/B3 and stable C1 remain gated independently of this
-completed documentation milestone.
+After publication, the next product acceptance remains B1: confirm wallbox
+availability and follow the existing bounded read-only procedure in the
+development plan. If hardware remains unavailable, report the blocker rather than
+reopening completed onboarding or starting another protocol research branch.
+B2/B3 and stable C1 remain gated independently. The final local suite is green;
+it is not remote CI evidence or physical-device acceptance. Do not repeat the
+successful write task merely to increase counts or enqueue new roadmap work
+without an explicit bounded request.
 
 For every subsequent milestone record the date, verified source revision,
 changed scope, command/environment/result, remaining blocker and next action.

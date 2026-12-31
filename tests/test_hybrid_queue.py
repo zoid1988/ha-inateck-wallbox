@@ -2,7 +2,6 @@
 
 import importlib.util
 import json
-import os
 from pathlib import Path
 import plistlib
 import subprocess
@@ -11,7 +10,8 @@ import time
 
 import pytest
 
-from test_hybrid_runner import QUOTA, SUCCESS, fake_cli, repo
+from test_hybrid_runner import QUOTA, SUCCESS, fake_cli
+from test_hybrid_runner import repo as repo
 
 
 @pytest.fixture
@@ -145,8 +145,10 @@ def test_crash_record_is_not_replayed(queue, module, monkeypatch):
 
 
 def test_explicit_resume_can_complete_same_task(queue, tmp_path):
-    job = queue.enqueue("Synthetic task", timeout=0.1)
-    exe, _ = fake_cli(tmp_path, {"openai": {"sleep": 30}})
+    # Resume semantics must not depend on a 100 ms Python startup budget.
+    # Timeout cleanup is covered separately; explicit quota failures are stable.
+    job = queue.enqueue("Synthetic task", timeout=5)
+    exe, _ = fake_cli(tmp_path, {"openai": QUOTA, "ollama": QUOTA})
     assert queue.work(str(exe))["status"] == "blocked"
     assert queue.resume(job["job_id"])["status"] == "queued"
     exe, _ = fake_cli(tmp_path, {"openai": SUCCESS})
