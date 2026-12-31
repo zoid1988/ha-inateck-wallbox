@@ -22,7 +22,7 @@ Update this file during work, not only when a session ends.
 
 ## Active package
 
-**Private queue/worker software complete; detached host acceptance blocked.**
+**Private queue/worker ready for explicitly submitted bounded tasks.**
 Added `tools/hybrid_queue.py`, 34 queue regressions and cancellation integration
 with the runner. It persists only explicitly submitted tasks in private local
 Git metadata, processes one bounded task per wake, never generates tasks, and
@@ -31,13 +31,16 @@ tasks only; no independent phone ingress is planned in this package.
 
 The per-user macOS launchd agent is installed and registered, using private
 content-addressed copies of the reviewed scripts and a 60-second awake scan.
-The host's first background Python start waits for macOS Documents-folder
-privacy access: filtered TCC records for that worker mention the Documents
-policy and an access request. No permission was granted or bypassed. The smoke
-job remained queued, with zero provider attempts, and was explicitly cancelled.
-There is no remaining queued/running model task. Registration is not accepted
-end-to-end operation; owner approval and a fresh detached task remain necessary.
-No account/default changes, public listener or device operations were introduced.
+The first background Python start was blocked by the Documents-folder privacy
+request; that unstarted smoke job was cancelled and remains terminal. The owner
+then approved access. A fresh read-only task at `1d6ff3e` completed through the
+installed launchd worker with `deepseek-v4.1-flash:cloud`, one Ollama attempt,
+no edits, no review flag and no outstanding model task. The service returned to
+not-running/exit 0 while remaining registered for its next awake interval.
+Installed runtime copies match the reviewed source files exactly. This accepts
+the tested same-host detached read-only path, not live quota exhaustion, code
+quality, new phone input or hardware gates. No further permission, account/default
+change, public listener or device operation was introduced by verification.
 
 **Previous milestone: bounded quota-aware CLI runner complete.** The owner wants
 automatic OpenAI/Ollama Cloud task handoff rather than manual phone model
@@ -132,8 +135,8 @@ session. Full historical environments and test totals remain in the plan/guides.
   quality and other model/host combinations remain unaccepted; do not generalize
   the scoped workflow result into universal compatibility.
 - The standalone runner is invoked per task; the optional installed queue worker
-  provides scheduled same-host task processing, pending the privacy approval
-  above. Neither accepts new phone chat requests independently of an available
+  provides scheduled same-host task processing; the post-approval detached
+  read-only path is accepted above. Neither accepts new phone chat requests independently of an available
   chat session or monitors/resets account balances. Uncertain execution after a
   crash needs review, not automatic replay. Process completion is not proof of
   task correctness or passed tests. Local queue inputs do not survive a fresh clone.
@@ -158,7 +161,8 @@ session. Full historical environments and test totals remain in the plan/guides.
 | Runner live smoke | Two disposable clones without push remotes; each used a short read-only AGENTS/state task. OpenAI primary and Ollama primary each returned `completed`, exit 0, with tracked diffs preserved. CLI 0.180.0-alpha.5.1 and existing sign-ins/models; no raw events/answers retained. The initial restricted-execution attempt returned a generic provider error and correctly did not switch; rerunning with outer service access and the same child read-only sandbox succeeded. Temporary clones/tasks removed. This establishes process routing only, not task correctness, live quota fallback or mobile integration. |
 | Queue source, 31 December | Based on `bce7b89` plus the reviewed working patch. Only development tools, their regressions and existing documentation changed. Queue SHA-256: `e045f57d827ea80993dc1fb3c4cc3c08012481c6ccfbf77a4b7dfac9c142b036`; extended runner: `7338453b8a211ed6b64ece79dd2152af089a42d4f764886cfb53862d7e3a6ba5`; queue tests: `6d02eb9a4e07247529c77ab9db7c0b9eb4897a2b959daa35fa14d48b5bacb6a8`. |
 | Queue software acceptance | Python 3.14.5 and pytest 9.2.0 in the existing locked standalone environment: `python -m pytest -q` passed **1,392 tests in 28.63 seconds**, including 34 new queue tests and 38 runner tests. New coverage includes idempotent submission, bounded serial processing, both fallback orders, cancellation, crash review, identity-safe resolution/resume, changed HEAD, private storage, malformed records and mocked service install/removal. Python 3.11 syntax parsing passed for new/changed tools; no separate 3.11 runtime run. The initial empty-ID regression exposed a fallback-to-new-ID bug; fixed and included in the passing suite. |
-| Queue host activation | macOS 27.3: previewed configuration, explicitly installed the per-user LaunchAgent and verified it registered. Runtime scripts are private versioned snapshots; no public endpoint or credential/default edit. An explicitly queued DeepSeek read-only smoke job and launchd kickstart reached an OS privacy request before queue claim/provider execution. Filtered own-worker privacy metadata confirmed the Documents-folder policy/request; no raw logs or process IDs are published. Job cancellation confirmed `cancelled`, empty attempts, no unfinished model work. Host end-to-end acceptance remains **blocked**, not passed. |
+| Queue initial host activation | macOS 27.3: previewed configuration, explicitly installed the per-user LaunchAgent and verified it registered. Runtime scripts are private versioned snapshots; no public endpoint or credential/default edit. An explicitly queued DeepSeek read-only smoke job and launchd kickstart reached an OS privacy request before queue claim/provider execution. Filtered own-worker privacy metadata confirmed the Documents-folder policy/request; no raw logs or process IDs are published. Job cancellation confirmed `cancelled`, empty attempts, no unfinished model work. Host end-to-end acceptance was **blocked at that checkpoint**; the later result below is separate evidence. |
+| Detached post-approval acceptance, 31 December | Source `1d6ff3ec0f2dc33677154568bee154a833ec36b7`, macOS 27.3, existing Python/Codex/Ollama versions and sign-ins. Owner explicitly reported Documents access allowed. Service first showed idle/exit 0. Enqueued one fresh read-only AGENTS/state task with Ollama preferred and a 120-second per-provider bound, then kickstarted only the owned launchd service. Fixed queue/runner status confirmed `completed`, exactly one Ollama attempt, read-only mode, matching source HEAD and no review flag; installed scripts byte-match source. Service returned to not-running/exit 0; the old cancelled job was not replayed. Only the operator's PROJECT_STATE.md checkpoint was modified before the test; no worker changes appeared. No raw inputs, model answers, credentials or job/process identifiers are published. This verifies detached delivery/process completion, not answer quality, real quota fallback, writable-task acceptance or hardware. Documentation/public-tree/diff checks are fresh; the earlier 1,392-test suite was not rerun for this documentation-only checkpoint. |
 
 ## P3 preparation and observed host boundary
 
@@ -226,21 +230,19 @@ This historical preparation record predates the actual compatibility run below.
 
 ## Recommended next action
 
-The owner needs to review macOS's Documents-folder access request for the newly
-launched background Python process, because the repository is under Documents.
-Do not grant extra privacy access automatically, reset TCC, disable protection
-or claim service registration proves execution. After owner approval, verify
-the worker can become idle and submit one fresh bounded read-only job at the
-current HEAD; wait for its actual terminal state. The prior smoke job was
-cancelled and must not be replayed. Keep raw task inputs/status private.
+The bounded detached read-only acceptance is complete; do not repeat it or ask
+for the already-approved Documents permission again. There are no pending model
+tasks. Use the existing queue only for a specifically authorized bounded task;
+writable work still requires a clean worktree and review of previous edits.
+Record its actual results and remaining work through the existing Git checkpoint
+procedure. The owner selected already-submitted tasks only, so no additional
+phone interface or automatic roadmap task generation is pending.
 
-Manual phone model selection and a new phone interface are not prerequisites:
-the owner explicitly chose already-submitted tasks only. When host acceptance
-passes, submit only specifically authorized bounded tasks; writable tasks still
-need a clean worktree and prior edits require review. Do not infer new task
-authorization from the roadmap, claim this chat changes its own model, guess
-balances or repeat passed provider probes to increase counts. A paused or
-blocked OpenAI chat cannot receive new tasks through this local queue.
+Do not claim this live chat changes its own model, compare guessed balances,
+generalize synthetic quota tests into real exhausted-account acceptance, or
+interpret process completion as code correctness. The Mac must remain awake,
+online and logged in for the worker. A blocked OpenAI chat cannot interpret new
+phone messages through this queue; it can only process tasks already submitted.
 After this package, the next product acceptance
 is B1: confirm wallbox availability and follow the existing bounded read-only
 procedure in the development plan. If hardware remains unavailable, report the

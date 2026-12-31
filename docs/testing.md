@@ -274,6 +274,11 @@ request; do not grant it automatically, reset TCC or request Full Disk Access as
 a shortcut. A loaded service can still be waiting before Python reads its
 script. Confirm actual queue progress after approval. During the initial host
 attempt this permission blocked execution; the unstarted smoke job was cancelled.
+After the owner approved Documents access, a fresh read-only task completed
+through the installed launchd worker with DeepSeek, then the service returned
+to idle/exit 0. See the dated acceptance in PROJECT_STATE.md. This verifies the
+tested detached delivery path, not live quota exhaustion or writable code-task
+quality; the earlier cancelled job remains terminal.
 
 ### Repository-only handoff walkthrough
 
